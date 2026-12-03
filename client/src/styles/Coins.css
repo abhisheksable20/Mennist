@@ -294,6 +294,7 @@
     width: 100%;
     max-width: 460px;
     max-height: calc(100vh - 48px);
+    max-height: calc(100dvh - 48px);
     overflow-y: auto;
     background: var(--coin-surface);
     border: 1px solid var(--coin-border);
@@ -325,13 +326,12 @@
 .coin-modal-body { padding: 8px 22px 22px; }
 
 @media (max-width: 600px) {
-    .coin-modal-root { place-items: end stretch; padding: 0; }
+    /* A floating sheet: inset from the edges so it never runs past the screen */
+    .coin-modal-root { place-items: end stretch; padding: 8px 8px max(8px, env(safe-area-inset-bottom)); }
     .coin-modal {
         max-width: none;
-        max-height: 92vh;
-        border-radius: 22px 22px 0 0;
-        border-bottom: 0;
-        padding-bottom: env(safe-area-inset-bottom, 0px);
+        max-height: calc(100dvh - 16px);
+        border-radius: 20px;
         animation: coin-sheet .22s ease-out;
     }
     .coin-modal-handle {

@@ -10,6 +10,7 @@ import Avatar from './Avatar/Avatar'
 import CoinsContext from '../context/coins/CoinsContext'
 import VibeUnlockModal from './Coins/VibeUnlockModal'
 import PostUnlockModal from './Coins/PostUnlockModal'
+import PhotoViewer from './PhotoViewer'
 import CoinIcon from './Coins/CoinIcon'
 import TierBadge from './Coins/TierBadge'
 import chatSVG from '../assets/chat_round-svg.svg'
@@ -53,6 +54,7 @@ function PostContent(props) {
     const [isSimilarPostsLoading, setIsSimilarPostsLoading] = useState(false);
     // Paid posts: null while checking, "locked", or {content, photoUrls} once unlocked
     const [paid, setPaid] = useState(null);
+    const [viewing, setViewing] = useState(null); // index of the photo open in the viewer
     const [showUnlock, setShowUnlock] = useState(false);
     const unlocked = paid && paid !== "locked" ? paid : null;
     const body = unlocked ? unlocked.content : postData.content;
@@ -531,13 +533,16 @@ Share your own vibe on Mennist.`;
                     <p className='post-content fs-5'>{body}</p>
 
                     {photoUrls.length > 0 && (
-                        <div className={`post-photos is-${Math.min(photoUrls.length, 3)}`}>
+                        <div className={`post-photos is-${photoUrls.length}`}>
                             {photoUrls.map((url, i) => (
-                                <a key={url} href={url} target="_blank" rel="noopener noreferrer">
+                                <button key={url} type="button" onClick={() => setViewing(i)} aria-label={`Open photo ${i + 1}`}>
                                     <img src={url} alt={`${i + 1} of ${photoUrls.length}`} loading="lazy" decoding="async" />
-                                </a>
+                                </button>
                             ))}
                         </div>
+                    )}
+                    {viewing !== null && (
+                        <PhotoViewer urls={photoUrls} index={viewing} setIndex={setViewing} onClose={() => setViewing(null)} />
                     )}
 
                     {paid === "locked" && (

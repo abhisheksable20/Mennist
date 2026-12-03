@@ -55,15 +55,16 @@ function PostItem({ post }) {
           <h5 className="card-title mb-0">
             <Link to={`/post/${id}`}>{title}</Link>
           </h5>
-          <p className="card-text post-excerpt mb-0">{content}</p>
-
           {/* Paid: a tiny blurred preview. Free: the first photo, loaded when scrolled to. */}
-          {cover && (
-            <div className={`post-cover ${price ? "is-locked" : ""}`}>
-              <img src={cover} alt="" loading="lazy" decoding="async" />
-              {photos > 1 && <span className="post-cover-count">{price ? `${photos} photos` : `+${photos - 1}`}</span>}
-            </div>
-          )}
+          <div className="post-body-row">
+            <p className="card-text post-excerpt mb-0">{content}</p>
+            {cover && (
+              <div className={`post-thumb ${price ? "is-locked" : ""}`}>
+                <img src={cover} alt="" loading="lazy" decoding="async" />
+                {photos > 1 && <span className="post-thumb-count">{photos}</span>}
+              </div>
+            )}
+          </div>
           {price && unlocks > 0 && <small className="post-meta">{unlocks} unlocked</small>}
 
           {stats && (
