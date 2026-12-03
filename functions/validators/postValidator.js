@@ -1,6 +1,6 @@
 const {Joi} = require("express-validation");
 const {PAID_POST_PRICES} = require("../config/coins");
-const {MAX_PHOTOS} = require("../config/posts");
+const {MAX_PHOTOS, PHOTO_MAX_BYTES} = require("../config/posts");
 
 const postValidation = {
   body: Joi.object({
@@ -16,7 +16,8 @@ const postValidation = {
 
 const photoDraftValidation = {
   body: Joi.object({
-    count: Joi.number().integer().min(1).max(MAX_PHOTOS).required(),
+    // Byte size of each photo. Each upload link only accepts exactly that many bytes.
+    sizes: Joi.array().items(Joi.number().integer().min(1).max(PHOTO_MAX_BYTES)).min(1).max(MAX_PHOTOS).required(),
     type: Joi.string().valid("image/webp", "image/jpeg").required(),
   }),
 };

@@ -46,7 +46,7 @@ export async function blurPreview(blob) {
 // Upload the photos straight to Storage. Returns what POST /posts needs.
 export async function uploadPhotos(blobs) {
     const { data } = await axios.post(`${process.env.REACT_APP_API_URL}/post-photos`, {
-        count: blobs.length,
+        sizes: blobs.map((b) => b.size),
         type: blobs[0].type,
     });
     await Promise.all(blobs.map(async (blob, i) => {

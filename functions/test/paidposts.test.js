@@ -40,9 +40,16 @@ const BLUR = "data:image/webp;base64,UklGRg==";
   console.log("ok paid post rules");
 
   // Photos: upload links, then the post publishes them
-  r = await call("POST", "/post-photos", {count: 2, type: "image/webp"}, "W");
+  r = await call("POST", "/post-photos", {sizes: [1000, 1000], type: "image/webp"}, "W");
   assert.strictEqual(r.status, 200, JSON.stringify(r.body)); assert.strictEqual(r.body.uploadUrls.length, 2);
   const {draft} = r.body;
+  // Upload links are fixed to the declared size
+  const tooBig = await fetch(r.body.uploadUrls[0], {method: "PUT", headers: {"content-range": "bytes 0-1999/2000"}, body: Buffer.alloc(2000)});
+  console.log("emulator answer to an oversized upload:", tooBig.status);
+  let big = await call("POST", "/post-photos", {sizes: [800 * 1024], type: "image/webp"}, "W");
+  assert.strictEqual(big.status, 400, "photos over 700 KB refused before upload");
+  big = await call("POST", "/post-photos", {sizes: [1, 1, 1, 1, 1], type: "image/webp"}, "W");
+  assert.strictEqual(big.status, 400, "at most 4 photos");
   r = await call("POST", "/posts", {title: "Too soon", content: text, price: 3, draft, blur: BLUR}, "W");
   assert.strictEqual(r.status, 409, "photos not uploaded yet");
   const postId = JSON.parse(Buffer.from(draft.split(".")[1], "base64url")).p;
@@ -103,7 +110,7 @@ const BLUR = "data:image/webp;base64,UklGRg==";
   console.log("ok no coins / blocked");
 
   // Free post with photos keeps its links in the post; text-only free posts are unchanged
-  r = await call("POST", "/post-photos", {count: 1, type: "image/jpeg"}, "T");
+  r = await call("POST", "/post-photos", {sizes: [500], type: "image/jpeg"}, "T");
   const freeId = JSON.parse(Buffer.from(r.body.draft.split(".")[1], "base64url")).p;
   await bucket.file(`postPhotos/T/${freeId}/0`).save(Buffer.alloc(500, 1), {contentType: "image/jpeg"});
   r = await call("POST", "/posts", {title: "Free one", content: "hello there friends", draft: r.body.draft, blur: BLUR}, "T");

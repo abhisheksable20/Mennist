@@ -195,7 +195,8 @@ router.post("/attachment/init", isLoggedIn, attachmentLimiter, validate(attachme
     const messageId = db.ref(`chats/${receiverId}/${senderId}/messages`).push().key;
     const [uploadUrl] = await getBucket().file(objectPath(receiverId, senderId, messageId)).createResumableUpload({
       origin: req.get("origin") || undefined, // CORS already limited this to allowed origins
-      metadata: {contentType: "application/octet-stream"}, // it's ciphertext
+      // It's ciphertext. contentLength fixes the upload's size, so Storage refuses anything bigger.
+      metadata: {contentType: "application/octet-stream", contentLength: cfg.encryptedSize(size)},
     });
 
     await db.ref(`pendingUploads/${messageId}`).set({

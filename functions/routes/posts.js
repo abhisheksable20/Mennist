@@ -4,7 +4,9 @@ const admin = require("firebase-admin");
 const jwt = require("jsonwebtoken");
 const {isLoggedIn} = require("../middleware/authenticUser");
 const crypto = require("crypto");
-const {publicReadLimiter, globalLimiter, postLimiter, dailyAiLimiter, vibeLimiter, reportLimiter, coinLimiter, attachmentLimiter} = require("../middleware/rateLimiter");
+const {
+  publicReadLimiter, globalLimiter, postLimiter, dailyAiLimiter, vibeLimiter, reportLimiter, coinLimiter, attachmentLimiter,
+} = require("../middleware/rateLimiter");
 const {validate} = require("express-validation");
 const {postValidation, photoDraftValidation, reportValidation, vibeCheckValidation} = require("../validators/postValidator");
 const {postFetching, parseEndAt, toCardPost} = require("../dataProcessing/postsProcessing");
@@ -76,14 +78,16 @@ const publishPhotos = async (uid, draft) => {
 // Upload links for a post's photos. Nothing is written to the database:
 // the draft is a signed token that POST /posts checks.
 router.post("/post-photos", isLoggedIn, attachmentLimiter, validate(photoDraftValidation), async (req, res) => {
-  const {count, type} = req.body;
+  const {sizes, type} = req.body;
   const uid = req.user.uid;
   try {
     const postId = db.ref("posts").push().key;
     const origin = req.get("origin") || undefined; // CORS already limited this to allowed origins
-    const uploadUrls = await Promise.all(Array.from({length: count}, (_, i) =>
-      getBucket().file(photoPath(uid, postId, i)).createResumableUpload({origin, metadata: {contentType: type}}).then(([url]) => url)));
-    const draft = jwt.sign({u: uid, p: postId, n: count}, process.env.JWT_SECRET_KEY, {expiresIn: photoCfg.DRAFT_TTL});
+    // contentLength fixes each upload's size, so Storage refuses anything bigger
+    const uploadUrls = await Promise.all(sizes.map((contentLength, i) =>
+      getBucket().file(photoPath(uid, postId, i))
+          .createResumableUpload({origin, metadata: {contentType: type, contentLength}}).then(([url]) => url)));
+    const draft = jwt.sign({u: uid, p: postId, n: sizes.length}, process.env.JWT_SECRET_KEY, {expiresIn: photoCfg.DRAFT_TTL});
     return res.status(200).send({draft, uploadUrls});
   } catch (draftErr) {
     console.error("Photo draft error:", draftErr);
