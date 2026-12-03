@@ -104,6 +104,46 @@
 .composer-title::placeholder, .composer-body::placeholder { color: #8A8A8A; font-weight: 400; }
 .composer-title:focus, .composer-body:focus { outline: none; border-color: #22C55E; }
 
+/* Photos and price (vibes only) */
+.composer-label { font-size: 13px; font-weight: 600; color: #D4D4D4; }
+.composer-hint { font-size: 12px; color: #8A8A8A; }
+.composer-hint b { color: #FAFAFA; }
+.composer-photos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 360px; }
+.composer-photo, .composer-photo-add { aspect-ratio: 1; border-radius: 10px; }
+.composer-photo { position: relative; overflow: hidden; background: #262626; }
+.composer-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.composer-photo button {
+    position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; padding: 0;
+    border: 0; border-radius: 50%; background: rgba(0, 0, 0, .7); color: #FAFAFA; font-size: 11px; cursor: pointer;
+}
+.composer-photo-add {
+    border: 1.5px dashed #3A3A3A; background: transparent; color: #A3A3A3; font-size: 24px; cursor: pointer;
+}
+.composer-photo-add:hover:not(:disabled) { border-color: #22C55E; color: #22C55E; }
+.composer-seg {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; max-width: 420px;
+    background: #0D0D0D; border: 1px solid #2E2E2E; border-radius: 12px;
+}
+.composer-seg button {
+    display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 9px;
+    border: 0; border-radius: 9px; background: transparent; color: #A3A3A3;
+    font: 600 14px "Open Sans", sans-serif; cursor: pointer;
+}
+.composer-seg button small { font-weight: 400; font-size: 11px; color: #737373; }
+.composer-seg button[aria-pressed="true"] { background: #262626; color: #FAFAFA; }
+.composer-seg button.is-paid[aria-pressed="true"] { background: #3A2E0B; color: #F4C542; }
+.composer-seg button:disabled { cursor: not-allowed; opacity: .6; }
+.composer-price { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.composer-prices { display: flex; flex-wrap: wrap; gap: 6px; }
+.composer-prices button {
+    display: inline-flex; align-items: center; gap: 5px; padding: 5px 13px;
+    border: 1.5px solid #2E2E2E; border-radius: 999px; background: #0D0D0D; color: #FAFAFA;
+    font: 600 14px "Open Sans", sans-serif; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.composer-prices button[aria-pressed="true"] { border-color: #F4C542; background: #3A2E0B; color: #F4C542; }
+.composer-seg button:focus-visible, .composer-prices button:focus-visible,
+.composer-photo-add:focus-visible, .composer-photo button:focus-visible { outline: 2px solid #FAFAFA; outline-offset: 2px; }
+
 .composer-foot {
     display: flex;
     align-items: center;

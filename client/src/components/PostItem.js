@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { convertTimestampToReadable } from '../dataProcessing/dataProcessing';
+import CoinIcon from './Coins/CoinIcon';
 
 // Keys match the lowercase categories the server stores
 const CATEGORY_COLORS = {
@@ -31,7 +32,7 @@ const Stat = ({ label, value, path }) => (
 
 function PostItem({ post }) {
   const navigate = useNavigate();
-  const { id, title, content, timestamp, isAdult = false, category, stats } = post || {};
+  const { id, title, content, timestamp, isAdult = false, category, stats, price, photos, cover, unlocks } = post || {};
   const categoryName = category || "other";
   const color = CATEGORY_COLORS[categoryName.toLowerCase()] || CATEGORY_COLORS.other;
 
@@ -45,13 +46,25 @@ function PostItem({ post }) {
         <div className="card-body d-flex flex-column gap-2">
           <div className="d-flex justify-content-between align-items-center">
             <span className="post-category" style={{ color }}>{categoryName}</span>
-            <small className="post-meta">{convertTimestampToReadable(timestamp)}</small>
+            <span className="d-flex align-items-center gap-2">
+              {price && <span className="post-price" aria-label={`Paid post, ${price} coins`}><CoinIcon size={12} />{price}</span>}
+              <small className="post-meta">{convertTimestampToReadable(timestamp)}</small>
+            </span>
           </div>
 
           <h5 className="card-title mb-0">
             <Link to={`/post/${id}`}>{title}</Link>
           </h5>
           <p className="card-text post-excerpt mb-0">{content}</p>
+
+          {/* Paid: a tiny blurred preview. Free: the first photo, loaded when scrolled to. */}
+          {cover && (
+            <div className={`post-cover ${price ? "is-locked" : ""}`}>
+              <img src={cover} alt="" loading="lazy" decoding="async" />
+              {photos > 1 && <span className="post-cover-count">{price ? `${photos} photos` : `+${photos - 1}`}</span>}
+            </div>
+          )}
+          {price && unlocks > 0 && <small className="post-meta">{unlocks} unlocked</small>}
 
           {stats && (
             <div className="post-footer mt-auto">

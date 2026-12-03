@@ -9,6 +9,8 @@ import ShowSimilarPosts from './ShowSimilarPosts'
 import Avatar from './Avatar/Avatar'
 import CoinsContext from '../context/coins/CoinsContext'
 import VibeUnlockModal from './Coins/VibeUnlockModal'
+import PostUnlockModal from './Coins/PostUnlockModal'
+import CoinIcon from './Coins/CoinIcon'
 import TierBadge from './Coins/TierBadge'
 import chatSVG from '../assets/chat_round-svg.svg'
 import shareSVG from '../assets/share_svg.svg'
@@ -49,6 +51,12 @@ function PostContent(props) {
         : null;
     const isVibeLocked = (vibe) => ownedVibes !== null && !ownedVibes.includes(vibe);
     const [isSimilarPostsLoading, setIsSimilarPostsLoading] = useState(false);
+    // Paid posts: null while checking, "locked", or {content, photoUrls} once unlocked
+    const [paid, setPaid] = useState(null);
+    const [showUnlock, setShowUnlock] = useState(false);
+    const unlocked = paid && paid !== "locked" ? paid : null;
+    const body = unlocked ? unlocked.content : postData.content;
+    const photoUrls = (unlocked ? unlocked.photoUrls : postData.photoUrls) || [];
 
     const reportBtnRef = useRef(null);
 
@@ -104,8 +112,36 @@ function PostContent(props) {
         postActions("viewed", postData.id);
     }, [postData]);
 
+    // Full text of a paid post: from this phone if unlocked before, else one server check
+    useEffect(() => {
+        if (!postData.price || postData.id !== id) return;
+        let live = true;
+        (async () => {
+            const saved = await db.unlockedPosts.get(id).catch(() => null);
+            if (saved) {
+                if (live) setPaid(saved);
+                return;
+            }
+            try {
+                const { data } = await axios.get(`${process.env.REACT_APP_API_URL}/posts/${id}/paid`);
+                db.unlockedPosts.put({ postId: id, ...data }).catch(() => {});
+                if (live) setPaid(data);
+            } catch {
+                if (live) setPaid("locked");
+            }
+        })();
+        return () => { live = false; };
+    }, [postData.id, postData.price, id]);
+
+    const signedOut = () => {
+        props.alert("Please start a new session.", "alert");
+        navigate("/setup-user");
+    };
+
     useEffect(() => {
         if (id) {
+            setPaid(null);
+            setShowUnlock(false);
             setPostData({ id: id, title: "Loading...", content: "", timestamp: 0, chatId: null, vibeCheck: null });
             fetchPost();
             getTotalVibeCount();
@@ -454,7 +490,7 @@ Share your own vibe on Mennist.`;
                                 </span>
 
                                 <span className="text-body-secondary">
-                                    {`${calculateReadTime(postData.content)} min read`}
+                                    {`${calculateReadTime(body)} min read`}
                                 </span>
                             </p>
                         </div>
@@ -492,8 +528,40 @@ Share your own vibe on Mennist.`;
 
                 {/* Post body section */}
                 <div className='my-4'>
-                    <p className='post-content fs-5'>{postData.content}</p>
+                    <p className='post-content fs-5'>{body}</p>
+
+                    {photoUrls.length > 0 && (
+                        <div className={`post-photos is-${Math.min(photoUrls.length, 3)}`}>
+                            {photoUrls.map((url, i) => (
+                                <a key={url} href={url} target="_blank" rel="noopener noreferrer">
+                                    <img src={url} alt={`${i + 1} of ${photoUrls.length}`} loading="lazy" decoding="async" />
+                                </a>
+                            ))}
+                        </div>
+                    )}
+
+                    {paid === "locked" && (
+                        <div className="post-paywall">
+                            {postData.blur && (
+                                <div className="post-cover is-locked">
+                                    <img src={postData.blur} alt="" />
+                                    <span className="post-cover-count">{postData.photos} {postData.photos === 1 ? "photo" : "photos"}</span>
+                                </div>
+                            )}
+                            <p>Read the rest{postData.photos ? ` and see ${postData.photos === 1 ? "the photo" : `all ${postData.photos} photos`}` : ""}.</p>
+                            <button type="button" className="coin-btn coin-btn-primary post-unlock-btn"
+                                onClick={() => coins && coins.wallet ? setShowUnlock(true) : signedOut()}>
+                                <CoinIcon size={16} /> Unlock for {postData.price}
+                            </button>
+                            {postData.unlocks > 0 && <small className="text-body-secondary">{postData.unlocks} unlocked this</small>}
+                        </div>
+                    )}
                 </div>
+                {showUnlock && (
+                    <PostUnlockModal postId={id} price={postData.price} onClose={() => setShowUnlock(false)}
+                        onSignedOut={signedOut}
+                        onUnlocked={(saved) => { setPaid(saved); setShowUnlock(false); }} />
+                )}
                 {/* Post vibe check section */}
                 <div className="vibe-check">
                     <div className="vibe-check-title">

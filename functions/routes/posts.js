@@ -3,11 +3,14 @@ const router = express.Router();
 const admin = require("firebase-admin");
 const jwt = require("jsonwebtoken");
 const {isLoggedIn} = require("../middleware/authenticUser");
-const {publicReadLimiter, globalLimiter, postLimiter, dailyAiLimiter, vibeLimiter, reportLimiter} = require("../middleware/rateLimiter");
+const crypto = require("crypto");
+const {publicReadLimiter, globalLimiter, postLimiter, dailyAiLimiter, vibeLimiter, reportLimiter, coinLimiter, attachmentLimiter} = require("../middleware/rateLimiter");
 const {validate} = require("express-validation");
-const {postValidation, reportValidation, vibeCheckValidation} = require("../validators/postValidator");
+const {postValidation, photoDraftValidation, reportValidation, vibeCheckValidation} = require("../validators/postValidator");
 const {postFetching, parseEndAt, toCardPost} = require("../dataProcessing/postsProcessing");
-const {recordDailyPost, ownsUnlock} = require("../coins/coinService");
+const {recordDailyPost, ownsUnlock, unlockPost, CoinError} = require("../coins/coinService");
+const coinCfg = require("../config/coins");
+const photoCfg = require("../config/posts");
 const {GoogleGenAI} = require("@google/genai");
 const {getFunctions} = require("firebase-admin/functions");
 
@@ -18,12 +21,117 @@ const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
 });
 const db = admin.database();
+const getBucket = () => admin.storage().bucket();
 
 const retrieveLimit = 10;
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 // The categories Gemini can give a post (stored in lowercase)
 const CATEGORIES = new Set(["love", "friendship", "family", "education", "career", "finance", "mental health",
   "technology", "gaming", "entertainment", "politics", "health", "confession", "motivation", "other"]);
+
+const photoPath = (uid, postId, i) => `postPhotos/${uid}/${postId}/${i}`;
+
+// Permanent download link (served by Firebase's CDN, never by these functions)
+const photoUrl = (name, token) => {
+  const host = process.env.FIREBASE_STORAGE_EMULATOR_HOST ?
+    `http://${process.env.FIREBASE_STORAGE_EMULATOR_HOST}` : "https://firebasestorage.googleapis.com";
+  return `${host}/v0/b/${getBucket().name}/o/${encodeURIComponent(name)}?alt=media&token=${token}`;
+};
+
+/*
+  Check the photos of a draft and give each one a download link.
+  Uploaded files have no token, so nobody can open them until the post is made.
+  One Storage call per photo: setMetadata adds the token and returns the size.
+*/
+const publishPhotos = async (uid, draft) => {
+  let d;
+  try {
+    d = jwt.verify(draft, process.env.JWT_SECRET_KEY);
+  } catch (e) {
+    d = null;
+  }
+  if (!d || d.u !== uid) {
+    throw new CoinError(400, "BAD_DRAFT", "Your photos expired. Add them again.");
+  }
+  // A draft makes one post only (reusing it would overwrite that post)
+  if ((await db.ref(`users/${uid}/posts/${d.p}/timestamp`).get()).exists()) {
+    throw new CoinError(409, "DRAFT_USED", "These photos are already posted.");
+  }
+
+  const files = Array.from({length: d.n}, (_, i) => getBucket().file(photoPath(uid, d.p, i)));
+  let metas;
+  try {
+    metas = await Promise.all(files.map((file) =>
+      file.setMetadata({metadata: {firebaseStorageDownloadTokens: crypto.randomUUID()}}).then(([m]) => m)));
+  } catch (e) {
+    throw new CoinError(409, "UPLOAD_INCOMPLETE", "Some photos didn't finish uploading. Try again.");
+  }
+  if (metas.some((m) => Number(m.size) > photoCfg.PHOTO_MAX_BYTES)) {
+    await Promise.all(files.map((f) => f.delete({ignoreNotFound: true}).catch(() => {})));
+    throw new CoinError(413, "PHOTO_TOO_BIG", "A photo is too big.");
+  }
+  return {postId: d.p, urls: metas.map((m) => photoUrl(m.name, m.metadata.firebaseStorageDownloadTokens))};
+};
+
+// Upload links for a post's photos. Nothing is written to the database:
+// the draft is a signed token that POST /posts checks.
+router.post("/post-photos", isLoggedIn, attachmentLimiter, validate(photoDraftValidation), async (req, res) => {
+  const {count, type} = req.body;
+  const uid = req.user.uid;
+  try {
+    const postId = db.ref("posts").push().key;
+    const origin = req.get("origin") || undefined; // CORS already limited this to allowed origins
+    const uploadUrls = await Promise.all(Array.from({length: count}, (_, i) =>
+      getBucket().file(photoPath(uid, postId, i)).createResumableUpload({origin, metadata: {contentType: type}}).then(([url]) => url)));
+    const draft = jwt.sign({u: uid, p: postId, n: count}, process.env.JWT_SECRET_KEY, {expiresIn: photoCfg.DRAFT_TTL});
+    return res.status(200).send({draft, uploadUrls});
+  } catch (draftErr) {
+    console.error("Photo draft error:", draftErr);
+    return res.status(500).send({error: "Something went wrong!"});
+  }
+});
+
+// Full text and photos of a paid post, for its writer and people who unlocked it
+router.get("/posts/:postId/paid", isLoggedIn, globalLimiter, async (req, res) => {
+  const postId = req.params.postId;
+  if (!SAFE_ID.test(postId || "")) {
+    return res.status(400).send({error: "Something went wrong!"});
+  }
+  try {
+    const [paidSnap, unlockSnap] = await Promise.all([
+      db.ref(`postPaid/${postId}`).get(),
+      db.ref(`unlocks/${postId}/${req.user.uid}`).get(),
+    ]);
+    const paid = paidSnap.val();
+    if (!paid) {
+      return res.status(404).send({error: "Post not found."});
+    }
+    if (paid.author !== req.user.uid && !(unlockSnap.val() > 0)) {
+      return res.status(402).send({locked: true});
+    }
+    return res.status(200).send({content: paid.content, photoUrls: paid.photoUrls || []});
+  } catch (paidErr) {
+    console.error("Paid post read error:", paidErr);
+    return res.status(500).send({error: "Internal server error"});
+  }
+});
+
+// Pay for a paid post
+router.post("/posts/:postId/unlock", isLoggedIn, coinLimiter, async (req, res) => {
+  const postId = req.params.postId;
+  if (!SAFE_ID.test(postId || "")) {
+    return res.status(400).send({error: "Something went wrong!"});
+  }
+  try {
+    return res.status(200).send(await unlockPost(req.user.uid, postId));
+  } catch (unlockErr) {
+    if (unlockErr instanceof CoinError) {
+      return res.status(unlockErr.status).send({code: unlockErr.code, message: unlockErr.message});
+    }
+    console.error("Unlock error:", unlockErr);
+    return res.status(500).send({error: "Internal server error"});
+  }
+});
 
 // Get all the database posts
 router.get("/posts", isLoggedIn, globalLimiter, async (req, res) => {
@@ -112,8 +220,17 @@ router.post("/posts", isLoggedIn, postLimiter, dailyAiLimiter, validate(postVali
   try {
     const userUniqueId = req.user.uid;
 
-    const {title, content} = req.body;
-    const timestamp = Date.now();
+    const {title, content, price, draft, blur} = req.body;
+
+    // Checks that can fail run before the Gemini call
+    if (price) {
+      const longest = (await db.ref(`coins/${userUniqueId}/streak/longest`).get()).val() || 0;
+      if (longest < coinCfg.PAID_POST_MIN_STREAK) {
+        return res.status(403).send({code: "STREAK_REQUIRED",
+          message: `Reach a ${coinCfg.PAID_POST_MIN_STREAK}-day Ritzz to make paid posts.`});
+      }
+    }
+    const photos = draft ? await publishPhotos(userUniqueId, draft) : null;
 
     let aiData = {
       category: "Other",
@@ -126,6 +243,7 @@ router.post("/posts", isLoggedIn, postLimiter, dailyAiLimiter, validate(postVali
       console.error("Gemini classification failed:", geminiError);
     }
 
+    const timestamp = Date.now();
     const postData = {
       title,
       content,
@@ -134,13 +252,29 @@ router.post("/posts", isLoggedIn, postLimiter, dailyAiLimiter, validate(postVali
       category: aiData.category.toLowerCase(),
       chatId: req.user.chatId,
     };
+    const profileCopy = {title, content, timestamp, isAdult: aiData.nsfw};
+
+    const postId = photos ? photos.postId : db.ref("posts").push().key;
+    const updates = {};
+
+    if (photos) {
+      postData.photos = profileCopy.photos = photos.urls.length;
+      postData.blur = blur;
+    }
+    if (price) {
+      // Everyone reads a short preview; the rest is in postPaid, which the feed never reads
+      const cut = Math.min(coinCfg.PAID_POST_PREVIEW_CHARS, Math.floor(content.length * 0.3));
+      postData.content = content.slice(0, cut).trimEnd() + "…";
+      postData.price = profileCopy.price = price;
+      updates[`postPaid/${postId}`] = {content, photoUrls: photos ? photos.urls : null, author: userUniqueId};
+    } else if (photos) {
+      postData.photoUrls = photos.urls;
+    }
 
     // The post and its copy on the user's profile, in one write
-    const postId = db.ref("posts").push().key;
-    await db.ref().update({
-      [`posts/${postId}`]: postData,
-      [`users/${userUniqueId}/posts/${postId}`]: {title, content, timestamp, isAdult: aiData.nsfw},
-    });
+    updates[`posts/${postId}`] = postData;
+    updates[`users/${userUniqueId}/posts/${postId}`] = profileCopy;
+    await db.ref().update(updates);
 
     // Streak + Sakesnake Coins. A coin error must never fail the post itself.
     let coins = null;
@@ -152,6 +286,9 @@ router.post("/posts", isLoggedIn, postLimiter, dailyAiLimiter, validate(postVali
 
     return res.status(200).send({message: "Post submitted successfully.", coins});
   } catch (submitError) {
+    if (submitError instanceof CoinError) {
+      return res.status(submitError.status).send({code: submitError.code, message: submitError.message});
+    }
     console.error("Submit Error:", submitError);
     return res.status(500).send("Internal Server Error.");
   }

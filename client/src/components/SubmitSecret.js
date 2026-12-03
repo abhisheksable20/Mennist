@@ -5,6 +5,8 @@ import CoinsContext from '../context/coins/CoinsContext'
 import Avatar from './Avatar/Avatar'
 import useMyAvatar from './Coins/useMyAvatar'
 import StreakFlame from './Coins/StreakFlame'
+import { PhotoPicker, PricePicker } from './ComposerExtras'
+import { uploadPhotos } from '../utils/postPhotos'
 import '../styles/Composer.css'
 
 const RITZZ_MIN_CHARS = 20; // same as STREAK_MIN_CONTENT_LENGTH on the server
@@ -31,6 +33,9 @@ function SubmitSecret(props) {
   const { wallet } = useContext(CoinsContext);
   const [avatar] = useMyAvatar();
   const [sending, setSending] = useState(false);
+  const [photos, setPhotos] = useState([]); // [{blob, url}]
+  const [preparing, setPreparing] = useState(false);
+  const [price, setPrice] = useState(0); // 0 = free
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -42,7 +47,7 @@ function SubmitSecret(props) {
   const chars = text.length;
   const words = chars ? text.split(/\s+/).length : 0;
   const titleOk = content.title.trim().length >= 3;
-  const canPost = (isVibe ? titleOk : true) && chars >= 3 && !sending;
+  const canPost = (isVibe ? titleOk : true) && chars >= 3 && !sending && !preparing;
   const streak = wallet && wallet.streak;
 
   const handleChange = (e) => {
@@ -59,7 +64,14 @@ function SubmitSecret(props) {
     setSending(true);
     try {
       props.alert("Shhh... delivering your post", "primary");
-      await submitPost();
+      // Photos and prices are for vibes only
+      const extra = {};
+      if (isVibe && photos.length) Object.assign(extra, await uploadPhotos(photos.map((p) => p.blob)));
+      if (isVibe && price) extra.price = price;
+      await submitPost(extra);
+      photos.forEach((p) => URL.revokeObjectURL(p.url));
+      setPhotos([]);
+      setPrice(0);
       props.alert(`Your ${isVibe ? "vibe" : "echo"} was sent.`, "success");
       navigate(isVibe ? "/" : "/echoes");
     }
@@ -69,7 +81,7 @@ function SubmitSecret(props) {
         navigate("/setup-user");
       }
       else {
-        props.alert("Something went wrong!", "alert");
+        props.alert(submitErr.response?.data?.message || "Something went wrong!", "alert");
       }
     }
     finally {
@@ -146,6 +158,13 @@ function SubmitSecret(props) {
               value={content.content} onChange={handleChange}
               placeholder={isVibe ? "What's on your mind? Nobody will know it's you." : "Describe a dream, a fear or a thought you keep having…"} />
           </div>
+          {isVibe && (
+            <>
+              <PhotoPicker photos={photos} setPhotos={setPhotos} busy={preparing} setBusy={setPreparing}
+                onError={(msg) => props.alert(msg, "alert")} />
+              <PricePicker price={price} setPrice={setPrice} paidPosts={wallet && wallet.paidPosts} />
+            </>
+          )}
         </div>
 
         <div className="composer-foot">
@@ -161,7 +180,7 @@ function SubmitSecret(props) {
             <span className="composer-status" aria-live="polite">{status}</span>
           </div>
           <button type="submit" className="composer-post" disabled={!canPost}>
-            {sending ? "Posting…" : `Post ${isVibe ? "vibe" : "echo"}`}
+            {sending ? "Posting…" : isVibe && price ? `Post for ${price} ${price === 1 ? "coin" : "coins"}` : `Post ${isVibe ? "vibe" : "echo"}`}
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
           </button>
         </div>

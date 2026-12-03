@@ -147,13 +147,15 @@ const PostState = (props) => {
 
     // Submit post from user
     // Submiting both vibe and echo
-    const submitPost = async () => {
+    // extra: {price, draft, blur} for vibes with photos or a price
+    const submitPost = async (extra = {}) => {
         try {
             // Validated data for submitting to the server
             const data = {}
             let subApi = "";
             // Submit vibe
             if (contentType === 0) {
+                Object.assign(data, extra);
                 data.title = content.title;
                 data.content = content.content;
                 subApi = "posts"

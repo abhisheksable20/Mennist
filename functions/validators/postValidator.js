@@ -1,9 +1,23 @@
 const {Joi} = require("express-validation");
+const {PAID_POST_PRICES} = require("../config/coins");
+const {MAX_PHOTOS} = require("../config/posts");
 
 const postValidation = {
   body: Joi.object({
     title: Joi.string().min(3).max(70).required(),
     content: Joi.string().min(3).max(2000).required(),
+    price: Joi.number().valid(...PAID_POST_PRICES),
+    // Signed photo draft from POST /post-photos, plus a tiny blurred preview of photo 1
+    draft: Joi.string().max(1000),
+    blur: Joi.string().max(2000).pattern(/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/)
+        .when("draft", {is: Joi.exist(), then: Joi.required(), otherwise: Joi.forbidden()}),
+  }),
+};
+
+const photoDraftValidation = {
+  body: Joi.object({
+    count: Joi.number().integer().min(1).max(MAX_PHOTOS).required(),
+    type: Joi.string().valid("image/webp", "image/jpeg").required(),
   }),
 };
 
@@ -32,4 +46,4 @@ const vibeCheckValidation = {
   }),
 };
 
-module.exports = {postValidation, echoValidation, reportValidation, vibeCheckValidation};
+module.exports = {postValidation, photoDraftValidation, echoValidation, reportValidation, vibeCheckValidation};

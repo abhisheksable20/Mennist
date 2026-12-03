@@ -137,6 +137,14 @@ module.exports = {
   TRANSFER_CUT_RATES: [0.05, 0.10, 0.20, 0.30],
   TRANSFER_MIN_CUT: 1,
 
+  // ---------------- Paid posts ----------------
+  // Prices a writer can choose for a paid post. Coins are scarce, so keep these small.
+  PAID_POST_PRICES: [1, 2, 3, 5, 10],
+  // Longest Ritzz (days) needed before someone can make paid posts.
+  PAID_POST_MIN_STREAK: 3,
+  // Most characters of a paid post everyone can read before unlocking.
+  PAID_POST_PREVIEW_CHARS: 200,
+
   HOUR,
   DAY,
 };

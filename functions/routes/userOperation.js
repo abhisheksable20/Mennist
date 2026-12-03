@@ -242,20 +242,29 @@ router.delete("/posts/:postId", isLoggedIn, globalLimiter, async (req, res) => {
 
   try {
     // Only the person who wrote the post may delete it
-    const owned = await db.ref(`users/${userId}/posts/${postId}/timestamp`).get();
+    const [owned, photos] = await Promise.all([
+      db.ref(`users/${userId}/posts/${postId}/timestamp`).get(),
+      db.ref(`users/${userId}/posts/${postId}/photos`).get(),
+    ]);
     if (!owned.exists()) {
       return res.status(404).send({error: "Post not found."});
     }
 
-    // The post, its copy on the profile, and its vibe data, in one write
+    // The post, its copy on the profile, paid content, unlocks and vibe data, in one write
     const updates = {
       [`posts/${postId}`]: null,
       [`users/${userId}/posts/${postId}`]: null,
+      [`postPaid/${postId}`]: null,
+      [`unlocks/${postId}`]: null,
       [`vibes/${postId}`]: null,
       [`postVibeChecks/${postId}`]: null,
     };
 
     await db.ref().update(updates);
+    if (photos.exists()) {
+      await admin.storage().bucket().deleteFiles({prefix: `postPhotos/${userId}/${postId}/`, force: true})
+          .catch((photoErr) => console.log("Post photo deletion error: ", photoErr));
+    }
     return res.status(200).send({success: "Post deleted successfully!"});
   } catch (delError) {
     console.log("Post deletion error: ", delError);

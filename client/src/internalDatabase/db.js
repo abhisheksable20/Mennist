@@ -48,3 +48,13 @@ db.version(7).stores({
   postActions: "&postId, viewed, saved, shared, chat, postWatchTime",
   notifications: "&eventId, timestamp, type, read"
 });
+
+// Paid posts this person unlocked (or wrote): opened again without asking the server
+db.version(8).stores({
+  keys: "id",
+  chatUser: "chatId, username, publicKey, lastMsg, type, timestamp",
+  chats: "++id, firebaseId, chatId, plainMsg, timestamp, imageBlob, type, fromMe",
+  postActions: "&postId, viewed, saved, shared, chat, postWatchTime",
+  notifications: "&eventId, timestamp, type, read",
+  unlockedPosts: "&postId"
+});

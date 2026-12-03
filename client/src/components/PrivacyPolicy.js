@@ -7,7 +7,7 @@ function PrivacyPolicy() {
         <div className="container py-5">
             <h1 className="mb-4 post-title">Privacy Policy</h1>
             <p className="post-title">
-                <strong>Last Updated:</strong> Nov 28, 2026
+                <strong>Last Updated:</strong> Dec 3, 2026
             </p>
 
             <p className="testing-notice my-4">
@@ -70,6 +70,21 @@ function PrivacyPolicy() {
                 are shown to signed-in users in the feed and to anyone who opens a post's
                 link. Posts don't show your name, but they carry an anonymous chat ID, so
                 people can start a chat with the author.
+            </p>
+
+            <h4 className="post-title pt-3">Photos and Paid Posts</h4>
+            <p className="terms-para">
+                You can add up to 4 photos to a post. Before upload, the app shrinks each
+                photo and saves it again, which removes hidden details such as GPS location
+                and camera model. Photos are stored in Google Cloud Storage and can be opened
+                by anyone who has their link. Photos are not sent to Gemini.
+            </p>
+            <p className="terms-para">
+                If you make a post paid, everyone can see its title, its first lines, and a
+                small blurred preview of the first photo. The full text and photos are shown
+                only to you and to people who unlock the post. For each unlock we store which
+                account unlocked which post and when, and we keep a public count of unlocks.
+                The writer isn't told who unlocked their post.
             </p>
 
             <h4 className="post-title pt-3">Vibes, Vibe Checks and Post Activity</h4>
@@ -163,8 +178,9 @@ function PrivacyPolicy() {
                 a history of what you earned and spent, your current and longest Ritzz, items
                 you unlocked, daily counters (such as free chats and rematches used), coin
                 transfers between accounts and their status, people you blocked from sending
-                you coins, and your transfer settings. Blocking someone in chat also stops
-                coins between you. Coins have no money value and we don't
+                you coins, your transfer settings, and the paid posts you unlocked and sold.
+                Blocking someone in chat also stops coins between you, including unlocking
+                each other's paid posts. Coins have no money value and we don't
                 process payments, so we hold no payment or bank information.
             </p>
 
@@ -237,6 +253,8 @@ function PrivacyPolicy() {
             <h3 className="post-title pt-3">13. How Long We Keep Data</h3>
             <ul className="terms-para">
                 <li><strong>Account, posts, Echoes, Veil, coins, and Ritzz:</strong> until you delete them or your profile.</li>
+                <li><strong>Photos and paid post content:</strong> until you delete the post or your profile.</li>
+                <li><strong>Unlocks:</strong> until the post is deleted.</li>
                 <li><strong>Blocks:</strong> until you unblock the person or delete your profile.</li>
                 <li><strong>Delivered and read times:</strong> until the person who sent the messages deletes their profile.</li>
                 <li><strong>Text messages:</strong> until the recipient's browser receives them.</li>
@@ -254,7 +272,7 @@ function PrivacyPolicy() {
             </p>
             <ul className="terms-para">
                 <li>your account, public key, sessions, and recovery key;</li>
-                <li>your posts with their vibes and Vibe Checks;</li>
+                <li>your posts with their photos, paid content, unlocks, vibes, and Vibe Checks;</li>
                 <li>your Echoes, their matches, and their place in matching;</li>
                 <li>your coins, coin history, Ritzz, and unlocked items;</li>
                 <li>chats and files waiting for you, and your notifications;</li>
@@ -264,7 +282,8 @@ function PrivacyPolicy() {
             <p className="terms-para">Some things are not removed:</p>
             <ul className="terms-para">
                 <li>Messages and files you already sent stay on the other person's device. Ones not yet received are deleted when received, or files after 30 days.</li>
-                <li>Coin transfers stay in the other person's history.</li>
+                <li>Coin transfers and post unlocks stay in the other person's history.</li>
+                <li>Records of paid posts you unlocked stay until those posts are deleted. They show only an account ID and a time.</li>
                 <li>Reports you made, and copies in backups or logs, are kept for a limited time.</li>
                 <li>Data in other browsers where you used the account. Clear Mennist's site data there.</li>
             </ul>

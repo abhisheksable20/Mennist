@@ -326,6 +326,11 @@ const getWallet = async (uid) => {
       freePerDay: cfg.ECHO_REMATCH_FREE_PER_DAY,
       price: cfg.ECHO_REMATCH_PRICE,
     },
+    paidPosts: {
+      canCreate: w.streak.longest >= cfg.PAID_POST_MIN_STREAK,
+      minStreak: cfg.PAID_POST_MIN_STREAK,
+      prices: cfg.PAID_POST_PRICES,
+    },
     transfers: {
       canSend: w.streak.longest >= cfg.TRANSFER_MIN_LONGEST_STREAK,
       sentToday: daily.sent,
@@ -608,6 +613,98 @@ const spend = async (uid, itemId) => {
     fromBonus: out.fromBonus, fromEarned: out.fromEarned,
   }]);
   return {item: itemId, price: out.price, balance: out.balance, unlocked: item.category === "boost" ? [] : out.unlocked, edition};
+};
+
+// ---------------------------------------------------------------------
+// Paid posts
+// ---------------------------------------------------------------------
+
+// unlocks/{postId}/{uid} is a timestamp once paid, or -startedAt while a payment runs
+const UNLOCK_CLAIM_MS = 60 * 1000;
+
+/*
+  Pay for a paid post. Returns its full text and photo links.
+  The reader is charged in one wallet transaction; the writer is paid with
+  increment() in the same write as the unlock record, so the writer's wallet
+  is never read. Welcome (bonus) coins reach the writer as bonus coins.
+*/
+const unlockPost = async (uid, postId) => {
+  const [priceSnap, paidSnap] = await Promise.all([
+    db.ref(`posts/${postId}/price`).get(),
+    db.ref(`postPaid/${postId}`).get(),
+  ]);
+  const price = priceSnap.val();
+  const paid = paidSnap.val();
+  if (!price || !paid) {
+    throw new CoinError(404, "POST_NOT_FOUND", "This post isn't for sale.");
+  }
+  const view = {content: paid.content, photoUrls: paid.photoUrls || []};
+  const author = paid.author;
+  if (author === uid) {
+    return view;
+  }
+
+  const [theyBlocked, iBlocked] = await Promise.all([
+    db.ref(`blocks/${author}/${uid}`).get(),
+    db.ref(`blocks/${uid}/${author}`).get(),
+  ]);
+  if (theyBlocked.exists() || iBlocked.exists()) {
+    throw new CoinError(403, "BLOCKED", "You can't unlock this post.");
+  }
+
+  // Claim the unlock first, so two taps at once can't charge twice
+  const now = Date.now();
+  const unlockRef = db.ref(`unlocks/${postId}/${uid}`);
+  const claim = await unlockRef.transaction((current) => {
+    if (current > 0 || (current < 0 && now + current < UNLOCK_CLAIM_MS)) return;
+    return -now;
+  });
+  if (!claim.committed) {
+    if (claim.snapshot.val() > 0) return view;
+    throw new CoinError(409, "UNLOCK_RUNNING", "Already unlocking. Try again in a moment.");
+  }
+
+  let out = null;
+  try {
+    out = await walletTx(uid, (current) => {
+      const w = normalize(current);
+      const total = w.bonus + w.earned;
+      if (total < price) {
+        return {error: new CoinError(402, "INSUFFICIENT_COINS", `You need ${price - total} more coins.`)};
+      }
+      const fromBonus = Math.min(w.bonus, price);
+      w.bonus -= fromBonus;
+      w.earned -= price - fromBonus;
+      return {value: w, out: {balance: w.bonus + w.earned, fromBonus}};
+    });
+
+    const fromBonus = out.fromBonus;
+    const fromEarned = price - fromBonus;
+    const inc = admin.database.ServerValue.increment;
+    const updates = {
+      [`unlocks/${postId}/${uid}`]: now,
+      [`posts/${postId}/unlocks`]: inc(1),
+      [`coinLedger/${uid}/${db.ref().push().key}`]: {timestamp: now, type: "post_unlock", amount: -price, postId, fromBonus, fromEarned},
+      [`coinLedger/${author}/${db.ref().push().key}`]: {timestamp: now, type: "post_sale", amount: price, postId, fromBonus, fromEarned},
+    };
+    if (fromBonus) updates[`coins/${author}/bonus`] = inc(fromBonus);
+    if (fromEarned) updates[`coins/${author}/earned`] = inc(fromEarned);
+    await db.ref().update(updates);
+  } catch (unlockErr) {
+    // Give the coins back and free the claim, so the reader can try again
+    if (out) {
+      await walletTx(uid, (current) => {
+        const w = normalize(current);
+        w.bonus += out.fromBonus;
+        w.earned += price - out.fromBonus;
+        return {value: w, out: null};
+      }).catch((refundErr) => console.error("Unlock refund failed:", refundErr));
+    }
+    await unlockRef.remove().catch(() => {});
+    throw unlockErr;
+  }
+
+  return {...view, balance: out.balance};
 };
 
 // ---------------------------------------------------------------------
@@ -1629,6 +1726,7 @@ module.exports = {
   getUnlocks,
   ownsUnlock,
   spend,
+  unlockPost,
   previewTransfer,
   createTransfer,
   respondToTransfer,

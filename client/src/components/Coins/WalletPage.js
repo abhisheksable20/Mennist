@@ -18,6 +18,8 @@ const describe = (e) => {
     case "streak_milestone": return `${e.streak}-day Ritzz bonus`;
     case "streak_freeze_used": return e.count > 1 ? `${e.count} Ritzz freezes used` : "Ritzz freeze used";
     case "spend": return `Bought ${e.itemName || (e.item || "an item").replace(/^(avatar_|vibe_)/, "").replace(/_/g, " ")}`;
+    case "post_unlock": return "Unlocked a paid post";
+    case "post_sale": return "Someone unlocked your post";
     case "transfer_out": return "Sent coins";
     case "transfer_in": return "Received coins";
     case "recovery_reward": return "Set up account recovery";

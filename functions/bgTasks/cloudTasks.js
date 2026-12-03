@@ -80,6 +80,8 @@ async (request) => {
     userPostsSnapshot.forEach((postSnapshot) => {
       const postId = postSnapshot.key;
       updates[`posts/${postId}`] = null;
+      updates[`postPaid/${postId}`] = null;
+      updates[`unlocks/${postId}`] = null;
       updates[`vibes/${postId}`] = null;
       updates[`postVibeChecks/${postId}`] = null;
     });
@@ -90,7 +92,11 @@ async (request) => {
     await db.ref().update(updates);
 
     // Files people sent to this user (Storage isn't part of the database update)
-    await admin.storage().bucket().deleteFiles({prefix: `chat-attachments/${userId}/`, force: true});
+    const bucket = admin.storage().bucket();
+    await Promise.all([
+      bucket.deleteFiles({prefix: `chat-attachments/${userId}/`, force: true}),
+      bucket.deleteFiles({prefix: `postPhotos/${userId}/`, force: true}), // their photos and unposted uploads
+    ]);
   } catch (deleteError) {
     console.log("Failed to delete user data: ", deleteError);
     throw deleteError;

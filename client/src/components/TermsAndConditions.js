@@ -7,7 +7,7 @@ function TermsAndConditions() {
         <div className="container py-5">
             <h1 className="mb-4 post-title">Terms and Conditions</h1>
             <p className="post-title">
-                <strong>Last Updated:</strong> Nov 28, 2026
+                <strong>Last Updated:</strong> Dec 3, 2026
             </p>
 
             <p className="testing-notice my-4">
@@ -84,7 +84,9 @@ function TermsAndConditions() {
                 <li>Posts are anonymous, but they carry a chat ID so others can message the author. Anyone with a post's link can read it.</li>
                 <li>Posts are automatically given a category and may be labelled 18+ by AI. These labels can be wrong.</li>
                 <li>Each account can vibe with a post once and pick one Vibe Check per post. Vibe Check options are unlocked with coins.</li>
-                <li>You can delete your own posts at any time.</li>
+                <li>You can add up to 4 photos to a post. Only post photos you have the right to share, and never photos of other people without their permission. Anyone with a photo's link can open it.</li>
+                <li><strong>Paid posts:</strong> once you have reached a 3-day Ritzz, you can make a post paid for 1, 2, 3, 5, or 10 coins. Everyone sees the title, the first lines, and a blurred preview; people who pay see the full text and photos. A paid post must deliver what its preview promises.</li>
+                <li>You can delete your own posts at any time. If you delete a paid post, people who unlocked it lose access and are not refunded.</li>
             </ul>
 
             <h3 className="post-title pt-3">7. Echoes</h3>
@@ -113,8 +115,9 @@ function TermsAndConditions() {
             </p>
             <ul className="terms-para">
                 <li><strong>Coins have no money value.</strong> They can't be bought with money, sold, exchanged for cash or anything outside Mennist, or withdrawn. They aren't your property: you have a limited, revocable permission to use them on Mennist.</li>
-                <li><strong>How you earn coins:</strong> 50 when you join; 2 for your first post each day that has at least 20 characters; Ritzz rewards (5 at 3 days, 20 at 7, 50 at 15, and 120 at 30 and every 30 days after); 15 once for setting up a recovery key; and coins other people send you.</li>
-                <li><strong>How you spend coins:</strong> Veil items, Vibe Check options, Ritzz freezes, extra Echo rematches, and new chats beyond the free ones.</li>
+                <li><strong>How you earn coins:</strong> 50 when you join; 2 for your first post each day that has at least 20 characters; Ritzz rewards (5 at 3 days, 20 at 7, 50 at 15, and 120 at 30 and every 30 days after); 15 once for setting up a recovery key; coins other people send you; and the full price each time someone unlocks your paid post.</li>
+                <li><strong>How you spend coins:</strong> Veil items, Vibe Check options, Ritzz freezes, extra Echo rematches, new chats beyond the free ones, and unlocking paid posts.</li>
+                <li><strong>Unlocking a paid post</strong> is paid once and gives access for as long as the post exists. Welcome coins you spend stay welcome coins for the writer, so they still can't be sent to anyone. You can't unlock posts from someone you blocked or who blocked you.</li>
                 <li><strong>Sending coins:</strong> your account must be at least 7 days old and you must have reached a 7-day Ritzz. You can send at least 5 coins at a time, up to 100 a day, and receive up to 200 a day. A small cut (5% to 30%, at least 1 coin) is removed, and it grows when you send to the same person often. The receiver has 48 hours to accept, otherwise the coins come back to you. Receivers can decline, block senders, or turn off transfers.</li>
                 <li>Purchases are final, except for the automatic refunds described in these Terms.</li>
                 <li>We may change prices, rewards, and limits. If we find abuse, bugs, or coins gained against these Terms, we may correct balances, remove items, or limit coin features. If Mennist or the coin feature shuts down, coins and items end without compensation.</li>
