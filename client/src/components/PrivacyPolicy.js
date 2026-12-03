@@ -74,9 +74,9 @@ function PrivacyPolicy() {
 
             <h4 className="post-title pt-3">Photos and Paid Posts</h4>
             <p className="terms-para">
-                You can add up to 4 photos to a post. Before upload, the app shrinks each
-                photo and saves it again, which removes hidden details such as GPS location
-                and camera model. Photos are stored in Google Cloud Storage and can be opened
+                You can add up to 4 photos to a post, up to 20 MB each. Right after upload, our
+                server shrinks each photo and saves it again, which removes hidden details such as
+                GPS location and camera model, then deletes the original you uploaded. Photos are stored in Google Cloud Storage and can be opened
                 by anyone who has their link. Photos are not sent to Gemini.
             </p>
             <p className="terms-para">

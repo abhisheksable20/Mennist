@@ -162,3 +162,6 @@ const {expireCoinTransfers, coinStreakReminders} = require("./bgTasks/coinTasks"
 exports.expireCoinTransfers = expireCoinTransfers;
 exports.coinStreakReminders = coinStreakReminders;
 
+// Compresses photos uploaded for posts
+exports.processPostPhoto = require("./bgTasks/postPhotos").processPostPhoto;
+

@@ -28,7 +28,8 @@
     "joi": "^18.1.2",
     "jsonwebtoken": "^9.0.3",
     "rate-limit-redis": "^6.0.1",
-    "redis": "^6.3.0"
+    "redis": "^6.3.0",
+    "sharp": "^0.34.5"
   },
   "devDependencies": {
     "eslint": "^8.15.0",

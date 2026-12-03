@@ -32,9 +32,8 @@ function SubmitSecret(props) {
   const { content, setContent, contentType, setContentType, submitPost } = useContext(PostContext);
   const { wallet } = useContext(CoinsContext);
   const [avatar] = useMyAvatar();
-  const [sending, setSending] = useState(false);
+  const [sending, setSending] = useState(null); // button label while posting
   const [photos, setPhotos] = useState([]); // [{blob, url}]
-  const [preparing, setPreparing] = useState(false);
   const [price, setPrice] = useState(0); // 0 = free
   const navigate = useNavigate();
 
@@ -47,7 +46,7 @@ function SubmitSecret(props) {
   const chars = text.length;
   const words = chars ? text.split(/\s+/).length : 0;
   const titleOk = content.title.trim().length >= 3;
-  const canPost = (isVibe ? titleOk : true) && chars >= 3 && !sending && !preparing;
+  const canPost = (isVibe ? titleOk : true) && chars >= 3 && !sending;
   const streak = wallet && wallet.streak;
 
   const handleChange = (e) => {
@@ -61,12 +60,15 @@ function SubmitSecret(props) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!canPost) return;
-    setSending(true);
+    setSending(isVibe && photos.length ? "Uploading photos…" : "Posting…");
     try {
       props.alert("Shhh... delivering your post", "primary");
       // Photos and prices are for vibes only
       const extra = {};
-      if (isVibe && photos.length) Object.assign(extra, await uploadPhotos(photos.map((p) => p.blob)));
+      if (isVibe && photos.length) {
+        Object.assign(extra, await uploadPhotos(photos.map((p) => p.file)));
+        setSending("Posting…");
+      }
       if (isVibe && price) extra.price = price;
       await submitPost(extra);
       photos.forEach((p) => URL.revokeObjectURL(p.url));
@@ -85,7 +87,7 @@ function SubmitSecret(props) {
       }
     }
     finally {
-      setSending(false);
+      setSending(null);
     }
   }
 
@@ -160,7 +162,7 @@ function SubmitSecret(props) {
           </div>
           {isVibe && (
             <>
-              <PhotoPicker photos={photos} setPhotos={setPhotos} busy={preparing} setBusy={setPreparing}
+              <PhotoPicker photos={photos} setPhotos={setPhotos}
                 onError={(msg) => props.alert(msg, "alert")} />
               <PricePicker price={price} setPrice={setPrice} paidPosts={wallet && wallet.paidPosts} />
             </>
@@ -180,7 +182,7 @@ function SubmitSecret(props) {
             <span className="composer-status" aria-live="polite">{status}</span>
           </div>
           <button type="submit" className="composer-post" disabled={!canPost}>
-            {sending ? "Posting…" : isVibe && price ? `Post for ${price} ${price === 1 ? "coin" : "coins"}` : `Post ${isVibe ? "vibe" : "echo"}`}
+            {sending || (isVibe && price ? `Post for ${price} ${price === 1 ? "coin" : "coins"}` : `Post ${isVibe ? "vibe" : "echo"}`)}
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
           </button>
         </div>

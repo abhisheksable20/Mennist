@@ -1,24 +1,21 @@
 const {Joi} = require("express-validation");
 const {PAID_POST_PRICES} = require("../config/coins");
-const {MAX_PHOTOS, PHOTO_MAX_BYTES} = require("../config/posts");
+const {MAX_PHOTOS, RAW_MAX_BYTES} = require("../config/posts");
 
 const postValidation = {
   body: Joi.object({
     title: Joi.string().min(3).max(70).required(),
     content: Joi.string().min(3).max(2000).required(),
     price: Joi.number().valid(...PAID_POST_PRICES),
-    // Signed photo draft from POST /post-photos, plus a tiny blurred preview of photo 1
+    // Signed photo draft from POST /post-photos
     draft: Joi.string().max(1000),
-    blur: Joi.string().max(2000).pattern(/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/)
-        .when("draft", {is: Joi.exist(), then: Joi.required(), otherwise: Joi.forbidden()}),
   }),
 };
 
 const photoDraftValidation = {
   body: Joi.object({
     // Byte size of each photo. Each upload link only accepts exactly that many bytes.
-    sizes: Joi.array().items(Joi.number().integer().min(1).max(PHOTO_MAX_BYTES)).min(1).max(MAX_PHOTOS).required(),
-    type: Joi.string().valid("image/webp", "image/jpeg").required(),
+    sizes: Joi.array().items(Joi.number().integer().min(1).max(RAW_MAX_BYTES)).min(1).max(MAX_PHOTOS).required(),
   }),
 };
 

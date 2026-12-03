@@ -147,7 +147,7 @@ const PostState = (props) => {
 
     // Submit post from user
     // Submiting both vibe and echo
-    // extra: {price, draft, blur} for vibes with photos or a price
+    // extra: {price, draft} for vibes with photos or a price
     const submitPost = async (extra = {}) => {
         try {
             // Validated data for submitting to the server

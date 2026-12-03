@@ -11,7 +11,16 @@ const express = require(P + "express"); const cookieParser = require(P + "cookie
 const assert = require("assert"); const db = admin.database(); const bucket = admin.storage().bucket(); console.error = () => {};
 const fns = require(require.resolve("firebase-admin/functions", {paths: [ROOT]}));
 fns.getFunctions = () => ({taskQueue: () => ({enqueue: async () => {}})});
-const BLUR = "data:image/webp;base64,UklGRg==";
+const sharp = require(P + "sharp");
+const {processUpload} = require(ROOT + "/bgTasks/postPhotos");
+// A phone-sized JPEG with GPS data in it
+const phonePhoto = () => sharp({create: {width: 4000, height: 3000, channels: 3, noise: {type: "gaussian", mean: 128, sigma: 40}}})
+    .jpeg({quality: 95}).withExif({IFD3: {GPSLatitudeRef: "N", GPSLatitude: "19/1 4/1 0/1"}}).toBuffer();
+// Upload an original the way the app does, then run the compressor the upload would trigger
+const upload = async (uid, postId, i, bytes) => {
+  await bucket.file(`postPhotos/${uid}/${postId}/raw-${i}`).save(bytes);
+  await processUpload(bucket, `postPhotos/${uid}/${postId}/raw-${i}`);
+};
 (async () => {
   await db.ref().set(null);
   await bucket.deleteFiles({prefix: "postPhotos/", force: true});
@@ -40,38 +49,42 @@ const BLUR = "data:image/webp;base64,UklGRg==";
   console.log("ok paid post rules");
 
   // Photos: upload links, then the post publishes them
-  r = await call("POST", "/post-photos", {sizes: [1000, 1000], type: "image/webp"}, "W");
+  r = await call("POST", "/post-photos", {sizes: [5e6, 5e6]}, "W");
   assert.strictEqual(r.status, 200, JSON.stringify(r.body)); assert.strictEqual(r.body.uploadUrls.length, 2);
   const {draft} = r.body;
-  // Upload links are fixed to the declared size
-  const tooBig = await fetch(r.body.uploadUrls[0], {method: "PUT", headers: {"content-range": "bytes 0-1999/2000"}, body: Buffer.alloc(2000)});
-  console.log("emulator answer to an oversized upload:", tooBig.status);
-  let big = await call("POST", "/post-photos", {sizes: [800 * 1024], type: "image/webp"}, "W");
-  assert.strictEqual(big.status, 400, "photos over 700 KB refused before upload");
-  big = await call("POST", "/post-photos", {sizes: [1, 1, 1, 1, 1], type: "image/webp"}, "W");
+  // Upload links are fixed to the declared size (the emulator doesn't enforce it; Cloud Storage does)
+  let big = await call("POST", "/post-photos", {sizes: [21 * 1024 * 1024]}, "W");
+  assert.strictEqual(big.status, 400, "photos over 20 MB refused before upload");
+  big = await call("POST", "/post-photos", {sizes: [1, 1, 1, 1, 1]}, "W");
   assert.strictEqual(big.status, 400, "at most 4 photos");
-  r = await call("POST", "/posts", {title: "Too soon", content: text, price: 3, draft, blur: BLUR}, "W");
-  assert.strictEqual(r.status, 409, "photos not uploaded yet");
   const postId = JSON.parse(Buffer.from(draft.split(".")[1], "base64url")).p;
-  await Promise.all([0, 1].map((i) => bucket.file(`postPhotos/W/${postId}/${i}`).save(Buffer.alloc(1000, 7), {contentType: "image/webp"})));
-  r = await call("POST", "/posts", {title: "What I saw at 3am", content: text, price: 3, draft, blur: BLUR}, "W");
+  const original = await phonePhoto();
+  await upload("W", postId, 0, original);
+  await upload("W", postId, 1, await sharp(original).rotate(90).png().toBuffer());
+  assert.strictEqual((await bucket.getFiles({prefix: `postPhotos/W/${postId}/raw-`}))[0].length, 0, "originals deleted");
+  r = await call("POST", "/posts", {title: "What I saw at 3am", content: text, price: 3, draft}, "W");
   assert.strictEqual(r.status, 200, JSON.stringify(r.body));
-
   const post = (await db.ref(`posts/${postId}`).get()).val();
-  assert.strictEqual(post.price, 3); assert.strictEqual(post.photos, 2); assert.strictEqual(post.blur, BLUR);
+  assert.strictEqual(post.price, 3); assert.strictEqual(post.photos, 2); assert.ok(/^data:image\/webp;base64,/.test(post.blur) && post.blur.length < 1000, "blur from the server");
   assert.ok(post.content.length < text.length && post.content.endsWith("…"), "only a preview in posts/");
   assert.ok(!post.photoUrls, "paid photo links are not in posts/");
   const paid = (await db.ref(`postPaid/${postId}`).get()).val();
   assert.strictEqual(paid.content, text); assert.strictEqual(paid.author, "W"); assert.strictEqual(paid.photoUrls.length, 2);
-  const img = await fetch(paid.photoUrls[0]); assert.strictEqual(img.status, 200, "token link downloads"); assert.strictEqual((await img.arrayBuffer()).byteLength, 1000);
-  r = await call("POST", "/posts", {title: "Again", content: text, draft, blur: BLUR}, "W");
+  const img = await fetch(paid.photoUrls[0]); assert.strictEqual(img.status, 200, "token link downloads");
+  const out = await sharp(Buffer.from(await img.arrayBuffer())).metadata();
+  assert.strictEqual(out.format, "webp"); assert.strictEqual(out.width, 1080); assert.ok(!out.exif, "GPS and other metadata removed");
+  assert.ok(out.size < 400 * 1024, `compressed from ${original.length} to ${out.size} bytes`);
+  const tall = await sharp(Buffer.from(await (await fetch(paid.photoUrls[1])).arrayBuffer())).metadata();
+  assert.strictEqual(tall.height, 1350, "portrait fits 1080x1350");
+  console.log(`ok photo compressed ${Math.round(original.length / 1024)} KB -> ${Math.round(out.size / 1024)} KB`);
+  r = await call("POST", "/posts", {title: "Again", content: text, draft}, "W");
   assert.strictEqual(r.status, 409, "a draft makes one post only");
   console.log("ok photos published, paid text kept out of posts/");
 
   // Feed card and public post page show the preview only
   r = await call("GET", "/posts", null, "R");
   const card = r.body.postsData.find((p) => p.id === postId);
-  assert.strictEqual(card.price, 3); assert.strictEqual(card.cover, BLUR); assert.strictEqual(card.photos, 2);
+  assert.strictEqual(card.price, 3); assert.strictEqual(card.cover, post.blur); assert.strictEqual(card.photos, 2);
   r = await call("GET", `/posts/${postId}`, null, "R");
   assert.ok(!r.body.content.includes("far end")); assert.ok(!JSON.stringify(r.body).includes("token="));
   r = await call("GET", `/posts/${postId}/paid`, null, "R"); assert.strictEqual(r.status, 402);
@@ -110,16 +123,22 @@ const BLUR = "data:image/webp;base64,UklGRg==";
   console.log("ok no coins / blocked");
 
   // Free post with photos keeps its links in the post; text-only free posts are unchanged
-  r = await call("POST", "/post-photos", {sizes: [500], type: "image/jpeg"}, "T");
+  r = await call("POST", "/post-photos", {sizes: [5e6]}, "T");
   const freeId = JSON.parse(Buffer.from(r.body.draft.split(".")[1], "base64url")).p;
-  await bucket.file(`postPhotos/T/${freeId}/0`).save(Buffer.alloc(500, 1), {contentType: "image/jpeg"});
-  r = await call("POST", "/posts", {title: "Free one", content: "hello there friends", draft: r.body.draft, blur: BLUR}, "T");
+  await upload("T", freeId, 0, await phonePhoto());
+  r = await call("POST", "/posts", {title: "Free one", content: "hello there friends", draft: r.body.draft}, "T");
   assert.strictEqual(r.status, 200, JSON.stringify(r.body));
   const free = (await db.ref(`posts/${freeId}`).get()).val();
   assert.strictEqual(free.photoUrls.length, 1); assert.ok(!free.price); assert.strictEqual(free.content, "hello there friends");
   assert.ok(!(await db.ref(`postPaid/${freeId}`).get()).exists());
-  r = await call("POST", "/posts", {title: "No draft", content: "plain text post", blur: BLUR}, "T");
-  assert.strictEqual(r.status, 400, "blur only with photos");
+  // Something that isn't a photo is refused and cleaned up
+  r = await call("POST", "/post-photos", {sizes: [100]}, "T");
+  const badId = JSON.parse(Buffer.from(r.body.draft.split(".")[1], "base64url")).p;
+  await upload("T", badId, 0, Buffer.from("<html>not a photo</html>"));
+  r = await call("POST", "/posts", {title: "Bad one", content: "hello there friends", draft: r.body.draft}, "T");
+  assert.strictEqual(r.status, 422); assert.strictEqual(r.body.code, "BAD_PHOTO");
+  assert.strictEqual((await bucket.getFiles({prefix: `postPhotos/T/${badId}/`}))[0].length, 0, "bad upload removed");
+  assert.ok(!(await db.ref(`posts/${badId}`).get()).exists());
   console.log("ok free photo post");
 
   // Deleting removes post, paid content, unlocks and photos

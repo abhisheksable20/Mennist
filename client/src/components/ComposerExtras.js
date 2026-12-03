@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
 import CoinIcon from "./Coins/CoinIcon";
-import { MAX_PHOTOS, preparePhoto } from "../utils/postPhotos";
+import { ACCEPT, MAX_PHOTOS, photoProblem } from "../utils/postPhotos";
 
-// Up to 4 photos. Each is shrunk (and its location data removed) as soon as it's picked.
-export function PhotoPicker({ photos, setPhotos, busy, setBusy, onError }) {
+// Up to 4 photos. The server checks them, removes location data and compresses them after upload.
+export function PhotoPicker({ photos, setPhotos, onError }) {
     const inputRef = useRef(null);
     const latest = useRef(photos);
     latest.current = photos;
@@ -11,19 +11,13 @@ export function PhotoPicker({ photos, setPhotos, busy, setBusy, onError }) {
     // Free the preview URLs when the composer closes
     useEffect(() => () => latest.current.forEach((p) => URL.revokeObjectURL(p.url)), []);
 
-    const pick = async (e) => {
+    const pick = (e) => {
         const files = [...e.target.files].slice(0, MAX_PHOTOS - photos.length);
         e.target.value = "";
-        if (!files.length) return;
-        setBusy(true);
-        try {
-            const blobs = await Promise.all(files.map(preparePhoto));
-            setPhotos((prev) => [...prev, ...blobs.map((blob) => ({ blob, url: URL.createObjectURL(blob) }))]);
-        } catch {
-            onError("That photo couldn't be opened. Try a JPG or PNG.");
-        } finally {
-            setBusy(false);
-        }
+        const problem = files.map(photoProblem).find(Boolean);
+        if (problem) onError(problem);
+        const ok = files.filter((f) => !photoProblem(f));
+        if (ok.length) setPhotos((prev) => [...prev, ...ok.map((file) => ({ file, url: URL.createObjectURL(file) }))]);
     };
 
     const remove = (i) => setPhotos((prev) => {
@@ -42,14 +36,12 @@ export function PhotoPicker({ photos, setPhotos, busy, setBusy, onError }) {
                     </div>
                 ))}
                 {photos.length < MAX_PHOTOS && (
-                    <button type="button" className="composer-photo-add" disabled={busy}
-                        onClick={() => inputRef.current.click()} aria-label="Add photos">
-                        {busy ? "…" : "+"}
-                    </button>
+                    <button type="button" className="composer-photo-add"
+                        onClick={() => inputRef.current.click()} aria-label="Add photos">+</button>
                 )}
             </div>
-            <input ref={inputRef} type="file" accept="image/*" multiple hidden onChange={pick} />
-            <small className="composer-hint">Location data is removed from photos before upload.</small>
+            <input ref={inputRef} type="file" accept={ACCEPT} multiple hidden onChange={pick} />
+            <small className="composer-hint">Up to 20 MB each. Photos are compressed and their location data removed.</small>
         </div>
     );
 }

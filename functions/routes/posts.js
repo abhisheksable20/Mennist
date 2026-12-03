@@ -40,10 +40,13 @@ const photoUrl = (name, token) => {
   return `${host}/v0/b/${getBucket().name}/o/${encodeURIComponent(name)}?alt=media&token=${token}`;
 };
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
 /*
   Check the photos of a draft and give each one a download link.
-  Uploaded files have no token, so nobody can open them until the post is made.
-  One Storage call per photo: setMetadata adds the token and returns the size.
+  The compressed photos have no token, so nobody can open them until the post is made.
+  setMetadata adds the token and returns the photo's details in one Storage call;
+  a photo still being compressed isn't there yet, so wait for it.
 */
 const publishPhotos = async (uid, draft) => {
   let d;
@@ -61,32 +64,45 @@ const publishPhotos = async (uid, draft) => {
   }
 
   const files = Array.from({length: d.n}, (_, i) => getBucket().file(photoPath(uid, d.p, i)));
-  let metas;
-  try {
-    metas = await Promise.all(files.map((file) =>
-      file.setMetadata({metadata: {firebaseStorageDownloadTokens: crypto.randomUUID()}}).then(([m]) => m)));
-  } catch (e) {
-    throw new CoinError(409, "UPLOAD_INCOMPLETE", "Some photos didn't finish uploading. Try again.");
+  const metas = new Array(d.n).fill(null);
+  const giveUp = Date.now() + photoCfg.PROCESS_WAIT_MS;
+  for (let wait = 400; ; wait = Math.min(wait * 1.5, 2000)) {
+    await Promise.all(files.map(async (file, i) => {
+      if (metas[i]) return;
+      metas[i] = await file.setMetadata({metadata: {firebaseStorageDownloadTokens: crypto.randomUUID()}})
+          .then(([meta]) => meta, () => null);
+    }));
+    if (metas.every(Boolean)) break;
+    if (Date.now() > giveUp) {
+      throw new CoinError(409, "UPLOAD_INCOMPLETE", "Some photos didn't finish uploading. Try again.");
+    }
+    await sleep(wait);
   }
-  if (metas.some((m) => Number(m.size) > photoCfg.PHOTO_MAX_BYTES)) {
-    await Promise.all(files.map((f) => f.delete({ignoreNotFound: true}).catch(() => {})));
-    throw new CoinError(413, "PHOTO_TOO_BIG", "A photo is too big.");
+  if (metas.some((m) => m.metadata.failed)) {
+    await getBucket().deleteFiles({prefix: `postPhotos/${uid}/${d.p}/`, force: true}).catch(() => {});
+    throw new CoinError(422, "BAD_PHOTO", "One of the photos couldn't be opened. Try a JPG, PNG or WebP photo.");
   }
-  return {postId: d.p, urls: metas.map((m) => photoUrl(m.name, m.metadata.firebaseStorageDownloadTokens))};
+  return {
+    postId: d.p,
+    blur: metas[0].metadata.blur,
+    urls: metas.map((m) => photoUrl(m.name, m.metadata.firebaseStorageDownloadTokens)),
+  };
 };
 
 // Upload links for a post's photos. Nothing is written to the database:
 // the draft is a signed token that POST /posts checks.
 router.post("/post-photos", isLoggedIn, attachmentLimiter, validate(photoDraftValidation), async (req, res) => {
-  const {sizes, type} = req.body;
+  const {sizes} = req.body;
   const uid = req.user.uid;
   try {
     const postId = db.ref("posts").push().key;
     const origin = req.get("origin") || undefined; // CORS already limited this to allowed origins
-    // contentLength fixes each upload's size, so Storage refuses anything bigger
+    // Originals go to raw-{i}; processPostPhoto compresses each one when it lands.
+    // contentLength fixes each upload's size, so Storage refuses anything bigger.
     const uploadUrls = await Promise.all(sizes.map((contentLength, i) =>
-      getBucket().file(photoPath(uid, postId, i))
-          .createResumableUpload({origin, metadata: {contentType: type, contentLength}}).then(([url]) => url)));
+      getBucket().file(photoPath(uid, postId, `raw-${i}`))
+          .createResumableUpload({origin, metadata: {contentType: "application/octet-stream", contentLength}})
+          .then(([url]) => url)));
     const draft = jwt.sign({u: uid, p: postId, n: sizes.length}, process.env.JWT_SECRET_KEY, {expiresIn: photoCfg.DRAFT_TTL});
     return res.status(200).send({draft, uploadUrls});
   } catch (draftErr) {
@@ -224,7 +240,7 @@ router.post("/posts", isLoggedIn, postLimiter, dailyAiLimiter, validate(postVali
   try {
     const userUniqueId = req.user.uid;
 
-    const {title, content, price, draft, blur} = req.body;
+    const {title, content, price, draft} = req.body;
 
     // Checks that can fail run before the Gemini call
     if (price) {
@@ -263,7 +279,7 @@ router.post("/posts", isLoggedIn, postLimiter, dailyAiLimiter, validate(postVali
 
     if (photos) {
       postData.photos = profileCopy.photos = photos.urls.length;
-      postData.blur = blur;
+      postData.blur = photos.blur;
     }
     if (price) {
       // Everyone reads a short preview; the rest is in postPaid, which the feed never reads
