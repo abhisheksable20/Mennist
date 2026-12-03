@@ -2,7 +2,7 @@ import axios from "axios";
 import { uploadChunk } from "./chunkUpload";
 
 export const MAX_PHOTOS = 4;
-export const MAX_BYTES = 20 * 1024 * 1024; // the server compresses each photo after upload
+export const MAX_BYTES = 20 * 1024 * 1024; // checked on the original; most are shrunk before upload
 // Listing the types (not image/*) makes iPhones send HEIC photos as JPEG
 export const ACCEPT = "image/jpeg,image/png,image/webp";
 
@@ -13,8 +13,41 @@ export const photoProblem = (file) => {
     return null;
 };
 
-// Upload the original photos straight to Storage. The server checks and compresses them.
-export async function uploadPhotos(files) {
+const SEND_EDGE = 2048; // big enough for the server's 1080x1350, small enough to upload fast
+const SEND_IF_OVER = 1.5 * 1024 * 1024;
+
+const toBlob = (canvas, type, quality) => new Promise((resolve) => canvas.toBlob(resolve, type, quality));
+
+/*
+  Lightly shrink a big photo before upload so it goes up in a second or two on mobile data.
+  The server still checks and compresses it; this only saves upload time and data.
+  Small photos, and anything the browser can't redraw, are sent as they are.
+*/
+export async function shrinkForUpload(file) {
+    try {
+        const bitmap = await createImageBitmap(file); // already turned upright by the browser
+        const scale = Math.min(1, SEND_EDGE / Math.max(bitmap.width, bitmap.height));
+        if (scale === 1 && file.size <= SEND_IF_OVER) {
+            bitmap.close();
+            return file;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(bitmap.width * scale);
+        canvas.height = Math.round(bitmap.height * scale);
+        canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        bitmap.close();
+        // WebP where the browser can make it (older Safari gives PNG back), JPEG otherwise
+        let blob = await toBlob(canvas, "image/webp", 0.9);
+        if (!blob || blob.type !== "image/webp") blob = await toBlob(canvas, "image/jpeg", 0.9);
+        return blob && blob.size < file.size ? blob : file;
+    } catch {
+        return file;
+    }
+}
+
+// Shrink the photos, then upload them straight to Storage. The server checks and compresses them.
+export async function uploadPhotos(picked) {
+    const files = await Promise.all(picked.map(shrinkForUpload));
     const { data } = await axios.post(`${process.env.REACT_APP_API_URL}/post-photos`, {
         sizes: files.map((f) => f.size),
     });

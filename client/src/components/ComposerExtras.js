@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import CoinIcon from "./Coins/CoinIcon";
 import { ACCEPT, MAX_PHOTOS, photoProblem } from "../utils/postPhotos";
 
-// Up to 4 photos. The server checks them, removes location data and compresses them after upload.
+// Up to 4 photos. Big ones are shrunk on the phone; the server then checks them, removes location data and compresses them.
 export function PhotoPicker({ photos, setPhotos, onError }) {
     const inputRef = useRef(null);
     const latest = useRef(photos);
