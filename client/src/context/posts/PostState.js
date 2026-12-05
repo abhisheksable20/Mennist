@@ -1,7 +1,12 @@
 import PostContext from "./postContext";
-import { useState, useRef, useCallback, useContext } from "react";
+import { useState, useRef, useCallback, useContext, useEffect } from "react";
 import axios from "axios";
 import CoinsContext from "../coins/CoinsContext";
+import { uploadPhotos } from "../../utils/postPhotos";
+
+// Share of the single progress bar each step gets: getting photos ready, uploading, finishing on the server
+const PREP = 0.1;
+const UPLOAD = 0.8;
 
 const PostState = (props) => {
     const [posts, setPosts] = useState([]);
@@ -21,6 +26,12 @@ const PostState = (props) => {
     const fetchURLRef = useRef(null);
     const abortControllerRef = useRef(null);
     const abortSimilarPostsControllerRef = useRef(null);
+
+    // A vibe with photos posting in the background:
+    // { status: "preparing" | "uploading" | "finishing" | "failed", percent, secondsLeft, count, thumb, error }
+    const [posting, setPosting] = useState(null);
+    const postingJobRef = useRef(null); // {title, content, price, files, thumb}, kept for "Try again"
+    const postingAbortRef = useRef(null);
 
     const PAGE_SIZE = 10;
 
@@ -145,6 +156,87 @@ const PostState = (props) => {
         await getAllPosts(newUrl, timestamp);
     }
 
+    // Reload the feed tab the user last had open, so a new post shows at the top
+    const refreshFeed = () => {
+        let tab = 0;
+        try { tab = Number(sessionStorage.getItem("postsActiveFilter")) || 0; } catch { /* default tab */ }
+        if (tab !== 2) resetPostFetching(tab).catch(() => {});
+    }
+
+    const showReward = (data) => {
+        if (coinsContext && data && data.coins) coinsContext.showStreakReward(data.coins);
+    }
+
+    const clearPostingJob = () => {
+        if (postingJobRef.current) URL.revokeObjectURL(postingJobRef.current.thumb);
+        postingJobRef.current = null;
+        postingAbortRef.current = null;
+        setPosting(null);
+    }
+
+    /*
+      Post a vibe with photos in the background so the user can keep using the app.
+      Called with a new job, or with nothing to try the last failed one again.
+    */
+    const startPosting = async (job = postingJobRef.current) => {
+        if (!job) return;
+        postingJobRef.current = job;
+        const controller = new AbortController();
+        postingAbortRef.current = controller;
+        const base = { count: job.files.length, thumb: job.thumb };
+        setPosting({ ...base, status: "preparing", percent: 0 });
+
+        let uploadStart = 0;
+        let lastPercent = -1;
+        const onProgress = (sent, total) => {
+            const now = Date.now();
+            if (!uploadStart) uploadStart = now;
+            const percent = Math.round(100 * (PREP + UPLOAD * sent / total));
+            if (percent === lastPercent) return; // one render per percent
+            lastPercent = percent;
+            const elapsed = now - uploadStart;
+            const secondsLeft = sent && elapsed > 1000 ? Math.ceil((total - sent) * elapsed / sent / 1000) : null;
+            setPosting({ ...base, status: "uploading", percent, secondsLeft });
+        };
+
+        try {
+            const { draft } = await uploadPhotos(job.files, { onProgress, signal: controller.signal });
+            // The photos are up; the server compresses and checks them now. Too late to cancel.
+            postingAbortRef.current = null;
+            setPosting({ ...base, status: "finishing", percent: Math.round(100 * (PREP + UPLOAD)) });
+            const data = { title: job.title, content: job.content, draft };
+            if (job.price) data.price = job.price;
+            const response = await axios.post(`${process.env.REACT_APP_API_URL}/posts`, data);
+            clearPostingJob();
+            showReward(response.data);
+            refreshFeed();
+        }
+        catch (err) {
+            if (controller.signal.aborted) return; // cancelled: cancelPosting already cleared it
+            setPosting({
+                ...base, status: "failed",
+                error: err.response?.status === 401
+                    ? "Your session expired. Start a new session, then try again."
+                    : err.response?.data?.message || "Your connection dropped. Nothing was posted yet.",
+            });
+        }
+    }
+
+    // Stop the upload (or drop a failed post). Nothing is posted.
+    const cancelPosting = () => {
+        postingAbortRef.current?.abort();
+        clearPostingJob();
+    }
+
+    // Leaving the site mid-upload would lose the post, so ask first
+    const busy = posting && posting.status !== "failed";
+    useEffect(() => {
+        if (!busy) return;
+        const warn = (e) => { e.preventDefault(); e.returnValue = ""; };
+        window.addEventListener("beforeunload", warn);
+        return () => window.removeEventListener("beforeunload", warn);
+    }, [busy]);
+
     // Submit post from user
     // Submiting both vibe and echo
     // extra: {price, draft} for vibes with photos or a price
@@ -169,8 +261,9 @@ const PostState = (props) => {
 
             const response = await axios.post(`${process.env.REACT_APP_API_URL}/${subApi}`, data)
             // Posts may earn Sakesnake Coins for the daily streak
-            if (contentType === 0 && coinsContext && response.data && response.data.coins) {
-                coinsContext.showStreakReward(response.data.coins);
+            if (contentType === 0) {
+                showReward(response.data);
+                refreshFeed();
             }
             setContent({
                 title: "",
@@ -185,8 +278,9 @@ const PostState = (props) => {
 
     return (
         <PostContext.Provider value={{
-            posts, hasNext, content, loading, similarPosts, contentType,
-            setContent, getAllPosts, submitPost, resetPostFetching, fetchSimilarPosts, setContentType
+            posts, hasNext, content, loading, similarPosts, contentType, posting,
+            setContent, getAllPosts, submitPost, resetPostFetching, fetchSimilarPosts, setContentType,
+            startPosting, cancelPosting
         }}>
             {props.children}
         </PostContext.Provider>

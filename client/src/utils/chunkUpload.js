@@ -12,13 +12,37 @@ async function committedBytes(url, total) {
     throw new Error(`Upload status check failed (${res.status})`);
 }
 
-// Uploads one encrypted chunk. On a network error it asks GCS where it got to and resumes from there.
-export async function uploadChunk(url, chunk, offset, total) {
+const abortError = () => Object.assign(new Error("Upload cancelled"), { fatal: true, name: "AbortError" });
+
+// One PUT. XHR (not fetch) because only XHR reports upload progress.
+function put(url, range, body, onProgress, signal) {
+    return new Promise((resolve, reject) => {
+        if (signal?.aborted) return reject(abortError());
+        const xhr = new XMLHttpRequest();
+        const abort = () => xhr.abort();
+        const done = (fn) => () => { signal?.removeEventListener("abort", abort); fn(); };
+        xhr.open("PUT", url);
+        xhr.setRequestHeader("Content-Range", range);
+        if (onProgress) xhr.upload.onprogress = (e) => onProgress(e.loaded);
+        xhr.onload = done(() => resolve(xhr.status));
+        xhr.onerror = xhr.ontimeout = done(() => reject(new Error("Network error")));
+        xhr.onabort = done(() => reject(abortError()));
+        signal?.addEventListener("abort", abort);
+        xhr.send(body);
+    });
+}
+
+/*
+  Uploads one chunk. On a network error it asks GCS where it got to and resumes from there.
+  onProgress(bytes of this chunk stored so far) and an AbortSignal are optional.
+*/
+export async function uploadChunk(url, chunk, offset, total, { onProgress, signal } = {}) {
     const chunkEnd = offset + chunk.length;
     let start = offset;
     let lastError = new Error("Upload failed");
 
     for (let attempt = 0; attempt < 5; attempt++) {
+        if (signal?.aborted) throw abortError();
         try {
             if (attempt > 0) {
                 await sleep(1000 * 2 ** (attempt - 1));
@@ -26,19 +50,17 @@ export async function uploadChunk(url, chunk, offset, total) {
                 if (start >= chunkEnd) return; // it actually made it
             }
 
-            const res = await fetch(url, {
-                method: "PUT",
-                headers: { "Content-Range": `bytes ${start}-${chunkEnd - 1}/${total}` },
-                body: chunk.subarray(start - offset),
-            });
+            const sent = start - offset;
+            const status = await put(url, `bytes ${start}-${chunkEnd - 1}/${total}`, chunk.subarray(sent),
+                onProgress && ((loaded) => onProgress(sent + loaded)), signal);
 
             // 308 = chunk accepted, more expected. 200/201 = upload complete.
-            if (res.ok || (res.status === 308 && chunkEnd < total)) return;
+            if ((status >= 200 && status < 300) || (status === 308 && chunkEnd < total)) return;
 
-            if (res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429) {
-                throw fatal(`Upload rejected (${res.status})`);
+            if (status >= 400 && status < 500 && status !== 408 && status !== 429) {
+                throw fatal(`Upload rejected (${status})`);
             }
-            lastError = new Error(`Upload failed (${res.status})`);
+            lastError = new Error(`Upload failed (${status})`);
         } catch (err) {
             if (err.fatal) throw err;
             lastError = err;

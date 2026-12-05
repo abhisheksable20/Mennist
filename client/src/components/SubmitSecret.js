@@ -6,7 +6,6 @@ import Avatar from './Avatar/Avatar'
 import useMyAvatar from './Coins/useMyAvatar'
 import StreakFlame from './Coins/StreakFlame'
 import { PhotoPicker, PricePicker } from './ComposerExtras'
-import { uploadPhotos } from '../utils/postPhotos'
 import '../styles/Composer.css'
 
 const RITZZ_MIN_CHARS = 20; // same as STREAK_MIN_CONTENT_LENGTH on the server
@@ -29,7 +28,7 @@ const TYPES = [
 ];
 
 function SubmitSecret(props) {
-  const { content, setContent, contentType, setContentType, submitPost } = useContext(PostContext);
+  const { content, setContent, contentType, setContentType, submitPost, posting, startPosting, cancelPosting } = useContext(PostContext);
   const { wallet } = useContext(CoinsContext);
   const [avatar] = useMyAvatar();
   const [sending, setSending] = useState(null); // button label while posting
@@ -60,19 +59,28 @@ function SubmitSecret(props) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!canPost) return;
-    setSending(isVibe && photos.length ? "Uploading photos…" : "Posting…");
+
+    // Photos can take a while on mobile data: post in the background and show progress on the feed
+    if (isVibe && photos.length) {
+      if (posting && posting.status !== "failed") {
+        props.alert("Your last post is still uploading. Try again when it's done.", "alert");
+        return;
+      }
+      if (posting) cancelPosting(); // replaces the failed one
+      startPosting({
+        title: content.title, content: content.content, price,
+        files: photos.map((p) => p.file), thumb: URL.createObjectURL(photos[0].file),
+      });
+      setContent({ title: "", content: "" });
+      navigate("/"); // leaving the composer frees its photo previews
+      return;
+    }
+
+    setSending("Posting…");
     try {
       props.alert("Shhh... delivering your post", "primary");
-      // Photos and prices are for vibes only
-      const extra = {};
-      if (isVibe && photos.length) {
-        Object.assign(extra, await uploadPhotos(photos.map((p) => p.file)));
-        setSending("Posting…");
-      }
-      if (isVibe && price) extra.price = price;
-      await submitPost(extra);
-      photos.forEach((p) => URL.revokeObjectURL(p.url));
-      setPhotos([]);
+      // Prices are for vibes only
+      await submitPost(isVibe && price ? { price } : {});
       setPrice(0);
       props.alert(`Your ${isVibe ? "vibe" : "echo"} was sent.`, "success");
       navigate(isVibe ? "/" : "/echoes");

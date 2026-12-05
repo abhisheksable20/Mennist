@@ -1150,3 +1150,21 @@ body {
 .post-unlock-rows div { display: flex; justify-content: space-between; align-items: center; color: #A3A3A3; font-size: 14px; }
 .post-unlock-rows b { display: inline-flex; align-items: center; gap: 5px; color: #FAFAFA; }
 .post-unlock-rows .is-total { border-top: 1px solid #2E2E2E; padding-top: 6px; }
+
+/* Vibe with photos posting in the background (top of the feed) */
+.posting-card { display: flex; flex-direction: column; gap: 10px; max-width: 640px; margin-bottom: 1.25rem; padding: 12px; background: #171717; border: 1px solid #1E4A2E; border-radius: 14px; color: #FAFAFA; }
+.posting-card.is-failed { border-color: #7C2D12; background: #1C130C; }
+.posting-row { display: flex; align-items: center; gap: 12px; }
+.posting-thumb { width: 48px; height: 48px; flex: none; border-radius: 10px; object-fit: cover; background: #262626; }
+.posting-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.posting-text strong { font-size: 14px; }
+.posting-text span { font-size: 12px; color: #A3A3A3; font-variant-numeric: tabular-nums; }
+.is-failed .posting-text span { color: #FED7AA; }
+.posting-x { width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 10px; background: transparent; color: #A3A3A3; }
+.posting-x:hover { color: #FAFAFA; background: #262626; }
+.posting-bar { height: 6px; border-radius: 999px; background: #262626; overflow: hidden; }
+.posting-bar > div { height: 100%; border-radius: 999px; background: #22C55E; transition: width .3s ease; }
+.posting-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.posting-actions button { min-height: 44px; border-radius: 12px; font-weight: 600; font-size: 14px; }
+.posting-remove { border: 1px solid #2E2E2E; background: transparent; color: #FAFAFA; }
+.posting-retry { border: 0; background: #22C55E; color: #06200F; font-weight: 700 !important; }

@@ -6,6 +6,7 @@ import Spinner from './Spinner';
 import { useNavigate } from 'react-router-dom';
 import NoContent from './NoContent';
 import PostHeaders from './utils/PostHeaders';
+import PostingCard from './PostingCard';
 
 function Posts(props) {
     const { posts, hasNext, getAllPosts, resetPostFetching, loading } = useContext(PostContext);
@@ -115,6 +116,8 @@ function Posts(props) {
         <div className="container my-5 posts-container">
 
             <PostHeaders splText={"LATEST VIBES"} heading={"Share Your Vibe, Secretly!"} subHeading={"Speak freely, stay anonymous."} />
+
+            <PostingCard />
 
             {/* Nav Pills */}
             <div className='mb-4'>

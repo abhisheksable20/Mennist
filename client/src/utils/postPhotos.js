@@ -45,15 +45,26 @@ export async function shrinkForUpload(file) {
     }
 }
 
-// Shrink the photos, then upload them straight to Storage. The server checks and compresses them.
-export async function uploadPhotos(picked) {
+/*
+  Shrink the photos, then upload them straight to Storage. The server checks and compresses them.
+  onProgress(sentBytes, totalBytes) covers all photos together; signal cancels everything.
+*/
+export async function uploadPhotos(picked, { onProgress, signal } = {}) {
     const files = await Promise.all(picked.map(shrinkForUpload));
-    const { data } = await axios.post(`${process.env.REACT_APP_API_URL}/post-photos`, {
-        sizes: files.map((f) => f.size),
-    });
+    const sizes = files.map((f) => f.size);
+    const { data } = await axios.post(`${process.env.REACT_APP_API_URL}/post-photos`, { sizes }, { signal });
+    const total = sizes.reduce((a, b) => a + b, 0);
+    const sent = sizes.map(() => 0);
     await Promise.all(files.map(async (file, i) => {
         const bytes = new Uint8Array(await file.arrayBuffer());
-        await uploadChunk(data.uploadUrls[i], bytes, 0, bytes.length);
+        await uploadChunk(data.uploadUrls[i], bytes, 0, bytes.length, {
+            signal,
+            // never step back when a retry resumes from what GCS kept
+            onProgress: onProgress && ((n) => {
+                sent[i] = Math.max(sent[i], n);
+                onProgress(sent.reduce((a, b) => a + b, 0), total);
+            }),
+        });
     }));
     return { draft: data.draft };
 }
