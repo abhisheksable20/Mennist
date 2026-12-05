@@ -8,6 +8,11 @@ if (!admin.apps.length) {
 
 const RAW = /^(postPhotos\/[^/]+\/[^/]+\/)raw-([0-9])$/;
 
+const PNG = Buffer.from([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+const looksLikePhoto = (b) => (b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) || // JPEG
+  b.subarray(0, 8).equals(PNG) ||
+  (b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP");
+
 /*
   Turn an uploaded original into the photo people see:
   check it really is an image, turn it upright, drop all metadata (GPS included),
@@ -24,6 +29,8 @@ const processUpload = async (bucket, name) => {
 
   try {
     const [input] = await raw.download();
+    // Only JPEG, PNG and WebP files reach the image decoder (never SVG, HEIF, TIFF, ... named as a photo)
+    if (!looksLikePhoto(input)) throw new Error("not a JPEG, PNG or WebP file");
     const image = sharp(input, {limitInputPixels: 100e6, failOn: "error"});
     const {format} = await image.metadata();
     if (!cfg.FORMATS.includes(format)) throw new Error("format " + format);

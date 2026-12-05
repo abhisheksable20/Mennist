@@ -25,6 +25,11 @@ module.exports.video = {
   MAX_SECONDS: 60,
   // Containers ffmpeg may open (MP4/MOV from phones, WebM from desktops). Anything else is refused.
   CONTAINERS: ["mov,mp4,m4a,3gp,3g2,mj2", "matroska,webm"],
+  // Biggest frame accepted (4K is 3840x2160); stops huge frames from using all the memory.
+  MAX_EDGE: 4096,
+  MAX_PIXELS: 4096 * 2304,
+  // ffmpeg is stopped after this and the video refused (a 60 s 4K clip takes about a minute on 2 vCPUs).
+  FFMPEG_TIMEOUT_MS: 6 * 60 * 1000,
   // Output: 720 on the short side, 30 fps at most, H.264 + AAC, about 15-20 MB a minute.
   SHORT_EDGE: 720,
   MAX_FPS: 30,

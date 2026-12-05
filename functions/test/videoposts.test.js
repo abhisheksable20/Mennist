@@ -171,8 +171,18 @@ const src = (size, seconds, rate = 30) => ["-f", "lavfi", "-i", `testsrc2=size=$
   assert.ok(/60 seconds/.test(n.message), n.message);
   console.log("ok over 60 s refused on the server");
 
-  // Not a video (a photo or a renamed file): refused
-  for (const bytes of [clip("still.jpg", ["-f", "lavfi", "-i", "testsrc2=size=320x240", "-frames:v", "1"]), Buffer.from("<html>nope</html>")]) {
+  // Not a video: a photo, a renamed file, playlists that would make ffmpeg fetch a URL or read a server
+  // file, audio with cover art, and frames bigger than 4K
+  const notVideos = [
+    clip("still.jpg", ["-f", "lavfi", "-i", "testsrc2=size=320x240", "-frames:v", "1"]),
+    Buffer.from("<html>nope</html>"),
+    Buffer.from("#EXTM3U\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:10.0,\nhttp://169.254.169.254/computeMetadata/v1/\n#EXT-X-ENDLIST\n"),
+    Buffer.from("ffconcat version 1.0\nfile /etc/hostname\n"),
+    clip("cover.mp4", ["-f", "lavfi", "-i", "sine=duration=3", "-i", path.join(tmp, "still.jpg"), "-map", "0", "-map", "1",
+      "-c:a", "aac", "-c:v", "mjpeg", "-disposition:v", "attached_pic"]),
+    clip("wide.mp4", ["-f", "lavfi", "-i", "color=size=4400x64:duration=1", "-c:v", "libx264", "-preset", "ultrafast"]),
+  ];
+  for (const bytes of notVideos) {
     v = await newDraft(bytes);
     await v.upload();
     await call("POST", "/posts", {title: "Not a video", content: text, draft: v.draft}, W);
@@ -181,6 +191,22 @@ const src = (size, seconds, rate = 30) => ["-f", "lavfi", "-i", `testsrc2=size=$
     assert.ok((await db.ref(`users/${W}/notification/videoFailed_${v.postId}`).get()).exists());
   }
   console.log("ok non-videos refused");
+
+  // The same draft sent twice at once makes one post; Cloud Tasks delivering the task twice
+  // processes it once and keeps the published video
+  v = await newDraft(small);
+  await v.upload();
+  const both = await Promise.all([1, 2].map(() => call("POST", "/posts", {title: "Twice", content: text, draft: v.draft}, W)));
+  assert.deepStrictEqual(both.map((x) => x.status).sort(), [200, 409], JSON.stringify(both));
+  assert.strictEqual(tasks.length, 1, "queued once");
+  tasks.splice(0);
+  const runs = await Promise.allSettled([processVideoPost(v.postId), processVideoPost(v.postId)]);
+  assert.deepStrictEqual(runs.map((x) => x.status).sort(), ["fulfilled", "rejected"], "the second run waits (Cloud Tasks retries it)");
+  await processVideoPost(v.postId); // the retry: nothing left to do
+  post = (await db.ref(`posts/${v.postId}`).get()).val();
+  assert.strictEqual((await fetch(post.video.url)).status, 200, "published video still there");
+  assert.ok(!(await db.ref(`users/${W}/notification/videoFailed_${v.postId}`).get()).exists());
+  console.log("ok duplicate posts and duplicate tasks handled");
 
   // Cleanup: an original never posted is deleted; a post stuck processing is dropped
   v = await newDraft(small);
