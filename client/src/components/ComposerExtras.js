@@ -71,13 +71,16 @@ export function MediaPicker({ photos, setPhotos, video, setVideo, onError }) {
                     </div>
                 )}
                 {!video && photos.length < MAX_PHOTOS && (
-                    <button type="button" className="composer-photo-add"
-                        onClick={() => photoInput.current.click()} aria-label="Add photos">+</button>
+                    <button type="button" className="composer-photo-add has-label"
+                        onClick={() => photoInput.current.click()} aria-label="Add photos">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="2" /><path d="M21 17l-5-5-9 8" /></svg>
+                        <span>{photos.length ? "Add" : "Photo"}</span>
+                    </button>
                 )}
                 {!video && !photos.length && (
-                    <button type="button" className="composer-photo-add composer-video-add" disabled={checking}
+                    <button type="button" className="composer-photo-add has-label" disabled={checking}
                         onClick={() => videoInput.current.click()} aria-label="Add a video">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2" /><path d="M16 10l6-3v10l-6-3z" /></svg>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2" /><path d="M16 10l6-3v10l-6-3z" /></svg>
                         <span>{checking ? "Checking…" : "Video"}</span>
                     </button>
                 )}
@@ -86,7 +89,8 @@ export function MediaPicker({ photos, setPhotos, video, setVideo, onError }) {
             <input ref={videoInput} type="file" accept={VIDEO_ACCEPT} hidden onChange={pickVideo} />
             <small className="composer-hint">
                 {video ? "Your video is compressed to 720p and its location data removed."
-                    : `Up to ${MAX_PHOTOS} photos (20 MB each) or one video (60 s, 200 MB). Location data is removed.`}
+                    : photos.length ? `Up to ${MAX_PHOTOS} photos, 20 MB each. Location data is removed.`
+                        : `Up to ${MAX_PHOTOS} photos (20 MB each) or one video (60 s, 200 MB). Location data is removed.`}
             </small>
         </div>
     );
