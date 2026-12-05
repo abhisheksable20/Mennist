@@ -160,9 +160,9 @@
     color: #FAFAFA;
     padding: 15px 25px;
     border-radius: 18px;
-    max-width: 400px;
+    max-width: min(400px, 85%);
     font-family: "Open Sans", sans-serif;
-    word-wrap: break-word;
+    overflow-wrap: anywhere; /* long links wrap inside the bubble */
 }
 
 .chat-input-wrapper {
@@ -514,7 +514,7 @@
     }
 
     .conversation-user-info h2 {
-        font-size: 1.5rem;
+        font-size: clamp(1.1rem, 5.5vw, 1.5rem); /* long Veil names fit on one line on small phones */
     }
 
     .conversation-user-info h6 {

@@ -1,5 +1,6 @@
 body {
   background: #0D0D0D;
+  overflow-wrap: break-word; /* long words and links wrap instead of widening the page */
 }
 
 .App {
