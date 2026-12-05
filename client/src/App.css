@@ -871,6 +871,7 @@ body {
 
 /* Alert Toast Styles */
 .custom-toast {
+  max-width: calc(100vw - 2rem); /* Bootstrap toasts are 350px, wider than small phones */
   color: #FAFAFA;
   font-family: "Open Sans", sans-serif;
   font-weight: normal;

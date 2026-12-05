@@ -143,7 +143,7 @@ function Posts(props) {
             {
                 loading && posts.length === 0 ? (<Spinner />) :
                     (
-                        <div className="row g-5">
+                        <div className="row gx-4 gx-sm-5 gy-5">
                             {!loading && posts.length === 0 ? (
                                 <NoContent svgType={1} title={"TOO QUIET IN HERE"} text={"Tell the story nobody knows about."} />
                             ) : (

@@ -15,7 +15,7 @@ function NoContent(props) {
 
   return (
     <div className='text-center py-5'>
-      <img className='img-fluid' src={svgSrc} alt="No Secrets Available" style={{ maxWidth: "320px", opacity: 0.9 }} />
+      <img className='img-fluid' src={svgSrc} alt="No Secrets Available" style={{ maxWidth: "min(320px, 100%)", opacity: 0.9 }} />
       <h4 className='mt-4 card-text'>{title}</h4>
       <p className='mt-3 text-body-secondary'>{text}</p>
     </div>

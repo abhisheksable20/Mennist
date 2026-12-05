@@ -9,7 +9,7 @@ function ShowSimilarPosts(props) {
                 <>
                     <h4 className="post-title mb-4">Similar Posts</h4>
 
-                    <div className="row g-5">
+                    <div className="row gx-4 gx-sm-5 gy-5">
                         {[1, 2, 3].map((item) => (
                             <div className="col-12 col-md-6 col-lg-4" key={item}>
                                 <div className="similar-post-skeleton">
@@ -30,7 +30,7 @@ function ShowSimilarPosts(props) {
             ) : similarPosts.length > 0 ? (
                 <div>
                     <h4 className="post-title mb-4">Similar Posts</h4>
-                    <div className="row g-5">
+                    <div className="row gx-4 gx-sm-5 gy-5">
                         {
                             similarPosts.map((post) => {
                                 return <PostItem key={post.id} post={post} />

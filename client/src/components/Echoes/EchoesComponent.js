@@ -55,7 +55,7 @@ function EchoesComponent(props) {
                     text="Leave an echo and you might find someone thinking the same thing."
                 />
             ) : (
-                <div className="row g-5">
+                <div className="row gx-4 gx-sm-5 gy-5">
                     {echoes.map(echo => (
                         <EchoPostItem key={echo.id} echo={echo} />
                     ))}
