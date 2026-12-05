@@ -217,6 +217,18 @@ function NotificationCenter() {
             color: 'orange',
             message: (n) => n.message || "Post today to keep your Ritzz!",
         },
+        videoReady: {
+            title: 'Your video is live',
+            iconNode: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2" /><path d="M16 10l6-3v10l-6-3z" /></svg>,
+            color: 'green',
+            message: (n) => n.message || "Your vibe with a video is posted.",
+        },
+        videoFailed: {
+            title: "Your video wasn't posted",
+            iconNode: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2" /><path d="M16 10l6-3v10l-6-3z" /><path d="M2 2l20 20" /></svg>,
+            color: 'orange',
+            message: (n) => n.message || "Something went wrong with your video. Try posting it again.",
+        },
         echoMatch: {
             title: 'Echo match',
             icon: echoSVG,
@@ -248,7 +260,12 @@ function NotificationCenter() {
             switch (notification.type) {
                 case "vibe":
                 case "vibeCheck":
+                case "videoReady":
                     navigate(`/post/${notification.postId}`);
+                    break;
+
+                case "videoFailed":
+                    navigate("/submit-secret");
                     break;
 
                 case "message":

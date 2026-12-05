@@ -19,7 +19,7 @@ export default function PostUnlockModal({ postId, price, onClose, onUnlocked, on
     setError(null);
     try {
       const { data } = await axios.post(`${process.env.REACT_APP_API_URL}/posts/${postId}/unlock`);
-      const saved = { content: data.content, photoUrls: data.photoUrls };
+      const saved = { content: data.content, photoUrls: data.photoUrls, video: data.video };
       db.unlockedPosts.put({ postId, ...saved }).catch(() => {});
       refreshWallet();
       onUnlocked(saved);

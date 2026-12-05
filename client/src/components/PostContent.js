@@ -11,6 +11,7 @@ import CoinsContext from '../context/coins/CoinsContext'
 import VibeUnlockModal from './Coins/VibeUnlockModal'
 import PostUnlockModal from './Coins/PostUnlockModal'
 import PhotoViewer from './PhotoViewer'
+import { formatSeconds } from '../utils/postVideo'
 import CoinIcon from './Coins/CoinIcon'
 import TierBadge from './Coins/TierBadge'
 import chatSVG from '../assets/chat_round-svg.svg'
@@ -52,13 +53,15 @@ function PostContent(props) {
         : null;
     const isVibeLocked = (vibe) => ownedVibes !== null && !ownedVibes.includes(vibe);
     const [isSimilarPostsLoading, setIsSimilarPostsLoading] = useState(false);
-    // Paid posts: null while checking, "locked", or {content, photoUrls} once unlocked
+    // Paid posts: null while checking, "locked", or {content, photoUrls, video} once unlocked
     const [paid, setPaid] = useState(null);
     const [viewing, setViewing] = useState(null); // index of the photo open in the viewer
     const [showUnlock, setShowUnlock] = useState(false);
     const unlocked = paid && paid !== "locked" ? paid : null;
     const body = unlocked ? unlocked.content : postData.content;
     const photoUrls = (unlocked ? unlocked.photoUrls : postData.photoUrls) || [];
+    // Free posts carry the video link; paid ones only once unlocked
+    const video = unlocked ? unlocked.video : postData.video && postData.video.url ? postData.video : null;
 
     const reportBtnRef = useRef(null);
 
@@ -541,6 +544,11 @@ Share your own vibe on Mennist.`;
                             ))}
                         </div>
                     )}
+                    {video && (
+                        // Nothing downloads until play is pressed; the poster is a small WebP
+                        <video className="post-video" src={video.url} poster={video.poster} controls playsInline
+                            preload="none" style={{ aspectRatio: `${video.w} / ${video.h}` }} />
+                    )}
                     {viewing !== null && (
                         <PhotoViewer urls={photoUrls} index={viewing} setIndex={setViewing} onClose={() => setViewing(null)} />
                     )}
@@ -550,10 +558,12 @@ Share your own vibe on Mennist.`;
                             {postData.blur && (
                                 <div className="post-cover is-locked">
                                     <img src={postData.blur} alt="" />
-                                    <span className="post-cover-count">{postData.photos} {postData.photos === 1 ? "photo" : "photos"}</span>
+                                    <span className="post-cover-count">
+                                        {postData.video ? `Video · ${formatSeconds(postData.video.seconds)}` : `${postData.photos} ${postData.photos === 1 ? "photo" : "photos"}`}
+                                    </span>
                                 </div>
                             )}
-                            <p>Read the rest{postData.photos ? ` and see ${postData.photos === 1 ? "the photo" : `all ${postData.photos} photos`}` : ""}.</p>
+                            <p>Read the rest{postData.video ? " and watch the video" : postData.photos ? ` and see ${postData.photos === 1 ? "the photo" : `all ${postData.photos} photos`}` : ""}.</p>
                             <button type="button" className="coin-btn coin-btn-primary post-unlock-btn"
                                 onClick={() => coins && coins.wallet ? setShowUnlock(true) : signedOut()}>
                                 <CoinIcon size={16} /> Unlock for {postData.price}

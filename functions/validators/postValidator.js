@@ -1,6 +1,6 @@
 const {Joi} = require("express-validation");
 const {PAID_POST_PRICES} = require("../config/coins");
-const {MAX_PHOTOS, RAW_MAX_BYTES} = require("../config/posts");
+const {MAX_PHOTOS, RAW_MAX_BYTES, video} = require("../config/posts");
 
 const postValidation = {
   body: Joi.object({
@@ -16,6 +16,13 @@ const photoDraftValidation = {
   body: Joi.object({
     // Byte size of each photo. Each upload link only accepts exactly that many bytes.
     sizes: Joi.array().items(Joi.number().integer().min(1).max(RAW_MAX_BYTES)).min(1).max(MAX_PHOTOS).required(),
+  }),
+};
+
+const videoDraftValidation = {
+  body: Joi.object({
+    // Byte size of the video. The upload link only accepts exactly that many bytes.
+    size: Joi.number().integer().min(1).max(video.MAX_BYTES).required(),
   }),
 };
 
@@ -44,4 +51,4 @@ const vibeCheckValidation = {
   }),
 };
 
-module.exports = {postValidation, photoDraftValidation, echoValidation, reportValidation, vibeCheckValidation};
+module.exports = {postValidation, photoDraftValidation, videoDraftValidation, echoValidation, reportValidation, vibeCheckValidation};

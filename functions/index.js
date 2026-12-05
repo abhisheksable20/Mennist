@@ -164,4 +164,5 @@ exports.coinStreakReminders = coinStreakReminders;
 
 // Compresses photos uploaded for posts
 exports.processPostPhoto = require("./bgTasks/postPhotos").processPostPhoto;
+exports.processPostVideo = require("./bgTasks/postVideos").processPostVideo;
 

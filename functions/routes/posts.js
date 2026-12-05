@@ -8,16 +8,20 @@ const {
   publicReadLimiter, globalLimiter, postLimiter, dailyAiLimiter, vibeLimiter, reportLimiter, coinLimiter, attachmentLimiter,
 } = require("../middleware/rateLimiter");
 const {validate} = require("express-validation");
-const {postValidation, photoDraftValidation, reportValidation, vibeCheckValidation} = require("../validators/postValidator");
+const {postValidation, photoDraftValidation, videoDraftValidation, reportValidation, vibeCheckValidation} =
+  require("../validators/postValidator");
 const {postFetching, parseEndAt, toCardPost} = require("../dataProcessing/postsProcessing");
 const {recordDailyPost, ownsUnlock, unlockPost, CoinError} = require("../coins/coinService");
 const coinCfg = require("../config/coins");
 const photoCfg = require("../config/posts");
+const videoCfg = photoCfg.video;
+const storageUrl = require("../dataProcessing/storageUrl");
 const {GoogleGenAI} = require("@google/genai");
 const {getFunctions} = require("firebase-admin/functions");
 
 const taskQueue = getFunctions().taskQueue("postVibeCheck");
 const notificationQueue = getFunctions().taskQueue("processNotification");
+const videoQueue = getFunctions().taskQueue("processPostVideo");
 
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
@@ -33,14 +37,36 @@ const CATEGORIES = new Set(["love", "friendship", "family", "education", "career
 
 const photoPath = (uid, postId, i) => `postPhotos/${uid}/${postId}/${i}`;
 
-// Permanent download link (served by Firebase's CDN, never by these functions)
-const photoUrl = (name, token) => {
-  const host = process.env.FIREBASE_STORAGE_EMULATOR_HOST ?
-    `http://${process.env.FIREBASE_STORAGE_EMULATOR_HOST}` : "https://firebasestorage.googleapis.com";
-  return `${host}/v0/b/${getBucket().name}/o/${encodeURIComponent(name)}?alt=media&token=${token}`;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// The signed draft from POST /post-photos or /post-video: {u: uid, p: postId, n: photos} or {u, p, v: 1}
+const openDraft = async (uid, draft) => {
+  let d;
+  try {
+    d = jwt.verify(draft, process.env.JWT_SECRET_KEY);
+  } catch (e) {
+    d = null;
+  }
+  const what = d && d.v ? "video" : "photos";
+  if (!d || d.u !== uid) {
+    throw new CoinError(400, "BAD_DRAFT", `Your ${what} expired. Add ${d && d.v ? "it" : "them"} again.`);
+  }
+  // A draft makes one post only (reusing it would overwrite that post)
+  const [posted, pending] = await Promise.all([
+    db.ref(`users/${uid}/posts/${d.p}/timestamp`).get(),
+    d.v ? db.ref(`pendingVideoPosts/${d.p}/uid`).get() : null,
+  ]);
+  if (posted.exists() || (pending && pending.exists())) {
+    throw new CoinError(409, "DRAFT_USED", `This ${d.v ? "video is" : "post is"} already posted.`);
+  }
+  return d;
 };
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// The video must be fully uploaded before its post is accepted (an unfinished upload has no file yet)
+const checkVideoUploaded = async (uid, d) => {
+  const [exists] = await getBucket().file(`postVideos/${uid}/${d.p}/raw`).exists();
+  if (!exists) throw new CoinError(409, "UPLOAD_INCOMPLETE", "Your video didn't finish uploading. Try again.");
+};
 
 /*
   Check the photos of a draft and give each one a download link.
@@ -48,21 +74,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   setMetadata adds the token and returns the photo's details in one Storage call;
   a photo still being compressed isn't there yet, so wait for it.
 */
-const publishPhotos = async (uid, draft) => {
-  let d;
-  try {
-    d = jwt.verify(draft, process.env.JWT_SECRET_KEY);
-  } catch (e) {
-    d = null;
-  }
-  if (!d || d.u !== uid) {
-    throw new CoinError(400, "BAD_DRAFT", "Your photos expired. Add them again.");
-  }
-  // A draft makes one post only (reusing it would overwrite that post)
-  if ((await db.ref(`users/${uid}/posts/${d.p}/timestamp`).get()).exists()) {
-    throw new CoinError(409, "DRAFT_USED", "These photos are already posted.");
-  }
-
+const publishPhotos = async (uid, d) => {
   const files = Array.from({length: d.n}, (_, i) => getBucket().file(photoPath(uid, d.p, i)));
   const metas = new Array(d.n).fill(null);
   const giveUp = Date.now() + photoCfg.PROCESS_WAIT_MS;
@@ -85,7 +97,7 @@ const publishPhotos = async (uid, draft) => {
   return {
     postId: d.p,
     blur: metas[0].metadata.blur,
-    urls: metas.map((m) => photoUrl(m.name, m.metadata.firebaseStorageDownloadTokens)),
+    urls: metas.map((m) => storageUrl(m.name, m.metadata.firebaseStorageDownloadTokens)),
   };
 };
 
@@ -111,6 +123,29 @@ router.post("/post-photos", isLoggedIn, attachmentLimiter, validate(photoDraftVa
   }
 });
 
+/*
+  Upload link for a post's video (one per post). The original goes straight to Storage;
+  processPostVideo makes the 720p version once the post is sent. A cleanup task is queued now
+  so an original that's never posted doesn't stay in Storage.
+*/
+router.post("/post-video", isLoggedIn, attachmentLimiter, validate(videoDraftValidation), async (req, res) => {
+  const uid = req.user.uid;
+  try {
+    const postId = db.ref("posts").push().key;
+    const origin = req.get("origin") || undefined; // CORS already limited this to allowed origins
+    // contentLength fixes the upload's size, so Storage refuses anything bigger than declared (and the
+    // validator refused anything over the limit)
+    const [uploadUrl] = await getBucket().file(`postVideos/${uid}/${postId}/raw`)
+        .createResumableUpload({origin, metadata: {contentType: "application/octet-stream", contentLength: req.body.size}});
+    await videoQueue.enqueue({uid, postId, cleanup: true}, {scheduleDelaySeconds: videoCfg.CLEANUP_AFTER_SECONDS});
+    const draft = jwt.sign({u: uid, p: postId, v: 1}, process.env.JWT_SECRET_KEY, {expiresIn: videoCfg.DRAFT_TTL_SECONDS});
+    return res.status(200).send({draft, uploadUrl});
+  } catch (draftErr) {
+    console.error("Video draft error:", draftErr);
+    return res.status(500).send({error: "Something went wrong!"});
+  }
+});
+
 // Full text and photos of a paid post, for its writer and people who unlocked it
 router.get("/posts/:postId/paid", isLoggedIn, globalLimiter, async (req, res) => {
   const postId = req.params.postId;
@@ -129,7 +164,7 @@ router.get("/posts/:postId/paid", isLoggedIn, globalLimiter, async (req, res) =>
     if (paid.author !== req.user.uid && !(unlockSnap.val() > 0)) {
       return res.status(402).send({locked: true});
     }
-    return res.status(200).send({content: paid.content, photoUrls: paid.photoUrls || []});
+    return res.status(200).send({content: paid.content, photoUrls: paid.photoUrls || [], video: paid.video || null});
   } catch (paidErr) {
     console.error("Paid post read error:", paidErr);
     return res.status(500).send({error: "Internal server error"});
@@ -250,7 +285,9 @@ router.post("/posts", isLoggedIn, postLimiter, dailyAiLimiter, validate(postVali
           message: `Reach a ${coinCfg.PAID_POST_MIN_STREAK}-day Ritzz to make paid posts.`});
       }
     }
-    const photos = draft ? await publishPhotos(userUniqueId, draft) : null;
+    const d = draft ? await openDraft(userUniqueId, draft) : null;
+    if (d && d.v) await checkVideoUploaded(userUniqueId, d);
+    const photos = d && !d.v ? await publishPhotos(userUniqueId, d) : null;
 
     let aiData = {
       category: "Other",
@@ -274,7 +311,7 @@ router.post("/posts", isLoggedIn, postLimiter, dailyAiLimiter, validate(postVali
     };
     const profileCopy = {title, content, timestamp, isAdult: aiData.nsfw};
 
-    const postId = photos ? photos.postId : db.ref("posts").push().key;
+    const postId = d ? d.p : db.ref("posts").push().key;
     const updates = {};
 
     if (photos) {
@@ -291,10 +328,18 @@ router.post("/posts", isLoggedIn, postLimiter, dailyAiLimiter, validate(postVali
       postData.photoUrls = photos.urls;
     }
 
-    // The post and its copy on the user's profile, in one write
-    updates[`posts/${postId}`] = postData;
-    updates[`users/${userUniqueId}/posts/${postId}`] = profileCopy;
-    await db.ref().update(updates);
+    if (d && d.v) {
+      // Published by processPostVideo once the video is ready (usually under a minute)
+      await db.ref(`pendingVideoPosts/${postId}`).set({
+        uid: userUniqueId, post: postData, profile: profileCopy, paid: updates[`postPaid/${postId}`] || null,
+      });
+      await videoQueue.enqueue({postId});
+    } else {
+      // The post and its copy on the user's profile, in one write
+      updates[`posts/${postId}`] = postData;
+      updates[`users/${userUniqueId}/posts/${postId}`] = profileCopy;
+      await db.ref().update(updates);
+    }
 
     // Streak + Sakesnake Coins. A coin error must never fail the post itself.
     let coins = null;
@@ -304,7 +349,7 @@ router.post("/posts", isLoggedIn, postLimiter, dailyAiLimiter, validate(postVali
       console.error("Streak update failed:", coinError);
     }
 
-    return res.status(200).send({message: "Post submitted successfully.", coins});
+    return res.status(200).send({message: "Post submitted successfully.", coins, processing: Boolean(d && d.v)});
   } catch (submitError) {
     if (submitError instanceof CoinError) {
       return res.status(submitError.status).send({code: submitError.code, message: submitError.message});

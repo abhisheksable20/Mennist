@@ -111,7 +111,12 @@
 .composer-photos { display: grid; grid-template-columns: repeat(4, minmax(0, 88px)); gap: 8px; }
 .composer-photo, .composer-photo-add { aspect-ratio: 1; border-radius: 10px; }
 .composer-photo { position: relative; overflow: hidden; background: #262626; }
-.composer-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.composer-photo img, .composer-photo video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.composer-video-time {
+    position: absolute; left: 4px; bottom: 4px; padding: 0 5px; border-radius: 999px;
+    background: rgba(0, 0, 0, .7); color: #FAFAFA; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.composer-video-add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 600; }
 .composer-photo button {
     position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; padding: 0;
     border: 0; border-radius: 50%; background: rgba(0, 0, 0, .7); color: #FAFAFA; font-size: 11px; cursor: pointer;

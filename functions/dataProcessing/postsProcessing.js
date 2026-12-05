@@ -11,7 +11,7 @@ const parseEndAt = (value) => {
 // fields (author ids, chat ids) never leave the server. Stats come from the
 // post node itself, so the client needs no extra request per card.
 const toCardPost = (id, post) => {
-  const {title, content, timestamp, isAdult, category, vibeCheck, postActions, price, photos, blur, photoUrls, unlocks} = post;
+  const {title, content, timestamp, isAdult, category, vibeCheck, postActions, price, photos, blur, photoUrls, video, unlocks} = post;
 
   let topVibe = null;
   for (const vibe in vibeCheck) {
@@ -26,10 +26,11 @@ const toCardPost = (id, post) => {
     isAdult,
     category,
     content: content && content.length > 100 ? content.substring(0, 100) + "..." : content,
-    // Paid posts: price + blurred preview. Free posts: the first photo.
+    // Paid posts: price + blurred preview. Free posts: the first photo or the video's poster.
     price: price || null,
     photos: photos || 0,
-    cover: price ? blur || null : (photoUrls && photoUrls[0]) || null,
+    video: video ? video.seconds : 0,
+    cover: price ? blur || null : (photoUrls && photoUrls[0]) || (video && video.poster) || null,
     unlocks: unlocks || 0,
     stats: {
       topVibe,

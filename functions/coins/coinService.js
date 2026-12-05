@@ -638,7 +638,7 @@ const unlockPost = async (uid, postId) => {
   if (!price || !paid) {
     throw new CoinError(404, "POST_NOT_FOUND", "This post isn't for sale.");
   }
-  const view = {content: paid.content, photoUrls: paid.photoUrls || []};
+  const view = {content: paid.content, photoUrls: paid.photoUrls || [], video: paid.video || null};
   const author = paid.author;
   if (author === uid) {
     return view;

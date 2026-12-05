@@ -3,6 +3,7 @@ import { useState, useRef, useCallback, useContext, useEffect } from "react";
 import axios from "axios";
 import CoinsContext from "../coins/CoinsContext";
 import { uploadPhotos } from "../../utils/postPhotos";
+import { uploadVideo } from "../../utils/postVideo";
 
 // Share of the single progress bar each step gets: getting photos ready, uploading, finishing on the server
 const PREP = 0.1;
@@ -27,10 +28,11 @@ const PostState = (props) => {
     const abortControllerRef = useRef(null);
     const abortSimilarPostsControllerRef = useRef(null);
 
-    // A vibe with photos posting in the background:
-    // { status: "preparing" | "uploading" | "finishing" | "failed", percent, secondsLeft, count, thumb, error }
+    // A vibe with photos or a video posting in the background:
+    // { status: "preparing" | "uploading" | "finishing" | "processing" | "failed", percent, secondsLeft, count, video, thumb, error }
+    // "processing": the video is up and the server is making it; the post appears when it's ready.
     const [posting, setPosting] = useState(null);
-    const postingJobRef = useRef(null); // {title, content, price, files, thumb}, kept for "Try again"
+    const postingJobRef = useRef(null); // {title, content, price, files | video, thumb}, kept for "Try again"
     const postingAbortRef = useRef(null);
 
     const PAGE_SIZE = 10;
@@ -175,7 +177,7 @@ const PostState = (props) => {
     }
 
     /*
-      Post a vibe with photos in the background so the user can keep using the app.
+      Post a vibe with photos or a video in the background so the user can keep using the app.
       Called with a new job, or with nothing to try the last failed one again.
     */
     const startPosting = async (job = postingJobRef.current) => {
@@ -183,7 +185,7 @@ const PostState = (props) => {
         postingJobRef.current = job;
         const controller = new AbortController();
         postingAbortRef.current = controller;
-        const base = { count: job.files.length, thumb: job.thumb };
+        const base = job.video ? { video: true, thumb: job.thumb } : { count: job.files.length, thumb: job.thumb };
         setPosting({ ...base, status: "preparing", percent: 0 });
 
         let uploadStart = 0;
@@ -200,15 +202,26 @@ const PostState = (props) => {
         };
 
         try {
-            const { draft } = await uploadPhotos(job.files, { onProgress, signal: controller.signal });
-            // The photos are up; the server compresses and checks them now. Too late to cancel.
+            const { draft } = job.video
+                ? await uploadVideo(job.video, { onProgress, signal: controller.signal })
+                : await uploadPhotos(job.files, { onProgress, signal: controller.signal });
+            // Everything is up; the server checks and compresses it now. Too late to cancel.
             postingAbortRef.current = null;
             setPosting({ ...base, status: "finishing", percent: Math.round(100 * (PREP + UPLOAD)) });
             const data = { title: job.title, content: job.content, draft };
             if (job.price) data.price = job.price;
             const response = await axios.post(`${process.env.REACT_APP_API_URL}/posts`, data);
-            clearPostingJob();
             showReward(response.data);
+            if (response.data.processing) {
+                // The video is made on the server; a notification says when the post is live
+                const done = { thumb: job.thumb }; // only the preview is kept, for the card
+                postingJobRef.current = done;
+                setPosting({ ...base, status: "processing", percent: 100 });
+                // Hide the card after a while unless it was closed or another post started
+                setTimeout(() => postingJobRef.current === done && clearPostingJob(), 8000);
+                return;
+            }
+            clearPostingJob();
             refreshFeed();
         }
         catch (err) {
@@ -229,7 +242,7 @@ const PostState = (props) => {
     }
 
     // Leaving the site mid-upload would lose the post, so ask first
-    const busy = posting && posting.status !== "failed";
+    const busy = posting && posting.status !== "failed" && posting.status !== "processing";
     useEffect(() => {
         if (!busy) return;
         const warn = (e) => { e.preventDefault(); e.returnValue = ""; };

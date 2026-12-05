@@ -33,11 +33,13 @@ function put(url, range, body, onProgress, signal) {
 }
 
 /*
-  Uploads one chunk. On a network error it asks GCS where it got to and resumes from there.
+  Uploads one chunk: bytes (Uint8Array) or a File/Blob, which the browser streams from disk
+  without loading it into memory. On a network error it asks GCS where it got to and resumes from there.
   onProgress(bytes of this chunk stored so far) and an AbortSignal are optional.
 */
 export async function uploadChunk(url, chunk, offset, total, { onProgress, signal } = {}) {
-    const chunkEnd = offset + chunk.length;
+    const isBlob = typeof Blob !== "undefined" && chunk instanceof Blob;
+    const chunkEnd = offset + (isBlob ? chunk.size : chunk.length);
     let start = offset;
     let lastError = new Error("Upload failed");
 
@@ -51,7 +53,7 @@ export async function uploadChunk(url, chunk, offset, total, { onProgress, signa
             }
 
             const sent = start - offset;
-            const status = await put(url, `bytes ${start}-${chunkEnd - 1}/${total}`, chunk.subarray(sent),
+            const status = await put(url, `bytes ${start}-${chunkEnd - 1}/${total}`, isBlob ? chunk.slice(sent) : chunk.subarray(sent),
                 onProgress && ((loaded) => onProgress(sent + loaded)), signal);
 
             // 308 = chunk accepted, more expected. 200/201 = upload complete.

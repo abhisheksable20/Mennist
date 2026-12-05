@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { convertTimestampToReadable } from '../dataProcessing/dataProcessing';
 import CoinIcon from './Coins/CoinIcon';
+import { formatSeconds } from '../utils/postVideo';
 
 // Keys match the lowercase categories the server stores
 const CATEGORY_COLORS = {
@@ -32,7 +33,7 @@ const Stat = ({ label, value, path }) => (
 
 function PostItem({ post }) {
   const navigate = useNavigate();
-  const { id, title, content, timestamp, isAdult = false, category, stats, price, photos, cover, unlocks } = post || {};
+  const { id, title, content, timestamp, isAdult = false, category, stats, price, photos, video, cover, unlocks } = post || {};
   const categoryName = category || "other";
   const color = CATEGORY_COLORS[categoryName.toLowerCase()] || CATEGORY_COLORS.other;
 
@@ -55,13 +56,19 @@ function PostItem({ post }) {
           <h5 className="card-title mb-0">
             <Link to={`/post/${id}`}>{title}</Link>
           </h5>
-          {/* Paid: a tiny blurred preview. Free: the first photo, loaded when scrolled to. */}
+          {/* Paid: a tiny blurred preview. Free: the first photo or the video's poster, loaded when scrolled to. */}
           <div className="post-body-row">
             <p className="card-text post-excerpt mb-0">{content}</p>
             {cover && (
               <div className={`post-thumb ${price ? "is-locked" : ""}`}>
                 <img src={cover} alt="" loading="lazy" decoding="async" />
                 {photos > 1 && <span className="post-thumb-count">{photos}</span>}
+                {video > 0 && (
+                  <span className="post-thumb-count post-thumb-video" aria-label={`Video, ${video} seconds`}>
+                    <svg width="8" height="8" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0l9 5-9 5z" fill="currentColor" /></svg>
+                    {formatSeconds(video)}
+                  </span>
+                )}
               </div>
             )}
           </div>

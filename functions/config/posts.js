@@ -16,3 +16,24 @@ module.exports = {
   // How long POST /posts waits for the photos to finish compressing.
   PROCESS_WAIT_MS: 20000,
 };
+
+// Videos on posts (one per post). Phones upload the original to postVideos/{uid}/{postId}/raw;
+// processPostVideo checks it, makes a 720p MP4 and a poster, deletes the original, then publishes the post.
+module.exports.video = {
+  // Biggest original accepted (a 60 s 1080p phone video is usually 60 to 130 MB).
+  MAX_BYTES: 200 * 1024 * 1024,
+  MAX_SECONDS: 60,
+  // Containers ffmpeg may open (MP4/MOV from phones, WebM from desktops). Anything else is refused.
+  CONTAINERS: ["mov,mp4,m4a,3gp,3g2,mj2", "matroska,webm"],
+  // Output: 720 on the short side, 30 fps at most, H.264 + AAC, about 15-20 MB a minute.
+  SHORT_EDGE: 720,
+  MAX_FPS: 30,
+  CRF: 26,
+  MAX_KBPS: 2500,
+  AUDIO_KBPS: 96,
+  // Small H.264/AAC MP4s at or under these are only repackaged (seconds, almost no CPU).
+  COPY_MAX_KBPS: 3000,
+  // How long the upload link from POST /post-video stays valid; an original never posted is deleted after this.
+  DRAFT_TTL_SECONDS: 3600,
+  CLEANUP_AFTER_SECONDS: 2 * 3600,
+};

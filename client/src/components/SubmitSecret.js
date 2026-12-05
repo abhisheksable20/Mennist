@@ -5,7 +5,7 @@ import CoinsContext from '../context/coins/CoinsContext'
 import Avatar from './Avatar/Avatar'
 import useMyAvatar from './Coins/useMyAvatar'
 import StreakFlame from './Coins/StreakFlame'
-import { PhotoPicker, PricePicker } from './ComposerExtras'
+import { MediaPicker, PricePicker } from './ComposerExtras'
 import '../styles/Composer.css'
 
 const RITZZ_MIN_CHARS = 20; // same as STREAK_MIN_CONTENT_LENGTH on the server
@@ -32,7 +32,8 @@ function SubmitSecret(props) {
   const { wallet } = useContext(CoinsContext);
   const [avatar] = useMyAvatar();
   const [sending, setSending] = useState(null); // button label while posting
-  const [photos, setPhotos] = useState([]); // [{blob, url}]
+  const [photos, setPhotos] = useState([]); // [{file, url}]
+  const [video, setVideo] = useState(null); // {file, url, seconds}
   const [price, setPrice] = useState(0); // 0 = free
   const navigate = useNavigate();
 
@@ -60,8 +61,8 @@ function SubmitSecret(props) {
     e.preventDefault();
     if (!canPost) return;
 
-    // Photos can take a while on mobile data: post in the background and show progress on the feed
-    if (isVibe && photos.length) {
+    // Photos and videos can take a while on mobile data: post in the background and show progress on the feed
+    if (isVibe && (photos.length || video)) {
       if (posting && posting.status !== "failed") {
         props.alert("Your last post is still uploading. Try again when it's done.", "alert");
         return;
@@ -69,10 +70,12 @@ function SubmitSecret(props) {
       if (posting) cancelPosting(); // replaces the failed one
       startPosting({
         title: content.title, content: content.content, price,
-        files: photos.map((p) => p.file), thumb: URL.createObjectURL(photos[0].file),
+        ...(video
+          ? { video: video.file, thumb: URL.createObjectURL(video.file) }
+          : { files: photos.map((p) => p.file), thumb: URL.createObjectURL(photos[0].file) }),
       });
       setContent({ title: "", content: "" });
-      navigate("/"); // leaving the composer frees its photo previews
+      navigate("/"); // leaving the composer frees its previews
       return;
     }
 
@@ -170,7 +173,7 @@ function SubmitSecret(props) {
           </div>
           {isVibe && (
             <>
-              <PhotoPicker photos={photos} setPhotos={setPhotos}
+              <MediaPicker photos={photos} setPhotos={setPhotos} video={video} setVideo={setVideo}
                 onError={(msg) => props.alert(msg, "alert")} />
               <PricePicker price={price} setPrice={setPrice} paidPosts={wallet && wallet.paidPosts} />
             </>

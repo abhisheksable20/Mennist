@@ -1,17 +1,27 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import CoinIcon from "./Coins/CoinIcon";
 import { ACCEPT, MAX_PHOTOS, photoProblem } from "../utils/postPhotos";
+import { VIDEO_ACCEPT, checkVideo, formatSeconds } from "../utils/postVideo";
 
-// Up to 4 photos. Big ones are shrunk on the phone; the server then checks them, removes location data and compresses them.
-export function PhotoPicker({ photos, setPhotos, onError }) {
-    const inputRef = useRef(null);
-    const latest = useRef(photos);
-    latest.current = photos;
+/*
+  Up to 4 photos, or one video of up to 60 s. Big photos are shrunk on the phone; the server
+  checks everything, removes location data and compresses it.
+  video: {file, url, seconds} or null
+*/
+export function MediaPicker({ photos, setPhotos, video, setVideo, onError }) {
+    const photoInput = useRef(null);
+    const videoInput = useRef(null);
+    const [checking, setChecking] = useState(false);
+    const latest = useRef({ photos, video });
+    latest.current = { photos, video };
 
     // Free the preview URLs when the composer closes
-    useEffect(() => () => latest.current.forEach((p) => URL.revokeObjectURL(p.url)), []);
+    useEffect(() => () => {
+        latest.current.photos.forEach((p) => URL.revokeObjectURL(p.url));
+        if (latest.current.video) URL.revokeObjectURL(latest.current.video.url);
+    }, []);
 
-    const pick = (e) => {
+    const pickPhotos = (e) => {
         const files = [...e.target.files].slice(0, MAX_PHOTOS - photos.length);
         e.target.value = "";
         const problem = files.map(photoProblem).find(Boolean);
@@ -20,28 +30,64 @@ export function PhotoPicker({ photos, setPhotos, onError }) {
         if (ok.length) setPhotos((prev) => [...prev, ...ok.map((file) => ({ file, url: URL.createObjectURL(file) }))]);
     };
 
-    const remove = (i) => setPhotos((prev) => {
+    const pickVideo = async (e) => {
+        const file = e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        setChecking(true);
+        const { problem, seconds } = await checkVideo(file);
+        setChecking(false);
+        if (problem) return onError(problem);
+        setVideo({ file, url: URL.createObjectURL(file), seconds });
+    };
+
+    const removePhoto = (i) => setPhotos((prev) => {
         URL.revokeObjectURL(prev[i].url);
         return prev.filter((_, j) => j !== i);
     });
 
+    const removeVideo = () => {
+        URL.revokeObjectURL(video.url);
+        setVideo(null);
+    };
+
+    const label = video ? "Video · 1 of 1" : photos.length ? `Photos · ${photos.length} of ${MAX_PHOTOS}` : "Photos or a video";
     return (
         <div className="composer-field">
-            <span className="composer-label">Photos · {photos.length} of {MAX_PHOTOS}</span>
+            <span className="composer-label">{label}</span>
             <div className="composer-photos">
                 {photos.map((p, i) => (
                     <div key={p.url} className="composer-photo">
                         <img src={p.url} alt={`Upload ${i + 1}`} />
-                        <button type="button" onClick={() => remove(i)} aria-label={`Remove photo ${i + 1}`}>✕</button>
+                        <button type="button" onClick={() => removePhoto(i)} aria-label={`Remove photo ${i + 1}`}>✕</button>
                     </div>
                 ))}
-                {photos.length < MAX_PHOTOS && (
+                {video && (
+                    <div className="composer-photo">
+                        {/* #t=0.1 makes phones show the first frame instead of a blank box */}
+                        <video src={`${video.url}#t=0.1`} muted playsInline preload="metadata" aria-label="Your video" />
+                        {video.seconds && <span className="composer-video-time">{formatSeconds(video.seconds)}</span>}
+                        <button type="button" onClick={removeVideo} aria-label="Remove video">✕</button>
+                    </div>
+                )}
+                {!video && photos.length < MAX_PHOTOS && (
                     <button type="button" className="composer-photo-add"
-                        onClick={() => inputRef.current.click()} aria-label="Add photos">+</button>
+                        onClick={() => photoInput.current.click()} aria-label="Add photos">+</button>
+                )}
+                {!video && !photos.length && (
+                    <button type="button" className="composer-photo-add composer-video-add" disabled={checking}
+                        onClick={() => videoInput.current.click()} aria-label="Add a video">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2" /><path d="M16 10l6-3v10l-6-3z" /></svg>
+                        <span>{checking ? "Checking…" : "Video"}</span>
+                    </button>
                 )}
             </div>
-            <input ref={inputRef} type="file" accept={ACCEPT} multiple hidden onChange={pick} />
-            <small className="composer-hint">Up to 20 MB each. Photos are compressed and their location data removed.</small>
+            <input ref={photoInput} type="file" accept={ACCEPT} multiple hidden onChange={pickPhotos} />
+            <input ref={videoInput} type="file" accept={VIDEO_ACCEPT} hidden onChange={pickVideo} />
+            <small className="composer-hint">
+                {video ? "Your video is compressed to 720p and its location data removed."
+                    : `Up to ${MAX_PHOTOS} photos (20 MB each) or one video (60 s, 200 MB). Location data is removed.`}
+            </small>
         </div>
     );
 }
@@ -76,7 +122,7 @@ export function PricePicker({ price, setPrice, paidPosts }) {
                         ))}
                     </div>
                     <small className="composer-hint">
-                        Everyone sees the title, the first lines and blurred photos. You get <b>{price} {price === 1 ? "coin" : "coins"}</b> each time someone unlocks it.
+                        Everyone sees the title, the first lines and a blurred preview. You get <b>{price} {price === 1 ? "coin" : "coins"}</b> each time someone unlocks it.
                     </small>
                 </div>
             )}
