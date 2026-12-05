@@ -7,7 +7,7 @@ function PrivacyPolicy() {
         <div className="container py-5">
             <h1 className="mb-4 post-title">Privacy Policy</h1>
             <p className="post-title">
-                <strong>Last Updated:</strong> Dec 3, 2026
+                <strong>Last Updated:</strong> Dec 5, 2026
             </p>
 
             <p className="testing-notice my-4">
@@ -72,7 +72,7 @@ function PrivacyPolicy() {
                 people can start a chat with the author.
             </p>
 
-            <h4 className="post-title pt-3">Photos and Paid Posts</h4>
+            <h4 className="post-title pt-3">Photos, Videos and Paid Posts</h4>
             <p className="terms-para">
                 You can add up to 4 photos to a post, up to 20 MB each. Right after upload, our
                 server shrinks each photo and saves it again, which removes hidden details such as
@@ -80,8 +80,20 @@ function PrivacyPolicy() {
                 by anyone who has their link. Photos are not sent to Gemini.
             </p>
             <p className="terms-para">
+                Instead of photos, you can add one video of up to 60 seconds and 200 MB. Our
+                server checks that it is a real video, makes a 720p copy without hidden details
+                such as GPS location and device model, takes one frame from it as a preview
+                image, and then deletes the original you uploaded. Your post appears once this
+                is done, usually within a minute, and we send you a notification saying whether
+                it worked. Videos and their preview images are stored in Google Cloud Storage
+                and can be opened by anyone who has their link. Videos are not sent to Gemini.
+                A video that can't be used is deleted right away, and a video you upload but
+                never post is deleted within about 2 hours.
+            </p>
+            <p className="terms-para">
                 If you make a post paid, everyone can see its title, its first lines, and a
-                small blurred preview of the first photo. The full text and photos are shown
+                small blurred preview of the first photo or of a frame from the video. The full
+                text, photos, and video are shown
                 only to you and to people who unlock the post. For each unlock we store which
                 account unlocked which post and when, and we keep a public count of unlocks.
                 The writer isn't told who unlocked their post.
@@ -186,8 +198,8 @@ function PrivacyPolicy() {
 
             <h3 className="post-title pt-3">6. Notifications</h3>
             <p className="terms-para">
-                Notifications, such as new messages, vibes, Echo matches, coins received, and
-                Ritzz reminders, are kept on our servers until you open the notification bell.
+                Notifications, such as new messages, vibes, Echo matches, coins received,
+                Ritzz reminders, and whether your video was posted, are kept on our servers until you open the notification bell.
                 They then move to your browser and are deleted from our servers.
             </p>
 
@@ -253,7 +265,8 @@ function PrivacyPolicy() {
             <h3 className="post-title pt-3">13. How Long We Keep Data</h3>
             <ul className="terms-para">
                 <li><strong>Account, posts, Echoes, Veil, coins, and Ritzz:</strong> until you delete them or your profile.</li>
-                <li><strong>Photos and paid post content:</strong> until you delete the post or your profile.</li>
+                <li><strong>Photos, videos, and paid post content:</strong> until you delete the post or your profile.</li>
+                <li><strong>Video uploads:</strong> the original is deleted once its 720p copy is made; videos that can't be used are deleted right away, and ones never posted within about 2 hours.</li>
                 <li><strong>Unlocks:</strong> until the post is deleted.</li>
                 <li><strong>Blocks:</strong> until you unblock the person or delete your profile.</li>
                 <li><strong>Delivered and read times:</strong> until the person who sent the messages deletes their profile.</li>
@@ -272,7 +285,7 @@ function PrivacyPolicy() {
             </p>
             <ul className="terms-para">
                 <li>your account, public key, sessions, and recovery key;</li>
-                <li>your posts with their photos, paid content, unlocks, vibes, and Vibe Checks;</li>
+                <li>your posts with their photos, videos, paid content, unlocks, vibes, and Vibe Checks, and any video still being prepared;</li>
                 <li>your Echoes, their matches, and their place in matching;</li>
                 <li>your coins, coin history, Ritzz, and unlocked items;</li>
                 <li>chats and files waiting for you, and your notifications;</li>

@@ -42,6 +42,7 @@ const src = (size, seconds, rate = 30) => ["-f", "lavfi", "-i", `testsrc2=size=$
   await bucket.deleteFiles({prefix: "postVideos/", force: true});
   const app = express(); app.set("trust proxy", true); app.use(express.json()); app.use(cookieParser());
   app.use("/api", require(ROOT + "/routes/posts"));
+  app.use("/api/user", require(ROOT + "/routes/userOperation"));
   const server = app.listen(0); const base = `http://127.0.0.1:${server.address().port}/api`;
   const call = async (method, p, body, uid) => {
     const r = await fetch(base + p, {method, headers: {"content-type": "application/json", "x-forwarded-for": `10.5.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`, cookie: `__session=s_${uid}`}, body: body ? JSON.stringify(body) : undefined});
@@ -222,6 +223,31 @@ const src = (size, seconds, rate = 30) => ["-f", "lavfi", "-i", `testsrc2=size=$
   assert.ok((await db.ref(`users/${W}/notification/videoFailed_${v.postId}`).get()).exists());
   assert.strictEqual((await bucket.getFiles({prefix: `postVideos/${W}/${v.postId}/`}))[0].length, 0);
   console.log("ok cleanup");
+
+  // Deleting a video post removes its video and poster
+  v = await newDraft(small);
+  await v.upload();
+  await call("POST", "/posts", {title: "Delete me", content: text, draft: v.draft}, W);
+  await runQueued();
+  const gone = (await db.ref(`posts/${v.postId}/video/url`).get()).val();
+  r = await call("DELETE", `/user/posts/${v.postId}`, null, W);
+  assert.strictEqual(r.status, 200, JSON.stringify(r.body));
+  assert.strictEqual((await bucket.getFiles({prefix: `postVideos/${W}/${v.postId}/`}))[0].length, 0, "video files deleted");
+  assert.notStrictEqual((await fetch(gone)).status, 200, "old link stops working");
+  console.log("ok deleting a post deletes its video");
+
+  // Deleting a profile removes its videos and drops a video post still being processed
+  v = await newDraft(small);
+  await v.upload();
+  await call("POST", "/posts", {title: "Still processing", content: text, draft: v.draft}, W);
+  tasks.splice(0);
+  const cloudTasks = require(ROOT + "/bgTasks/cloudTasks");
+  await cloudTasks.deleteUserData.run({data: {userId: W, sessionId: `s_${W}`}});
+  assert.ok(!(await db.ref(`pendingVideoPosts/${v.postId}`).get()).exists(), "pending post dropped");
+  assert.strictEqual((await bucket.getFiles({prefix: `postVideos/${W}/`}))[0].length, 0, "all their videos deleted");
+  await processVideoPost(v.postId); // a task already queued finds nothing to do
+  assert.ok(!(await db.ref(`posts/${v.postId}`).get()).exists());
+  console.log("ok deleting a profile deletes its videos");
 
   server.close();
   fs.rmSync(tmp, {recursive: true, force: true});

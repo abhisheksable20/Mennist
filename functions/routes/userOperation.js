@@ -241,12 +241,9 @@ router.delete("/posts/:postId", isLoggedIn, globalLimiter, async (req, res) => {
   }
 
   try {
-    // Only the person who wrote the post may delete it
-    const [owned, photos] = await Promise.all([
-      db.ref(`users/${userId}/posts/${postId}/timestamp`).get(),
-      db.ref(`users/${userId}/posts/${postId}/photos`).get(),
-    ]);
-    if (!owned.exists()) {
+    // Only the person who wrote the post may delete it (their profile copy says if it has photos or a video)
+    const owned = (await db.ref(`users/${userId}/posts/${postId}`).get()).val();
+    if (!owned || !owned.timestamp) {
       return res.status(404).send({error: "Post not found."});
     }
 
@@ -261,9 +258,10 @@ router.delete("/posts/:postId", isLoggedIn, globalLimiter, async (req, res) => {
     };
 
     await db.ref().update(updates);
-    if (photos.exists()) {
-      await admin.storage().bucket().deleteFiles({prefix: `postPhotos/${userId}/${postId}/`, force: true})
-          .catch((photoErr) => console.log("Post photo deletion error: ", photoErr));
+    const folder = owned.video ? "postVideos" : owned.photos ? "postPhotos" : null;
+    if (folder) {
+      await admin.storage().bucket().deleteFiles({prefix: `${folder}/${userId}/${postId}/`, force: true})
+          .catch((fileErr) => console.log("Post file deletion error: ", fileErr));
     }
     return res.status(200).send({success: "Post deleted successfully!"});
   } catch (delError) {

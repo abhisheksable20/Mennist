@@ -7,7 +7,7 @@ function TermsAndConditions() {
         <div className="container py-5">
             <h1 className="mb-4 post-title">Terms and Conditions</h1>
             <p className="post-title">
-                <strong>Last Updated:</strong> Dec 3, 2026
+                <strong>Last Updated:</strong> Dec 5, 2026
             </p>
 
             <p className="testing-notice my-4">
@@ -84,8 +84,9 @@ function TermsAndConditions() {
                 <li>Posts are anonymous, but they carry a chat ID so others can message the author. Anyone with a post's link can read it.</li>
                 <li>Posts are automatically given a category and may be labelled 18+ by AI. These labels can be wrong.</li>
                 <li>Each account can vibe with a post once and pick one Vibe Check per post. Vibe Check options are unlocked with coins.</li>
-                <li>You can add up to 4 photos to a post. Only post photos you have the right to share, and never photos of other people without their permission. Anyone with a photo's link can open it.</li>
-                <li><strong>Paid posts:</strong> once you have reached a 3-day Ritzz, you can make a post paid for 1, 2, 3, 5, or 10 coins. Everyone sees the title, the first lines, and a blurred preview; people who pay see the full text and photos. A paid post must deliver what its preview promises.</li>
+                <li>You can add up to 4 photos or one video (up to 60 seconds and 200 MB) to a post. Only post photos and videos you have the right to share, and never photos or videos of other people without their permission. Anyone with a photo's or video's link can open it.</li>
+                <li>Videos are converted to 720p before they appear, so a video post shows up shortly after you send it. We may refuse a file that isn't a valid video or breaks these limits; if we do, the post isn't published and you're notified.</li>
+                <li><strong>Paid posts:</strong> once you have reached a 3-day Ritzz, you can make a post paid for 1, 2, 3, 5, or 10 coins. Everyone sees the title, the first lines, and a blurred preview; people who pay see the full text, photos, and video. A paid post must deliver what its preview promises.</li>
                 <li>You can delete your own posts at any time. If you delete a paid post, people who unlocked it lose access and are not refunded.</li>
             </ul>
 

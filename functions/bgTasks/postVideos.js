@@ -180,6 +180,11 @@ const processVideoPost = async (postId) => {
     profile.video = true;
     updates[`posts/${postId}`] = post;
     updates[`users/${pending.uid}/posts/${postId}`] = profile;
+    // The writer may have deleted their profile while the video was being made
+    if (!(await pendingRef.get()).exists()) {
+      await bucket().deleteFiles({prefix: dir, force: true});
+      return;
+    }
     await db.ref().update(updates);
   } catch (err) {
     if (!err.refused) {

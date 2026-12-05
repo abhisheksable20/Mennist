@@ -45,6 +45,8 @@ async (request) => {
       db.ref(`echoes/${userId}`).get(),
       db.ref(`invites/${userId}/code`).get(),
     ]);
+    // Video posts still being processed are dropped too
+    const pendingVideos = await db.ref("pendingVideoPosts").orderByChild("uid").equalTo(userId).get();
 
     const updates = {
       [`sessions/${sessionId}`]: null,
@@ -85,6 +87,9 @@ async (request) => {
       updates[`vibes/${postId}`] = null;
       updates[`postVibeChecks/${postId}`] = null;
     });
+    pendingVideos.forEach((pending) => {
+      updates[`pendingVideoPosts/${pending.key}`] = null;
+    });
     echoesSnapshot.forEach((echoSnapshot) => {
       updates[`echoFeed/${echoSnapshot.key}`] = null;
     });
@@ -96,6 +101,7 @@ async (request) => {
     await Promise.all([
       bucket.deleteFiles({prefix: `chat-attachments/${userId}/`, force: true}),
       bucket.deleteFiles({prefix: `postPhotos/${userId}/`, force: true}), // their photos and unposted uploads
+      bucket.deleteFiles({prefix: `postVideos/${userId}/`, force: true}), // their videos, including ones not yet posted
     ]);
   } catch (deleteError) {
     console.log("Failed to delete user data: ", deleteError);

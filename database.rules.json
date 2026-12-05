@@ -58,6 +58,11 @@
         "at"
       ]
     },
+    "pendingVideoPosts": {
+      ".indexOn": [
+        "uid"
+      ]
+    },
     "pendingRematches": {
       ".indexOn": [
         "at"
