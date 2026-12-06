@@ -37,6 +37,34 @@ const HAIR_FX = {
   sunset_fade: { gradient: ["#FF4DA6", "#FF9A3D"] },
 };
 
+// Face, neck, brows and shoulders for each body style.
+// Neutral is the original drawing; masculine is broader and squarer, feminine slimmer and softer.
+const BUILD = {
+  neutral: {
+    face: [[5, 12, 3, 6], [24, 12, 3, 6], [8, 7, 16, 16], [6, 10, 2, 10], [24, 10, 2, 10]],
+    jaw: [[8, 21, 16, 2], [10, 23, 12, 1]],
+    neck: [[12, 23, 8, 5]], neckShadow: [[12, 26, 8, 2]],
+    shirt: [[7, 28, 18, 4], [10, 27, 12, 2]],
+    brows: [[9, 11, 5, 1], [18, 11, 5, 1]],
+  },
+  masculine: {
+    face: [[5, 12, 3, 7], [24, 12, 3, 7], [8, 7, 16, 16], [6, 10, 2, 12], [24, 10, 2, 12]],
+    jaw: [[6, 20, 2, 2], [24, 20, 2, 2], [8, 21, 16, 2], [9, 23, 14, 1]],
+    neck: [[11, 23, 10, 5]], neckShadow: [[11, 26, 10, 2], [15, 24, 2, 1]],
+    shirt: [[4, 28, 24, 4], [8, 27, 16, 2]],
+    brows: [[9, 10, 5, 2], [18, 10, 5, 2]],
+  },
+  feminine: {
+    face: [[5, 12, 3, 5], [24, 12, 3, 5], [8, 7, 16, 14], [9, 21, 14, 1], [11, 22, 10, 1], [6, 10, 2, 8], [24, 10, 2, 8]],
+    jaw: [[9, 21, 14, 1], [11, 22, 10, 1]],
+    neck: [[13, 22, 6, 6]], neckShadow: [[13, 26, 6, 1]],
+    shirt: [[8, 28, 16, 4], [11, 27, 10, 2]],
+    neckline: [[15, 27, 2, 2]],
+    brows: [[10, 11, 4, 1], [9, 12, 1, 1], [18, 11, 4, 1], [22, 12, 1, 1]],
+    lashes: [[9, 13, 1, 1], [22, 13, 1, 1]],
+  },
+};
+
 // Full sets change the colours and add effects
 const SETS = {
   sakesnake: { bg: "jungle", skinPattern: ["scales"], shadow: "#24542F", hair: "#1E4D2B", eyes: "eyes-snake", shirt: "#122A1A", snake: true },
@@ -104,6 +132,7 @@ export default function Avatar({ avatar, size = 96, className = "", title = "Ava
   const a = { ...DEFAULT_AVATAR, ...(avatar || {}) };
   const look = computeLook(a);
   const feminine = a.style === "feminine";
+  const build = BUILD[a.style] || BUILD.neutral;
 
   const defs = [];
   let skinPaint = look.skin;
@@ -142,13 +171,14 @@ export default function Avatar({ avatar, size = 96, className = "", title = "Ava
     }
     parts.push(
       <g key="neck">
-        {R([[12, 23, 8, 5]], skinPaint)}
-        {R([[12, 26, 8, 2]], look.shadow)}
-        {R([[7, 28, 18, 4], [10, 27, 12, 2]], look.shirt)}
+        {R(build.neck, skinPaint)}
+        {R(build.neckShadow, look.shadow)}
+        {R(build.shirt, look.shirt)}
+        {build.neckline && R(build.neckline, skinPaint)}
       </g>,
       <g key="face">
-        {R([[5, 12, 3, 6], [24, 12, 3, 6], [8, 7, 16, 16], [6, 10, 2, 10], [24, 10, 2, 10]], skinPaint)}
-        {R([[8, 21, 16, 2], [10, 23, 12, 1]], look.shadow)}
+        {R(build.face, skinPaint)}
+        {R(build.jaw, look.shadow)}
       </g>
     );
     if (look.faceStars && !mono) {
@@ -157,10 +187,11 @@ export default function Avatar({ avatar, size = 96, className = "", title = "Ava
       ))}</g>);
     }
     parts.push(<g key="fronthair">{R(FRONT_HAIR[a.hair] || [], hairPaint)}</g>);
-    parts.push(<g key="brows">{R([[9, 11, 5, 1], [18, 11, 5, 1]], browColor)}</g>);
+    parts.push(<g key="brows">{R(build.brows, browColor)}</g>);
+    if (build.lashes) parts.push(<g key="lashes">{R(build.lashes, mono || "#302522")}</g>);
     parts.push(<g key="eyes">{drawEyes(look.eyes, look.eyeColor, R, mono)}</g>);
     parts.push(<g key="nose">{drawNose(a.nose, look.shadow, R)}</g>);
-    parts.push(<g key="mouth">{drawMouth(a.mouth, R)}</g>);
+    parts.push(<g key="mouth">{drawMouth(a.mouth, R, feminine ? "#A8474F" : "#713D39")}</g>);
     parts.push(<g key="beard">{drawBeard(a.facialHair, hairPaint, R)}</g>);
     parts.push(<g key="acc">{drawAccessory(look.acc, look.accColors, R, mono)}</g>);
     if (feminine) {
@@ -295,11 +326,11 @@ function drawNose(kind, shadow, R) {
   return R([[15, 15, 2, 2]], shadow);
 }
 
-function drawMouth(kind, R) {
-  if (kind === "mouth-02") return R([[13, 20, 6, 1]], "#713D39");
-  if (kind === "mouth-03") return R([[13, 20, 2, 1], [15, 19, 2, 1], [17, 20, 2, 1]], "#713D39");
-  if (kind === "mouth-04") return <>{R([[11, 19, 10, 2]], "#713D39")}{R([[13, 19, 6, 1]], "#FFF7E8")}</>;
-  return R([[12, 19, 8, 1], [13, 20, 6, 1]], "#713D39");
+function drawMouth(kind, R, lip) {
+  if (kind === "mouth-02") return R([[13, 20, 6, 1]], lip);
+  if (kind === "mouth-03") return R([[13, 20, 2, 1], [15, 19, 2, 1], [17, 20, 2, 1]], lip);
+  if (kind === "mouth-04") return <>{R([[11, 19, 10, 2]], lip)}{R([[13, 19, 6, 1]], "#FFF7E8")}</>;
+  return R([[12, 19, 8, 1], [13, 20, 6, 1]], lip);
 }
 
 function drawBeard(kind, hair, R) {
