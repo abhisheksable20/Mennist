@@ -268,8 +268,6 @@
 /* Badge centred under the avatar on posts and in the Veil editor */
 .post-header-avatar:has(.post-tier-badge) { display: flex; flex-direction: column; align-items: center; }
 .post-tier-badge { margin-top: 8px; }
-.mennist-avatar-preview:has(.editor-tier-badge) { display: flex; flex-direction: column; align-items: center; }
-.editor-tier-badge { margin-top: 8px; }
 
 /* ---------- Modal (centred on desktop, bottom sheet on phones) ---------- */
 .coin-modal-root {
@@ -735,12 +733,6 @@
 .vibe-option .vibe-lock { margin-left: 6px; vertical-align: -1px; color: var(--coin-muted); }
 
 /* ---------- Veil editor: premium tab ---------- */
-.premium-picker { display: flex; flex-direction: column; gap: 18px; }
-.premium-slot { display: flex; flex-direction: column; gap: 8px; }
-.premium-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 8px 0; }
-.premium-empty p { margin: 0; color: var(--coin-fg-2); }
-.premium-shop-link { text-decoration: none; display: inline-flex; align-items: center; }
-.premium-more-link { color: var(--coin-green); font-family: var(--font-body); font-size: 14px; }
 
 /* ---------- Notifications ---------- */
 .notification-icon.gold { background: #2A230C; }

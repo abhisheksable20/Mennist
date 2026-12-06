@@ -1,0 +1,799 @@
+/* =====================================================================
+   Veil page: editor (parts rail, options, live preview) and account list.
+   Desktop: three columns. Under 900px: preview, part chips, options,
+   with a save bar that sticks to the bottom of the screen.
+   ===================================================================== */
+.veil-page {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 40px 32px 64px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    color: #FAFAFA;
+    font-family: 'Open Sans', sans-serif;
+}
+
+.veil-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.veil-editor h1,
+.veil-editor h2,
+.veil-section-head h2 {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+}
+
+.veil-editor p,
+.veil-account p {
+    margin: 0;
+}
+
+/* ---------- Header ---------- */
+.veil-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 24px;
+}
+
+.veil-head-text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.veil-head h1 {
+    font-size: 28px;
+    line-height: 1.2;
+}
+
+.veil-head p,
+.veil-section-head p,
+.veil-main-head p {
+    color: #A1A1A1;
+    font-size: 14px;
+}
+
+.veil-crumbs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #D4D4D4;
+}
+
+.veil-crumbs a {
+    color: #A1A1A1;
+    text-decoration: none;
+}
+
+.veil-crumbs a:hover {
+    color: #FAFAFA;
+}
+
+.veil-crumbs span[aria-hidden] {
+    color: #525252;
+}
+
+.veil-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.veil-unsaved {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: 8px;
+    font-size: 13px;
+    color: #A1A1A1;
+}
+
+.veil-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background: #F59E0B;
+}
+
+/* ---------- Buttons ---------- */
+.veil-btn {
+    height: 40px;
+    padding: 0 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    font: 600 14px 'Open Sans', sans-serif;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color .15s, border-color .15s;
+}
+
+.veil-btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.veil-btn-ghost { background: transparent; color: #D4D4D4; }
+.veil-btn-sec { background: #141414; border-color: #2A2A2A; color: #FAFAFA; }
+.veil-btn-pri { background: #22C55E; color: #052E16; }
+.veil-btn-danger { background: transparent; border-color: #5B1F1F; color: #FCA5A5; }
+
+@media (hover: hover) {
+    .veil-btn-ghost:hover:not(:disabled) { background: #171717; color: #FAFAFA; }
+    .veil-btn-sec:hover:not(:disabled) { border-color: #3A3A3A; }
+    .veil-btn-pri:hover:not(:disabled) { background: #4ADE80; color: #052E16; }
+    .veil-btn-danger:hover { background: #1F1010; }
+    .veil-cat:hover { background: #171717; color: #FAFAFA; }
+    .veil-tile:hover { border-color: #353535; }
+}
+
+.veil-page button:focus-visible,
+.veil-page a:focus-visible {
+    outline: 2px solid #22C55E;
+    outline-offset: 2px;
+}
+
+.veil-link {
+    color: #4ADE80;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.veil-link:hover {
+    color: #4ADE80;
+    text-decoration: underline;
+}
+
+/* ---------- Workspace ---------- */
+.veil-panel {
+    background: #111111;
+    border: 1px solid #222222;
+    border-radius: 16px;
+}
+
+.veil-work {
+    display: grid;
+    grid-template-columns: 208px minmax(0, 1fr) 320px;
+    grid-template-areas: "cats main preview";
+    overflow: hidden;
+}
+
+.veil-label {
+    font: 600 11px/1 'Poppins', sans-serif;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #737373;
+}
+
+.veil-meta {
+    font-size: 12px;
+    color: #737373;
+}
+
+.veil-meta.is-strong {
+    color: #D4D4D4;
+}
+
+/* Parts: a rail on desktop, chips on small screens */
+.veil-cats {
+    grid-area: cats;
+    padding: 20px 12px;
+    border-right: 1px solid #1E1E1E;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.veil-cats-label {
+    padding: 0 12px 10px;
+}
+
+.veil-cat {
+    height: 40px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #A1A1A1;
+    font: 500 14px 'Open Sans', sans-serif;
+    text-align: left;
+    cursor: pointer;
+}
+
+.veil-cat.is-on {
+    background: #1A1A1A;
+    color: #FAFAFA;
+    font-weight: 600;
+    box-shadow: inset 2px 0 0 #22C55E;
+}
+
+.veil-cat-n {
+    font-size: 12px;
+    color: #737373;
+}
+
+/* Options */
+.veil-main {
+    grid-area: main;
+    min-width: 0;
+    padding: 28px 32px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+.veil-main-head {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.veil-main-head h2 {
+    font-size: 18px;
+}
+
+.veil-main-head p {
+    font-size: 13px;
+}
+
+.veil-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.veil-group-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.veil-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 12px;
+}
+
+.veil-tile {
+    position: relative;
+    min-width: 0;
+    padding: 14px 8px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #232323;
+    border-radius: 12px;
+    background: #151515;
+    color: #D4D4D4;
+    font: 500 13px 'Open Sans', sans-serif;
+    cursor: pointer;
+    transition: border-color .15s;
+}
+
+.veil-tile.is-on {
+    border-color: #22C55E;
+    background: #0F1D15;
+    color: #FAFAFA;
+}
+
+.veil-tile > svg {
+    display: block;
+    background: #0D0D0D;
+    border-radius: 8px;
+}
+
+.veil-tile-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.veil-check {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #22C55E;
+    color: #052E16;
+}
+
+.veil-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.veil-swatch {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid #111111;
+    box-shadow: 0 0 0 1px #2E2E2E;
+    cursor: pointer;
+}
+
+.veil-swatch.is-on {
+    box-shadow: 0 0 0 2px #FAFAFA;
+}
+
+.veil-empty {
+    color: #A1A1A1;
+    font-size: 13px;
+}
+
+.veil-empty-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 20px;
+    border: 1px dashed #2A2A2A;
+    border-radius: 12px;
+    color: #A1A1A1;
+    font-size: 14px;
+}
+
+/* Preview */
+.veil-preview {
+    grid-area: preview;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    background: #0E0E0E;
+    border-left: 1px solid #1E1E1E;
+}
+
+.veil-preview-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 22px;
+}
+
+.veil-stage {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #1E1E1E;
+    border-radius: 12px;
+    background-color: #0D0D0D;
+    background-image: radial-gradient(#202020 1px, transparent 1px);
+    background-size: 12px 12px;
+}
+
+.veil-stage svg {
+    display: block;
+    max-width: 70%;
+    height: auto;
+}
+
+.veil-preview-name {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.veil-preview-name strong {
+    font: 600 16px 'Poppins', sans-serif;
+}
+
+.veil-preview-name span {
+    color: #A1A1A1;
+    font-size: 13px;
+}
+
+.veil-specs {
+    margin: 0;
+}
+
+.veil-specs div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid #1E1E1E;
+    font-size: 13px;
+}
+
+.veil-specs dt {
+    color: #A1A1A1;
+    font-weight: 400;
+}
+
+.veil-specs dd {
+    margin: 0;
+    color: #FAFAFA;
+    font-weight: 500;
+    text-align: right;
+}
+
+/* The save bar is for small screens only */
+.veil-savebar {
+    display: none;
+}
+
+/* ---------- Account list ---------- */
+.veil-account {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.veil-section-head {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.veil-section-head h2 {
+    font-size: 18px;
+}
+
+.veil-section-head p {
+    font-size: 13px;
+}
+
+.veil-list {
+    overflow: hidden;
+}
+
+.veil-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px;
+}
+
+.veil-row + .veil-row {
+    border-top: 1px solid #1E1E1E;
+}
+
+.veil-row-icon {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+}
+
+.veil-row-icon.is-ok { background: #10231A; color: #4ADE80; }
+.veil-row-icon.is-danger { background: #1F1010; color: #F87171; }
+.veil-row-icon.is-muted { background: #1A1A1A; color: #A1A1A1; }
+
+.veil-row-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.veil-row-title {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 600 15px 'Open Sans', sans-serif;
+}
+
+.veil-row-desc {
+    color: #A1A1A1;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.veil-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex: none;
+}
+
+.veil-pill {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.veil-pill.is-warn { background: #2A2208; color: #FCD34D; }
+.veil-pill.is-ok { background: #10231A; color: #4ADE80; }
+
+.veil-reward {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #FCD34D;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* ---------- Loading ---------- */
+.veil-skel {
+    border-radius: 8px;
+    background: linear-gradient(90deg, #1C1C1C 25%, #262626 50%, #1C1C1C 75%) 0 0 / 200% 100%;
+    animation: veil-shimmer 1.4s linear infinite;
+}
+
+.veil-skel-cat {
+    height: 36px;
+    margin: 2px 0;
+}
+
+.veil-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+}
+
+@keyframes veil-shimmer {
+    to { background-position: -200% 0; }
+}
+
+/* ---------- Tablet: preview moves above, parts become chips ---------- */
+@media (max-width: 900px) {
+    .veil-page {
+        padding: 20px 16px 32px;
+        gap: 28px;
+    }
+
+    .veil-editor {
+        gap: 16px;
+    }
+
+    .veil-head {
+        flex-wrap: nowrap;
+        align-items: center;
+    }
+
+    .veil-head h1 { font-size: 22px; }
+    .veil-head p { font-size: 13px; }
+    .veil-crumbs,
+    .veil-unsaved,
+    .veil-save-desktop,
+    .veil-btn-text {
+        display: none;
+    }
+
+    .veil-head-actions .veil-btn {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border-radius: 12px;
+    }
+
+    .veil-work {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "preview" "cats" "main";
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        overflow: visible;
+    }
+
+    .veil-preview {
+        position: relative;
+        padding: 0;
+        background: none;
+        border: 0;
+        gap: 0;
+    }
+
+    .veil-preview-top {
+        position: absolute;
+        top: 12px;
+        left: 14px;
+        right: 12px;
+        z-index: 1;
+    }
+
+    .veil-preview-top .veil-label { visibility: hidden; }
+
+    .veil-stage {
+        aspect-ratio: auto;
+        height: 232px;
+        border-radius: 16px;
+        background-size: 10px 10px;
+    }
+
+    .veil-stage svg {
+        width: 160px;
+        height: 160px;
+    }
+
+    .veil-preview-name {
+        position: absolute;
+        left: 14px;
+        bottom: 12px;
+    }
+
+    .veil-preview-name strong { font-size: 14px; }
+    .veil-preview-name span { font-size: 12px; }
+    .veil-specs { display: none; }
+
+    .veil-cats {
+        flex-direction: row;
+        gap: 8px;
+        margin: 0 -16px;
+        padding: 0 16px;
+        border: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .veil-cats::-webkit-scrollbar { display: none; }
+    .veil-cats-label,
+    .veil-cat-n { display: none; }
+
+    .veil-cat {
+        flex: none;
+        height: 36px;
+        padding: 0 14px;
+        border: 1px solid #262626;
+        border-radius: 999px;
+        font-size: 13px;
+    }
+
+    .veil-cat.is-on {
+        background: #FAFAFA;
+        border-color: #FAFAFA;
+        color: #0A0A0A;
+        box-shadow: none;
+    }
+
+    .veil-main {
+        padding: 4px 0 0;
+        gap: 24px;
+    }
+
+    .veil-main-head h2 { font-size: 16px; }
+
+    .veil-tiles {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .veil-tile {
+        padding: 12px 6px 10px;
+        gap: 8px;
+        font-size: 12px;
+    }
+
+    .veil-tile > svg {
+        width: 56px;
+        height: 56px;
+    }
+
+    .veil-check {
+        top: 6px;
+        right: 6px;
+        width: 16px;
+        height: 16px;
+    }
+
+    .veil-swatch {
+        width: 36px;
+        height: 36px;
+        border-color: #0A0A0A;
+    }
+
+    .veil-savebar {
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+        margin: 0 -16px;
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: rgba(10, 10, 10, .92);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid #1E1E1E;
+    }
+
+    .veil-savebar-text {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+    }
+
+    .veil-savebar-text strong {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+    }
+
+    .veil-savebar-text span:not(.veil-dot) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: #A1A1A1;
+        font-size: 12px;
+    }
+
+    .veil-savebar .veil-btn {
+        height: 44px;
+        padding: 0 22px;
+        border-radius: 12px;
+    }
+}
+
+/* ---------- Phones: account rows stack ---------- */
+@media (max-width: 600px) {
+    .veil-row {
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 16px;
+    }
+
+    .veil-row-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .veil-row-body {
+        flex-basis: calc(100% - 48px);
+    }
+
+    .veil-row-actions {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .veil-row-actions .veil-btn {
+        height: 44px;
+        border-radius: 12px;
+    }
+
+    .veil-reward {
+        justify-content: flex-start;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .veil-skel { animation: none; }
+    .veil-btn,
+    .veil-tile { transition: none; }
+}
