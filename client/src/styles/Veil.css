@@ -787,8 +787,21 @@
         border-radius: 12px;
     }
 
+    /* Reward sits on the title line, at the right */
+    .veil-row {
+        position: relative;
+    }
+
     .veil-reward {
-        justify-content: flex-start;
+        position: absolute;
+        top: 18px;
+        right: 16px;
+    }
+
+    /* Keep the title clear of it; the status pill wraps on very narrow phones */
+    .veil-row:has(.veil-reward) .veil-row-title {
+        flex-wrap: wrap;
+        padding-right: 84px;
     }
 }
 
