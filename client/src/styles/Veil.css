@@ -131,7 +131,7 @@
 
 .veil-btn-ghost { background: transparent; color: #D4D4D4; }
 .veil-btn-sec { background: #141414; border-color: #2A2A2A; color: #FAFAFA; }
-.veil-btn-pri { background: #22C55E; color: #052E16; }
+.veil-btn-pri { background: #22C55E; color: #FFFFFF; font-weight: 700; }
 /* Nothing to save: a quiet neutral button instead of a faded green one */
 .veil-btn-pri:disabled { opacity: 1; background: #1C1C1C; border-color: #2A2A2A; color: #737373; }
 .veil-btn-danger { background: transparent; border-color: #5B1F1F; color: #FCA5A5; }
@@ -139,7 +139,7 @@
 @media (hover: hover) {
     .veil-btn-ghost:hover:not(:disabled) { background: #171717; color: #FAFAFA; }
     .veil-btn-sec:hover:not(:disabled) { border-color: #3A3A3A; }
-    .veil-btn-pri:hover:not(:disabled) { background: #4ADE80; color: #052E16; }
+    .veil-btn-pri:hover:not(:disabled) { background: #16A34A; color: #FFFFFF; }
     .veil-btn-danger:hover { background: #1F1010; }
     .veil-cat:hover { background: #171717; color: #FAFAFA; }
     .veil-tile:hover { border-color: #353535; }
