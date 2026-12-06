@@ -132,6 +132,8 @@
 .veil-btn-ghost { background: transparent; color: #D4D4D4; }
 .veil-btn-sec { background: #141414; border-color: #2A2A2A; color: #FAFAFA; }
 .veil-btn-pri { background: #22C55E; color: #052E16; }
+/* Nothing to save: a quiet neutral button instead of a faded green one */
+.veil-btn-pri:disabled { opacity: 1; background: #1C1C1C; border-color: #2A2A2A; color: #737373; }
 .veil-btn-danger { background: transparent; border-color: #5B1F1F; color: #FCA5A5; }
 
 @media (hover: hover) {
