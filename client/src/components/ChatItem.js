@@ -3,23 +3,7 @@ import { Link } from 'react-router-dom'
 import Avatar from './Avatar/Avatar'
 import { loadAvatar } from './Avatar/avatarService'
 import { isAttachmentType, isImageType } from '../config/attachmentConfig'
-
-const TIME = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
-const WEEKDAY = new Intl.DateTimeFormat(undefined, { weekday: "short" });
-const DATE = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
-const FULL_DATE = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" });
-const dayStart = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-
-// "2:31 PM" today, then "Yesterday", "Mon" this week, "Nov 16", and with the year once it's an older year
-export function shortTime(timestamp, now = new Date()) {
-  if (!timestamp) return "";
-  const date = new Date(+timestamp);
-  const days = Math.round((dayStart(now) - dayStart(date)) / 864e5);
-  if (days <= 0) return TIME.format(date);
-  if (days === 1) return "Yesterday";
-  if (days < 7) return WEEKDAY.format(date);
-  return (date.getFullYear() === now.getFullYear() ? DATE : FULL_DATE).format(date);
-}
+import { shortTime } from '../utils/time'
 
 const Icon = ({ d, size = 16 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"

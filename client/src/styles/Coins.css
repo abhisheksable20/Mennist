@@ -734,10 +734,6 @@
 
 /* ---------- Veil editor: premium tab ---------- */
 
-/* ---------- Notifications ---------- */
-.notification-icon.gold { background: #2A230C; }
-.notification-item-coins { cursor: default; }
-
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
     .wallet-grid { grid-template-columns: minmax(0, 1fr); }

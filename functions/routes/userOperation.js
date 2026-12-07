@@ -347,8 +347,21 @@ router.get("/fetch-notifications", isLoggedIn, globalLimiter, async (req, res) =
 router.delete("/delete-notifications", isLoggedIn, globalLimiter, async (req, res) => {
   const userId = req.user.uid;
 
+  // Only up to the newest one the client received, so one that arrived since isn't lost
+  const before = Number(req.query.before);
+  const ref = db.ref(`users/${userId}/notification`);
+
   try {
-    await db.ref(`users/${userId}/notification`).remove();
+    if (Number.isFinite(before)) {
+      const snapshot = await ref.orderByChild("timestamp").endAt(before).get();
+      const updates = {};
+      snapshot.forEach((child) => {
+        updates[child.key] = null;
+      });
+      if (snapshot.exists()) await ref.update(updates);
+    } else {
+      await ref.remove();
+    }
     return res.status(200).json({
       success: true,
       message: "Notifications deleted successfully.",
