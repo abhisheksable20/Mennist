@@ -639,7 +639,8 @@ const ChatsState = (props) => {
         <ChatsContext.Provider value={{
             createNewUser, sendChat, fetchAllChats, chatIdRef, allMessages, inputMessage,
             setInputMessage, userChatServer, userMessages, loading, deleteUserChats, sendAttachment,
-            chatFlag, changeChatFlag, setChatFlag, downloadAttachment, readReceipts, changeReadReceipts
+            chatFlag, changeChatFlag, setChatFlag, downloadAttachment, readReceipts, changeReadReceipts,
+            refreshLocalChats: allChatsFromLocalStorage
         }}>
             {props.children}
         </ChatsContext.Provider>
