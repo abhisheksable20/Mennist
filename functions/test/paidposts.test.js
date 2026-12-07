@@ -92,25 +92,60 @@ const upload = async (uid, postId, i, bytes) => {
   assert.strictEqual(r.body.content, text);
   console.log("ok locked for readers, open for writer");
 
-  // Unlock: bonus coins first, writer paid in kind, ledger on both sides
+  // Unlock: earned coins first; only earned coins reach the writer; ledger on both sides
   const before = (await db.ref("coins/W").get()).val();
   const [u1, u2] = await Promise.all([call("POST", `/posts/${postId}/unlock`, null, "R"), call("POST", `/posts/${postId}/unlock`, null, "R")]);
   const okOnes = [u1, u2].filter((x) => x.status === 200);
   assert.ok(okOnes.length >= 1, JSON.stringify([u1, u2]));
   assert.strictEqual(okOnes[0].body.content, text); assert.strictEqual(okOnes[0].body.photoUrls.length, 2);
   const rw = (await db.ref("coins/R").get()).val();
-  assert.strictEqual(rw.bonus, 0); assert.strictEqual(rw.earned, 4, "charged once even with two taps");
+  assert.strictEqual(rw.bonus, 2); assert.strictEqual(rw.earned, 2, "charged once (from earned) even with two taps");
   const ww = (await db.ref("coins/W").get()).val();
-  assert.strictEqual(ww.bonus, before.bonus + 2); assert.strictEqual(ww.earned, before.earned + 1, "writer gets 2 bonus + 1 earned");
+  assert.strictEqual(ww.bonus, before.bonus); assert.strictEqual(ww.earned, before.earned + 3, "writer gets the 3 earned coins");
   assert.strictEqual((await db.ref(`posts/${postId}/unlocks`).get()).val(), 1);
   assert.ok((await db.ref(`unlocks/${postId}/R`).get()).val() > 0);
   const lr = Object.values((await db.ref("coinLedger/R").get()).val()); assert.strictEqual(lr.length, 1); assert.strictEqual(lr[0].type, "post_unlock"); assert.strictEqual(lr[0].amount, -3);
   const lw = Object.values((await db.ref("coinLedger/W").get()).val()).filter((e) => e.type === "post_sale");
   assert.strictEqual(lw.length, 1); assert.strictEqual(lw[0].amount, 3);
   r = await call("POST", `/posts/${postId}/unlock`, null, "R"); assert.strictEqual(r.status, 200, "unlocking again is free");
-  assert.strictEqual((await db.ref("coins/R/earned").get()).val(), 4);
+  assert.strictEqual((await db.ref("coins/R/earned").get()).val(), 2);
   r = await call("GET", `/posts/${postId}/paid`, null, "R"); assert.strictEqual(r.status, 200);
   console.log("ok unlock charges once, pays writer, records both sides");
+
+  // Welcome coins can be spent but never reach the writer (no pooling from throwaway accounts)
+  await db.ref("coins/T").set({bonus: 50, earned: 1, createdAt: 1, streak: {current: 0, longest: 0, lastDay: ""}});
+  const wBefore = (await db.ref("coins/W").get()).val();
+  const salesBefore = Object.values((await db.ref("coinLedger/W").get()).val()).filter((e) => e.type === "post_sale").length;
+  r = await call("POST", `/posts/${postId}/unlock`, null, "T"); assert.strictEqual(r.status, 200);
+  const tw = (await db.ref("coins/T").get()).val();
+  assert.strictEqual(tw.earned, 0); assert.strictEqual(tw.bonus, 48, "1 earned + 2 welcome coins spent");
+  const wAfter = (await db.ref("coins/W").get()).val();
+  assert.strictEqual(wAfter.earned, wBefore.earned + 1, "only the earned coin is paid"); assert.strictEqual(wAfter.bonus, wBefore.bonus);
+  const sales = Object.values((await db.ref("coinLedger/W").get()).val()).filter((e) => e.type === "post_sale");
+  assert.strictEqual(sales.length, salesBefore + 1); assert.strictEqual(sales[sales.length - 1].amount, 1);
+  assert.strictEqual((await db.ref(`posts/${postId}/unlocks`).get()).val(), 2);
+  console.log("ok welcome coins never reach the writer");
+
+  // The writer deletes the post while a reader is paying: refunded, and no empty post is recreated
+  const ghost = db.ref("posts").push().key;
+  await db.ref().update({[`postPaid/${ghost}`]: {author: "W", content: "x"}, [`posts/${ghost}`]: {price: 2, title: "t"}});
+  const realRef = db.ref.bind(db);
+  db.ref = (path) => {
+    const ref = realRef(path);
+    if (path === `posts/${ghost}`) {
+      const tx = ref.transaction.bind(ref);
+      ref.transaction = async (...args) => { await realRef(path).remove(); return tx(...args); };
+    }
+    return ref;
+  };
+  const tBefore = (await db.ref("coins/T").get()).val();
+  r = await call("POST", `/posts/${ghost}/unlock`, null, "T");
+  db.ref = realRef;
+  assert.strictEqual(r.status, 404);
+  assert.strictEqual((await db.ref(`posts/${ghost}`).get()).exists(), false, "no empty post recreated");
+  assert.deepStrictEqual((await db.ref("coins/T").get()).val(), tBefore, "reader refunded");
+  assert.strictEqual((await db.ref(`unlocks/${ghost}/T`).get()).exists(), false, "claim freed");
+  console.log("ok post deleted mid-unlock");
 
   // Not enough coins: nothing charged, claim freed
   await db.ref("coins/S").update({bonus: 1});
@@ -140,6 +175,18 @@ const upload = async (uid, postId, i, bytes) => {
   assert.strictEqual((await bucket.getFiles({prefix: `postPhotos/T/${badId}/`}))[0].length, 0, "bad upload removed");
   assert.ok(!(await db.ref(`posts/${badId}`).get()).exists());
   console.log("ok free photo post");
+
+  // Photos uploaded for a post that's never sent are deleted by the cleanup task; posted ones stay
+  const {cleanUpDraft} = require(ROOT + "/bgTasks/postVideos");
+  r = await call("POST", "/post-photos", {sizes: [5e6]}, "T");
+  const lostId = JSON.parse(Buffer.from(r.body.draft.split(".")[1], "base64url")).p;
+  await upload("T", lostId, 0, await phonePhoto());
+  assert.strictEqual((await bucket.getFiles({prefix: `postPhotos/T/${lostId}/`}))[0].length, 1);
+  await cleanUpDraft("T", lostId, true);
+  assert.strictEqual((await bucket.getFiles({prefix: `postPhotos/T/${lostId}/`}))[0].length, 0, "unsent photos deleted");
+  await cleanUpDraft("T", freeId, true);
+  assert.strictEqual((await bucket.getFiles({prefix: `postPhotos/T/${freeId}/`}))[0].length, 1, "posted photos kept");
+  console.log("ok unsent photos cleaned up");
 
   // Deleting removes post, paid content, unlocks and photos
   r = await call("DELETE", `/user/posts/${postId}`, null, "W"); assert.strictEqual(r.status, 200);

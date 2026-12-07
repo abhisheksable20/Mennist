@@ -626,7 +626,10 @@ const UNLOCK_CLAIM_MS = 60 * 1000;
   Pay for a paid post. Returns its full text and photo links.
   The reader is charged in one wallet transaction; the writer is paid with
   increment() in the same write as the unlock record, so the writer's wallet
-  is never read. Welcome (bonus) coins reach the writer as bonus coins.
+  is never read.
+  Earned coins are spent first. Only the earned part reaches the writer: welcome
+  (bonus) coins can be spent here but never move to another account, so new
+  throwaway accounts can't pool their welcome coins into one wallet.
 */
 const unlockPost = async (uid, postId) => {
   const [priceSnap, paidSnap] = await Promise.all([
@@ -672,23 +675,33 @@ const unlockPost = async (uid, postId) => {
       if (total < price) {
         return {error: new CoinError(402, "INSUFFICIENT_COINS", `You need ${price - total} more coins.`)};
       }
-      const fromBonus = Math.min(w.bonus, price);
-      w.bonus -= fromBonus;
-      w.earned -= price - fromBonus;
-      return {value: w, out: {balance: w.bonus + w.earned, fromBonus}};
+      const fromEarned = Math.min(w.earned, price);
+      w.earned -= fromEarned;
+      w.bonus -= price - fromEarned;
+      return {value: w, out: {balance: w.bonus + w.earned, fromBonus: price - fromEarned}};
     });
 
     const fromBonus = out.fromBonus;
     const fromEarned = price - fromBonus;
+
+    // Count the sale only while the post still exists. A plain increment() would recreate
+    // posts/{postId} as an empty post if the writer deleted it meanwhile (the reader is refunded).
+    // (A null first guess is returned unchanged, so the real value is always checked.)
+    const counted = await db.ref(`posts/${postId}`).transaction((post) =>
+      !post ? post : !post.price ? undefined : {...post, unlocks: (post.unlocks || 0) + 1});
+    if (!counted.committed || !counted.snapshot.exists()) {
+      throw new CoinError(404, "POST_NOT_FOUND", "This post was deleted.");
+    }
+
     const inc = admin.database.ServerValue.increment;
     const updates = {
       [`unlocks/${postId}/${uid}`]: now,
-      [`posts/${postId}/unlocks`]: inc(1),
       [`coinLedger/${uid}/${db.ref().push().key}`]: {timestamp: now, type: "post_unlock", amount: -price, postId, fromBonus, fromEarned},
-      [`coinLedger/${author}/${db.ref().push().key}`]: {timestamp: now, type: "post_sale", amount: price, postId, fromBonus, fromEarned},
     };
-    if (fromBonus) updates[`coins/${author}/bonus`] = inc(fromBonus);
-    if (fromEarned) updates[`coins/${author}/earned`] = inc(fromEarned);
+    if (fromEarned) {
+      updates[`coins/${author}/earned`] = inc(fromEarned);
+      updates[`coinLedger/${author}/${db.ref().push().key}`] = {timestamp: now, type: "post_sale", amount: fromEarned, postId};
+    }
     await db.ref().update(updates);
   } catch (unlockErr) {
     // Give the coins back and free the claim, so the reader can try again

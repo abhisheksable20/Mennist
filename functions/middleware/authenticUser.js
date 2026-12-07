@@ -86,7 +86,10 @@ const isLoggedIn = async (req, res, next) => {
 // Authenticating the user
 // This functions will be only used to create new account
 const authUser = async (req, res, next) => {
-  const sessionId = req.cookies.__session;
+  // Only a plain session id counts; anything else (an object cookie-parser built from "j:{...}",
+  // an absurd length) is treated as no session
+  const raw = req.cookies.__session;
+  const sessionId = typeof raw === "string" && raw.length <= 128 ? raw : null;
   const {publicKey, deviceFingerprint} = req.body;
 
   if (!publicKey) {
@@ -102,7 +105,13 @@ const authUser = async (req, res, next) => {
     return startLogin(req, res, next, publicKey, deviceFingerprint);
   }
 
-  const data = await readSession(sessionId);
+  let data;
+  try {
+    data = await readSession(sessionId);
+  } catch (sessionErr) {
+    console.error("Session read failed:", sessionErr);
+    return res.status(503).send({error: "Please try again."});
+  }
 
   // This will trigger if we delete the session manually
   if (!data) {

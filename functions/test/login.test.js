@@ -49,6 +49,13 @@ const hmac = (pk) => crypto.createHmac("sha256", "test-secret").update(pk).diges
   // 7. bad input
   assert.strictEqual((await post("/create-user", {publicKey: "abc"})).status, 400);
   assert.strictEqual((await post("/login", {challengeId: "x", answer: "y"})).status, 401);
+  // Odd cookies (cookie-parser turns "j:{...}" into an object, a path, a huge value) are no session:
+  // an answer, never a hang, and never a peek inside sessions/
+  for (const odd of [`__session=j:${encodeURIComponent('{"a":1}')}`, "__session=abc%2FuserId", `__session=${"x".repeat(300)}`]) {
+    r = await post("/create-user", {publicKey: riya.publicKey}, odd);
+    assert.strictEqual(r.status, 200, odd);
+    assert.ok(r.body.challenge, "treated as no session: must prove the key");
+  }
   console.log("ok bad input");
 
   // 2. ATTACK: someone with only Riya's public key gets a challenge, no session
