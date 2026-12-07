@@ -271,11 +271,16 @@
     }
 }
 
-/* Touch screens have no hover: ⋮ always shows, beside the time */
+/* Touch screens have no hover: ⋮ always shows, beside the time, both centred on the row */
 @media (hover: none) {
+    .chat-row-time {
+        grid-row: 1 / 3;
+        grid-column: 2;
+    }
+
     .chat-row-more {
         position: static;
-        margin-right: 6px;
+        margin-right: 4px;
     }
 
     .chat-row-link {
@@ -283,6 +288,7 @@
     }
 
     .chat-row-toggle {
+        width: 32px;
         opacity: 1;
         border-color: transparent;
         background: transparent;
