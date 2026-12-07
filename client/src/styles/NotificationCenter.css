@@ -416,8 +416,7 @@
         left: 0;
         width: auto;
         max-width: none;
-        height: calc(100dvh - 48px);
-        max-height: none;
+        max-height: calc(100dvh - 48px);
         border-width: 1px 0 0;
         border-radius: 20px 20px 0 0;
         box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.6);
