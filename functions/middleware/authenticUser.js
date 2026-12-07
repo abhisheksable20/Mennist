@@ -3,6 +3,7 @@ const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const {getFunctions} = require("firebase-admin/functions");
 const {keyHash, decodePublicKey, resolveAccount, issueChallenge} = require("../auth/keyLogin");
+const {sessionKey, newSessionRecord, readSession} = require("../auth/session");
 
 const taskQueue = getFunctions().taskQueue("deleteUserData");
 
@@ -55,7 +56,7 @@ const isLoggedIn = async (req, res, next) => {
 
   let data;
   try {
-    data = (await db.ref(`sessions/${sessionId}`).get()).val();
+    data = await readSession(sessionId);
   } catch (sessionErr) {
     console.error("Session read failed:", sessionErr);
     return res.status(503).send({error: "Please try again."});
@@ -101,10 +102,10 @@ const authUser = async (req, res, next) => {
     return startLogin(req, res, next, publicKey, deviceFingerprint);
   }
 
-  const snap = await db.ref(`sessions/${sessionId}`).once("value");
+  const data = await readSession(sessionId);
 
   // This will trigger if we delete the session manually
-  if (!snap.exists()) {
+  if (!data) {
     res.clearCookie("__session", {
       httpOnly: true,
       secure: true,
@@ -113,8 +114,6 @@ const authUser = async (req, res, next) => {
 
     return startLogin(req, res, next, publicKey, deviceFingerprint);
   }
-
-  const data = snap.val();
 
   // check expiry if expired then delete the user
   if (Date.now() > data.expiresAt) {
@@ -149,11 +148,8 @@ const issueSession = async (res, userId) => {
   const sessionId = crypto.randomBytes(32).toString("hex");
   const createdAt = Date.now();
 
-  await db.ref(`sessions/${sessionId}`).set({
-    userId,
-    expiresAt: createdAt + SESSION_TTL_MS,
-    createdAt,
-  });
+  // Only a hash of the cookie is stored (see auth/session.js)
+  await db.ref(`sessions/${sessionKey(sessionId)}`).set(newSessionRecord(userId, createdAt, createdAt + SESSION_TTL_MS));
 
   res.cookie("__session", sessionId, {
     httpOnly: true,

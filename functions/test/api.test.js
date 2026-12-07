@@ -43,6 +43,20 @@ console.error = () => {};
   assert.strictEqual(r.status, 200);
   console.log("ok sessions");
 
+  // Only a hash of the cookie is stored: a copy of the database can't be used to log in
+  const sha = (s) => require("crypto").createHash("sha256").update(s).digest("hex");
+  assert.strictEqual((await db.ref("sessions/s_A").get()).exists(), false, "old-style session moved");
+  assert.strictEqual((await db.ref(`sessions/${sha("s_A")}`).get()).val().v, 2, "stored under the hash");
+  r = await call("GET", "/api/coins/wallet", {headers: {cookie: `__session=${sha("s_A")}`}});
+  assert.strictEqual(r.status, 401, "the stored hash is not a cookie");
+  const {newSessionRecord} = require(ROOT + "/auth/session");
+  await db.ref(`sessions/${sha("fresh_cookie")}`).set(newSessionRecord("A", Date.now(), Date.now() + 1e9));
+  r = await call("GET", "/api/coins/wallet", {headers: {cookie: "__session=fresh_cookie"}});
+  assert.strictEqual(r.status, 200, "the real cookie works");
+  r = await call("GET", "/api/coins/wallet", {headers: {cookie: `__session=${sha("fresh_cookie")}`}});
+  assert.strictEqual(r.status, 401, "a leaked session key is refused");
+  console.log("ok hashed sessions");
+
   // Headers
   assert.strictEqual(r.headers.get("cache-control"), "no-store", "API answers never cached");
   assert.strictEqual(r.headers.get("x-powered-by"), null);

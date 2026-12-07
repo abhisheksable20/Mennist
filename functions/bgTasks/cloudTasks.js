@@ -5,6 +5,7 @@ const jwt = require("jsonwebtoken");
 const {getFunctions} = require("firebase-admin/functions");
 const {settleRematch} = require("../coins/coinService");
 const {keyHash} = require("../auth/keyLogin");
+const {userSessionPaths} = require("../auth/session");
 
 if (!admin.apps.length) {
   admin.initializeApp();
@@ -35,7 +36,7 @@ exports.deleteUserData = onTaskDispatched({
   },
 },
 async (request) => {
-  const {userId, sessionId} = request.data;
+  const {userId} = request.data;
 
   try {
     const [userPostsSnapshot, keySnapshot, recoverySnapshot, echoesSnapshot, inviteCodeSnapshot] = await Promise.all([
@@ -49,7 +50,8 @@ async (request) => {
     const pendingVideos = await db.ref("pendingVideoPosts").orderByChild("uid").equalTo(userId).get();
 
     const updates = {
-      [`sessions/${sessionId}`]: null,
+      // Signed out on every device
+      ...(await userSessionPaths(userId)),
       [`users/${userId}`]: null,
       [`chats/${userId}`]: null,
       [`echoMatches/${userId}`]: null,

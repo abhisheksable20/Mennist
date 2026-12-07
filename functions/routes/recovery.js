@@ -20,6 +20,7 @@ const {isLoggedIn, issueSession, chatIdFor, forgetUserSessions} = require("../mi
 const {sensitiveLimiter, globalLimiter, recoveryLimiter, publicReadLimiter} = require("../middleware/rateLimiter");
 const {keyHash, decodePublicKey, resolveAccount} = require("../auth/keyLogin");
 const {grantRecoveryReward} = require("../coins/coinService");
+const {userSessionPaths} = require("../auth/session");
 
 const router = express.Router();
 const db = admin.database();
@@ -191,10 +192,7 @@ router.post("/recover", recoveryLimiter, async (req, res) => {
     const updates = {};
 
     // Sign out every old session of this user (the old device may be stolen)
-    const oldSessions = await db.ref("sessions").orderByChild("userId").equalTo(userId).get();
-    oldSessions.forEach((child) => {
-      updates[`sessions/${child.key}`] = null;
-    });
+    Object.assign(updates, await userSessionPaths(userId));
 
     // Move the account to the new device's key: the old key stops working,
     // the new key logs in to the SAME account from now on
