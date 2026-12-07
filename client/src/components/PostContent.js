@@ -53,8 +53,9 @@ function PostContent(props) {
         : null;
     const isVibeLocked = (vibe) => ownedVibes !== null && !ownedVibes.includes(vibe);
     const [isSimilarPostsLoading, setIsSimilarPostsLoading] = useState(false);
-    // Paid posts: null while checking, "locked", or {content, photoUrls, video} once unlocked
+    // Paid posts: null while checking, "locked", "error" (couldn't check), or {content, photoUrls, video} once unlocked
     const [paid, setPaid] = useState(null);
+    const [paidTry, setPaidTry] = useState(0);
     const [viewing, setViewing] = useState(null); // index of the photo open in the viewer
     const [showUnlock, setShowUnlock] = useState(false);
     const unlocked = paid && paid !== "locked" ? paid : null;
@@ -131,12 +132,15 @@ function PostContent(props) {
                 const { data } = await axios.get(`${process.env.REACT_APP_API_URL}/posts/${id}/paid`);
                 db.unlockedPosts.put({ postId: id, ...data }).catch(() => {});
                 if (live) setPaid(data);
-            } catch {
-                if (live) setPaid("locked");
+            } catch (paidErr) {
+                // Only "not paid" (402) or "not signed in" (401) shows the paywall; a network error or
+                // server trouble must not ask someone who already paid to pay again
+                const status = paidErr.response?.status;
+                if (live) setPaid(status === 402 || status === 401 ? "locked" : "error");
             }
         })();
         return () => { live = false; };
-    }, [postData.id, postData.price, id]);
+    }, [postData.id, postData.price, id, paidTry]);
 
     const signedOut = () => {
         props.alert("Please start a new session.", "alert");
@@ -553,6 +557,15 @@ Share your own vibe on Mennist.`;
                         <PhotoViewer urls={photoUrls} index={viewing} setIndex={setViewing} onClose={() => setViewing(null)} />
                     )}
 
+                    {paid === "error" && (
+                        <div className="post-paywall">
+                            <p>Couldn't load the rest of this post.</p>
+                            <button type="button" className="coin-btn coin-btn-ghost post-unlock-btn"
+                                onClick={() => { setPaid(null); setPaidTry((n) => n + 1); }}>
+                                Try again
+                            </button>
+                        </div>
+                    )}
                     {paid === "locked" && (
                         <div className="post-paywall">
                             {postData.blur && (

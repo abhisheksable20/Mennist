@@ -54,6 +54,7 @@ const src = (size, seconds, rate = 30) => ["-f", "lavfi", "-i", `testsrc2=size=$
   const nextWriter = async () => {
     W = `W${++writers}`;
     await db.ref(`sessions/s_${W}`).set({userId: W, expiresAt: Date.now() + 1e9});
+    await db.ref(`users/${W}/userDetail/publicKey`).set(`key-${W}`);
     await db.ref(`coins/${W}`).set({bonus: 0, earned: 1, createdAt: 1, streak: {current: 3, longest: 3, lastDay: "2026-01-01"}});
   };
   await db.ref("sessions/s_R").set({userId: "R", expiresAt: Date.now() + 1e9});
@@ -94,6 +95,8 @@ const src = (size, seconds, rate = 30) => ["-f", "lavfi", "-i", `testsrc2=size=$
   r = await call("POST", "/posts", {title: "Orange sky", content: text, draft: v.draft}, W);
   assert.strictEqual(r.status, 200, JSON.stringify(r.body)); assert.strictEqual(r.body.processing, true);
   assert.ok(!(await db.ref(`posts/${v.postId}`).get()).exists(), "not public until the video is ready");
+  assert.strictEqual(r.body.coins, null, "no streak until the video is live");
+  assert.strictEqual((await db.ref(`coins/${W}/streak/lastDay`).get()).val(), "2026-01-01");
   r = await call("POST", "/posts", {title: "Again", content: text, draft: v.draft}, W);
   assert.strictEqual(r.status, 409, "a draft makes one post only");
   const started = Date.now();
@@ -101,6 +104,7 @@ const src = (size, seconds, rate = 30) => ["-f", "lavfi", "-i", `testsrc2=size=$
   const took = Date.now() - started;
   let post = (await db.ref(`posts/${v.postId}`).get()).val();
   assert.ok(post, "published"); assert.strictEqual(post.title, "Orange sky");
+  assert.notStrictEqual((await db.ref(`coins/${W}/streak/lastDay`).get()).val(), "2026-01-01", "streak counted once live");
   assert.strictEqual(post.video.w, 720); assert.strictEqual(post.video.h, 1280); assert.strictEqual(post.video.seconds, 4);
   const file = await fetch(post.video.url); assert.strictEqual(file.status, 200);
   assert.strictEqual(file.headers.get("content-type"), "video/mp4");
@@ -170,6 +174,7 @@ const src = (size, seconds, rate = 30) => ["-f", "lavfi", "-i", `testsrc2=size=$
   assert.strictEqual((await bucket.getFiles({prefix: `postVideos/${W}/${v.postId}/`}))[0].length, 0);
   const n = (await db.ref(`users/${W}/notification/videoFailed_${v.postId}`).get()).val();
   assert.ok(/60 seconds/.test(n.message), n.message);
+  assert.strictEqual((await db.ref(`coins/${W}/streak/lastDay`).get()).val(), "2026-01-01", "a refused video never counts");
   console.log("ok over 60 s refused on the server");
 
   // Not a video: a photo, a renamed file, playlists that would make ffmpeg fetch a URL or read a server
@@ -208,6 +213,34 @@ const src = (size, seconds, rate = 30) => ["-f", "lavfi", "-i", `testsrc2=size=$
   assert.strictEqual((await fetch(post.video.url)).status, 200, "published video still there");
   assert.ok(!(await db.ref(`users/${W}/notification/videoFailed_${v.postId}`).get()).exists());
   console.log("ok duplicate posts and duplicate tasks handled");
+
+  // A WebM recorded by streaming (browser MediaRecorder) has no length in its header: accepted,
+  // and the length is read from the MP4 that's made
+  const streamed = execFileSync(FFMPEG, ["-hide_banner", "-loglevel", "error", ...src("320x240", 3), "-c:v", "libvpx",
+    "-deadline", "realtime", "-c:a", "libopus", "-shortest", "-f", "webm", "pipe:1"], {maxBuffer: 64 * 1024 * 1024});
+  assert.ok(/Duration: N\/A/.test(probe(streamed)), "test clip really has no length");
+  v = await newDraft(streamed);
+  await v.upload();
+  await call("POST", "/posts", {title: "Streamed", content: text, draft: v.draft}, W);
+  await runQueued();
+  post = (await db.ref(`posts/${v.postId}`).get()).val();
+  assert.ok(post, "published"); assert.strictEqual(post.video.seconds, 3);
+  console.log("ok WebM without a length accepted");
+
+  // The account is deleted while its video is being made: nothing is published and no
+  // notification brings back a users/{uid} node
+  for (const bytes of [small, Buffer.from("not a video")]) {
+    v = await newDraft(bytes);
+    await v.upload();
+    await call("POST", "/posts", {title: "Gone", content: text, draft: v.draft}, W);
+    await db.ref(`users/${W}`).remove(); // deleteUserData ran after the post was sent
+    await runQueued();
+    assert.ok(!(await db.ref(`posts/${v.postId}`).get()).exists());
+    assert.ok(!(await db.ref(`users/${W}`).get()).exists(), "deleted account not recreated");
+    assert.ok(!(await db.ref(`pendingVideoPosts/${v.postId}`).get()).exists());
+    assert.strictEqual((await bucket.getFiles({prefix: `postVideos/${W}/${v.postId}/`}))[0].length, 0);
+  }
+  console.log("ok deleted account's video not published");
 
   // Cleanup: an original never posted is deleted; a post stuck processing is dropped
   v = await newDraft(small);

@@ -182,6 +182,8 @@ const PostState = (props) => {
     */
     const startPosting = async (job = postingJobRef.current) => {
         if (!job) return;
+        // A new post replaces the card of the last one: free its preview
+        if (postingJobRef.current && postingJobRef.current !== job) URL.revokeObjectURL(postingJobRef.current.thumb);
         postingJobRef.current = job;
         const controller = new AbortController();
         postingAbortRef.current = controller;

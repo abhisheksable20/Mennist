@@ -7,6 +7,7 @@ const os = require("os");
 const path = require("path");
 const cfg = require("../config/posts").video;
 const storageUrl = require("../dataProcessing/storageUrl");
+const {recordDailyPost} = require("../coins/coinService");
 
 if (!admin.apps.length) {
   admin.initializeApp();
@@ -38,16 +39,18 @@ const ffmpeg = (args, buffer = false) => new Promise((resolve, reject) => {
 // What ffmpeg says about a file. null if it isn't a video it can read.
 const probe = (log) => {
   const container = (/^Input #0, ([^ ]+), from/m.exec(log) || [])[1];
+  // Recorders that stream (browser MediaRecorder, some screen recorders) write WebM without a
+  // length: "Duration: N/A". Those aren't refused; the length is read from the finished MP4.
   const d = /Duration: (\d+):(\d\d):(\d\d(?:\.\d+)?)/.exec(log);
   // The first real video stream (not cover art)
   const v = [...log.matchAll(/Stream #0:\d+[^\n]*?: Video: ([^\n]+)/g)].find((m) => !/attached pic/.test(m[1]));
   const size = v && /, (\d{2,5})x(\d{2,5})\b/.exec(v[1]);
-  if (!container || !d || !size) return null;
+  if (!container || !/^ *Duration: /m.test(log) || !size) return null;
   const a = /Stream #0:\d+[^\n]*?: Audio: (\w+)/.exec(log);
   return {
     container,
     index: /Stream #0:(\d+)/.exec(v[0])[1],
-    seconds: d[1] * 3600 + d[2] * 60 + Number(d[3]),
+    seconds: d ? d[1] * 3600 + d[2] * 60 + Number(d[3]) : null, // null: unknown until made
     kbps: Number((/bitrate: (\d+) kb\/s/.exec(log) || [])[1]) || Infinity,
     codec: v[1].split(/[ ,]/)[0],
     yuv420p: /\byuv420p\b/.test(v[1]),
@@ -89,6 +92,9 @@ const save = async (local, name, contentType, extra = {}) => {
   return storageUrl(name, token);
 };
 
+// The account still exists (it may be deleted while its video is being made)
+const accountExists = async (uid) => (await db.ref(`users/${uid}/userDetail/publicKey`).get()).exists();
+
 const notify = (uid, postId, type, title, message) => ({
   [`users/${uid}/notification/${type}_${postId}`]: {type, title, message, postId, timestamp: Date.now()},
 });
@@ -101,9 +107,11 @@ const busy = () => new Error("Another run is processing this video"); // Cloud T
 // Drop a post whose video can't be used and tell its writer
 const dropPost = async (postId, pending, message) => {
   await bucket().deleteFiles({prefix: videoDir(pending.uid, postId), force: true}).catch(() => {});
+  // No notification for a deleted account: writing one would bring back a users/{uid} node
   await db.ref().update({
     [`pendingVideoPosts/${postId}`]: null,
-    ...notify(pending.uid, postId, "videoFailed", "Your video wasn't posted", message),
+    ...(await accountExists(pending.uid) ?
+      notify(pending.uid, postId, "videoFailed", "Your video wasn't posted", message) : {}),
   });
 };
 
@@ -144,7 +152,14 @@ const processVideoPost = async (postId) => {
 
     const made = await ffmpeg([...SAFE_INPUT, "-i", input, ...outputArgs(v), output]);
     if (made.code !== 0) throw refuse("This video couldn't be read. Try another one.");
-    const frame = await ffmpeg(["-ss", String(Math.min(1, v.seconds / 2)), ...SAFE_INPUT, "-i", output,
+    // Length unknown up front: read it from the MP4 we made (already cut to MAX_SECONDS by -t)
+    let seconds = v.seconds;
+    if (seconds === null) {
+      const out = probe((await ffmpeg([...SAFE_INPUT, "-i", output])).stderr);
+      seconds = out && out.seconds;
+      if (!seconds) throw refuse("This video couldn't be read. Try another one.");
+    }
+    const frame = await ffmpeg(["-ss", String(Math.min(1, seconds / 2)), ...SAFE_INPUT, "-i", output,
       "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "pipe:1"], true);
     if (frame.code !== 0 || !frame.stdout.length) throw refuse("This video couldn't be read. Try another one.");
 
@@ -164,7 +179,7 @@ const processVideoPost = async (postId) => {
     await bucket().file(dir + "raw").delete({ignoreNotFound: true});
 
     // Free posts: the video for everyone. Paid posts: only a blurred frame until unlocked.
-    const video = {url, poster, w: width, h: height, seconds: Math.max(1, Math.round(Math.min(v.seconds, cfg.MAX_SECONDS)))};
+    const video = {url, poster, w: width, h: height, seconds: Math.max(1, Math.round(Math.min(seconds, cfg.MAX_SECONDS)))};
     const {post, profile, paid} = pending;
     const updates = {
       [`pendingVideoPosts/${postId}`]: null,
@@ -181,11 +196,25 @@ const processVideoPost = async (postId) => {
     updates[`posts/${postId}`] = post;
     updates[`users/${pending.uid}/posts/${postId}`] = profile;
     // The writer may have deleted their profile while the video was being made
-    if (!(await pendingRef.get()).exists()) {
+    if (!(await pendingRef.get()).exists() || !(await accountExists(pending.uid))) {
+      await pendingRef.remove();
       await bucket().deleteFiles({prefix: dir, force: true});
       return;
     }
     await db.ref().update(updates);
+    // A deletion that ran in the moment between that check and the write would leave the post
+    // behind: check again and take it down
+    if (!(await accountExists(pending.uid))) {
+      await db.ref().update({
+        [`posts/${postId}`]: null, [`postPaid/${postId}`]: null, [`users/${pending.uid}`]: null,
+      });
+      await bucket().deleteFiles({prefix: dir, force: true});
+      return;
+    }
+
+    // Streak + coins once the post is really live (a refused video never counts)
+    await recordDailyPost(pending.uid, (paid && paid.content) || post.content)
+        .catch((coinErr) => console.error("Streak update failed:", coinErr));
   } catch (err) {
     if (!err.refused) {
       // Storage or network trouble: free the lease so Cloud Tasks' retry can start right away
@@ -204,14 +233,21 @@ const processVideoPost = async (postId) => {
   Deletes an original that was never posted, or drops a post whose video still isn't done
   (every processing attempt failed).
 */
-const cleanUpDraft = async (uid, postId) => {
+const cleanUpDraft = async (uid, postId, photos = false) => {
+  if (photos) {
+    // Photos uploaded for a post that was never sent (cancelled, failed, draft expired)
+    const posted = (await db.ref(`users/${uid}/posts/${postId}`).get()).exists();
+    if (!posted) await bucket().deleteFiles({prefix: `postPhotos/${uid}/${postId}/`, force: true});
+    return;
+  }
   const pending = (await db.ref(`pendingVideoPosts/${postId}`).get()).val();
   if (pending && pending.lease > Date.now()) throw busy(); // being processed right now: look again later
   if (pending) return dropPost(postId, pending, "Your video took too long to process. Try posting it again.");
   await bucket().file(videoDir(uid, postId) + "raw").delete({ignoreNotFound: true});
 };
 
-// Queued by the API: {postId} once the post is sent, {uid, postId, cleanup: true} when the upload link is made.
+// Queued by the API: {postId} once the post is sent, {uid, postId, cleanup: true} when a video upload link
+// is made, and {uid, postId, cleanup: true, photos: true} when photo upload links are made.
 // 2 vCPUs encode a 60 s clip in well under a minute; one video per instance keeps memory predictable.
 exports.processPostVideo = onTaskDispatched({
   region: "us-central1",
@@ -223,7 +259,7 @@ exports.processPostVideo = onTaskDispatched({
   // Retries are spread over ~15 min, so one comes after the lease of a crashed run has run out
   retryConfig: {maxAttempts: 5, minBackoffSeconds: 60, maxBackoffSeconds: 600},
   rateLimits: {maxConcurrentDispatches: 5},
-}, ({data}) => data.cleanup ? cleanUpDraft(data.uid, data.postId) : processVideoPost(data.postId));
+}, ({data}) => data.cleanup ? cleanUpDraft(data.uid, data.postId, data.photos === true) : processVideoPost(data.postId));
 
 exports.processVideoPost = processVideoPost;
 exports.cleanUpDraft = cleanUpDraft;

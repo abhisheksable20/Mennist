@@ -63,7 +63,8 @@ function SubmitSecret(props) {
 
     // Photos and videos can take a while on mobile data: post in the background and show progress on the feed
     if (isVibe && (photos.length || video)) {
-      if (posting && posting.status !== "failed") {
+      // A failed post or a video the server is still making ("Almost there") doesn't block a new one
+      if (posting && posting.status !== "failed" && posting.status !== "processing") {
         props.alert("Your last post is still uploading. Try again when it's done.", "alert");
         return;
       }

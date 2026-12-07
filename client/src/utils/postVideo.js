@@ -39,7 +39,11 @@ function videoSeconds(file) {
     });
 }
 
-export const formatSeconds = (s) => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, "0")}`;
+// Round once, then split: 59.7 s is "1:00", not "0:00"
+export const formatSeconds = (s) => {
+    const t = Math.round(s);
+    return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+};
 
 /*
   Upload the original straight to Storage, streamed from disk. The server makes the 720p version.

@@ -115,6 +115,8 @@ router.post("/post-photos", isLoggedIn, attachmentLimiter, validate(photoDraftVa
       getBucket().file(photoPath(uid, postId, `raw-${i}`))
           .createResumableUpload({origin, metadata: {contentType: "application/octet-stream", contentLength}})
           .then(([url]) => url)));
+    // Photos that are never posted are deleted later (the draft has expired by then)
+    await videoQueue.enqueue({uid, postId, cleanup: true, photos: true}, {scheduleDelaySeconds: videoCfg.CLEANUP_AFTER_SECONDS});
     const draft = jwt.sign({u: uid, p: postId, n: sizes.length}, process.env.JWT_SECRET_KEY, {expiresIn: photoCfg.DRAFT_TTL});
     return res.status(200).send({draft, uploadUrls});
   } catch (draftErr) {
@@ -343,9 +345,10 @@ router.post("/posts", isLoggedIn, postLimiter, dailyAiLimiter, validate(postVali
     }
 
     // Streak + Sakesnake Coins. A coin error must never fail the post itself.
+    // A video post counts once processPostVideo publishes it, so a refused video never counts.
     let coins = null;
     try {
-      coins = await recordDailyPost(userUniqueId, content);
+      if (!(d && d.v)) coins = await recordDailyPost(userUniqueId, content);
     } catch (coinError) {
       console.error("Streak update failed:", coinError);
     }
