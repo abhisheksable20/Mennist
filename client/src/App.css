@@ -101,41 +101,14 @@ body {
 
 /* Desktop appearance */
 .navbar-post-mobile-copy,
-.navbar-chat-mobile-title,
-.navbar-chat-subtitle,
-.navbar-menu-icon {
-  display: none;
-}
-
-.navbar-chat-desktop-title {
-  display: inline;
-  color: #FAFAFA;
-  font-size: 18px;
-  font-weight: 500;
-}
-
-/* Desktop */
-.desktop-chat-flag {
-  display: flex;
-  align-items: center;
-}
-
-.mobile-chat-flag {
+.navbar-menu-icon,
+.navbar-privacy-link {
   display: none;
 }
 
 /* Mobile navbar */
 /* Mobile menu */
 @media (max-width: 576px) {
-  .desktop-chat-flag {
-    display: none !important;
-  }
-
-  .mobile-chat-flag {
-    display: block;
-    width: 100%;
-  }
-
   .navbar-more-toggle {
     display: flex !important;
     align-items: center;
@@ -275,94 +248,68 @@ body {
 
 
   /* =====================================
-       ALLOW CHATS ROW
+       PRIVACY ROW (opens Veil > Privacy)
     ===================================== */
 
-  .navbar-chat-menu-card {
+  .navbar-privacy-link {
     width: 100%;
-    min-height: 64px;
-    margin-top: 8px;
-    /* Add spacing above divider */
-
-    display: flex !important;
+    min-height: 60px;
+    margin-top: 6px;
+    display: flex;
     align-items: center;
     gap: 12px;
+    padding: 12px 10px 6px;
+    border-top: 1px solid #292929;
+    color: #FAFAFA;
+    text-decoration: none;
+  }
 
-    padding: 11px 10px 5px !important;
-
-    background: transparent !important;
-    border: none !important;
-    border-top: 1px solid #292929 !important;
-    border-radius: 0 !important;
-
+  .navbar-privacy-link:hover,
+  .navbar-privacy-link:focus {
     color: #FAFAFA;
   }
 
-  /* Chat icon */
-  .navbar-chat-menu-card .navbar-chat-icon {
+  .navbar-privacy-link::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    margin-right: 5px;
+    border-top: 1.5px solid #737373;
+    border-right: 1.5px solid #737373;
+    transform: rotate(45deg);
+  }
+
+  .navbar-privacy-icon {
     width: 34px;
     height: 34px;
     flex: 0 0 34px;
-    margin-top: 8px;
-    /* Add spacing above divider */
-
     display: flex;
     align-items: center;
     justify-content: center;
-
-    background: #202020;
+    background: #161616;
+    border: 1px solid #262626;
     border-radius: 9px;
+    color: #D4D4D4;
   }
 
-  .navbar-chat-icon img {
-    width: 18px;
-    height: 18px;
-    object-fit: contain;
-  }
-
-  /* Chat text */
-  .navbar-chat-copy {
-    display: flex;
+  .navbar-privacy-copy {
     flex: 1;
     min-width: 0;
+    display: flex;
     flex-direction: column;
-    align-items: flex-start;
     gap: 1px;
   }
 
-  .navbar-chat-desktop-title {
-    display: none !important;
-  }
-
-  .navbar-chat-mobile-title {
-    display: block;
-    color: #FAFAFA;
+  .navbar-privacy-copy strong {
     font-size: 14px;
     font-weight: 600;
     line-height: 1.4;
   }
 
-  .navbar-chat-subtitle {
-    display: block;
+  .navbar-privacy-copy small {
     color: #A3A3A3;
     font-size: 11px;
     line-height: 1.4;
-    white-space: nowrap;
-  }
-
-  /* Chat switch */
-  .navbar-chat-menu-card .large-switch {
-    flex-shrink: 0;
-    margin-left: auto;
-    padding: 0;
-  }
-
-  .navbar-chat-menu-card .form-check-input {
-    width: 2.2em;
-    height: 1.2em;
-    margin: 0 !important;
-    transform: none !important;
-    cursor: pointer;
   }
 
 }
@@ -906,22 +853,6 @@ body {
   color: #FAFAFA;
 }
 
-/* Styles for Chat Flag Button */
-.large-switch .form-check-input {
-  transform: scale(1.5);
-  cursor: pointer;
-  margin-top: 0.25rem;
-}
-
-.form-switch .form-check-input {
-  background-color: #A3A3A3 !important;
-  border-color: #171717 !important;
-}
-
-.form-switch .form-check-input:checked {
-  background-color: #22C55E !important;
-  border-color: #22C55E !important;
-}
 
 .form-switch .form-check-input:focus {
   border-color: #16A34A;
@@ -1068,21 +999,6 @@ body {
   }
 }
 
-/* Navbar: the "Read receipts" label becomes ✓✓ where space is short */
-.receipts-icon {
-    display: none;
-}
-
-@media (max-width: 991px) {
-    .receipts-label {
-        display: none;
-    }
-
-    .receipts-icon {
-        display: inline-flex;
-        vertical-align: middle;
-    }
-}
 
 /* Paid posts and photos on feed cards */
 .post-price {

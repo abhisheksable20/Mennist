@@ -14,7 +14,8 @@ import { BIG_FILE, MAX_FILE_SIZE, EXT_TO_TYPE, getExt, isAttachmentType, isPrevi
 const API = process.env.REACT_APP_API_URL;
 
 const ChatsState = (props) => {
-    const [chatFlag, setChatFlag] = useState(false);
+    // Last known values from this browser; loadPrivacy() refreshes them from the server
+    const [chatFlag, setChatFlag] = useState(() => localStorage.getItem("chatEnableStatus") === "true");
     const [inputMessage, setInputMessage] = useState("");
     const [userMessages, setUserMessages] = useState([]);
     const [allMessages, setAllMessages] = useState([]);
@@ -31,21 +32,20 @@ const ChatsState = (props) => {
         setReadReceipts(on);
     }
 
-    // Set chat flag
-    const changeChatFlag = async (flag) => {
-        const isChecked = flag;
-        setChatFlag(flag);
+    // Allow chats on or off; throws if the server didn't save it
+    const changeChatFlag = async (on) => {
+        await axios.post(`${API}/user/chatFlag`, { chatFlag: on }, { withCredentials: true });
+        localStorage.setItem("chatEnableStatus", String(on));
+        setChatFlag(on);
+    }
 
-        localStorage.setItem("chatEnableStatus", JSON.stringify(isChecked));
-
-        // enable or disable chat feature on server side
-        try {
-            const serverBody = { chatFlag: isChecked };
-            await axios.post(`${API}/user/chatFlag`, serverBody, { withCredentials: true });
-        }
-        catch (chatFlagError) {
-            console.log(chatFlagError);
-        }
+    // The switches as saved on the server, so a change made on another device shows here too
+    const loadPrivacy = async () => {
+        const { data } = await axios.get(`${API}/user/privacy`, { withCredentials: true });
+        localStorage.setItem("chatEnableStatus", String(data.chatFlag));
+        localStorage.setItem("readReceipts", String(data.readReceipts));
+        setChatFlag(data.chatFlag);
+        setReadReceipts(data.readReceipts);
     }
 
     // Fetch all the chats from the server
@@ -639,7 +639,7 @@ const ChatsState = (props) => {
         <ChatsContext.Provider value={{
             createNewUser, sendChat, fetchAllChats, chatIdRef, allMessages, inputMessage,
             setInputMessage, userChatServer, userMessages, loading, deleteUserChats, sendAttachment,
-            chatFlag, changeChatFlag, setChatFlag, downloadAttachment, readReceipts, changeReadReceipts,
+            chatFlag, changeChatFlag, loadPrivacy, downloadAttachment, readReceipts, changeReadReceipts,
             refreshLocalChats: allChatsFromLocalStorage
         }}>
             {props.children}

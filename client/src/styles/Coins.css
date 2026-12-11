@@ -956,35 +956,6 @@
         white-space: nowrap;
     }
 
-    /* "Chat" label and switch sit inside one bordered control */
-    .navbar .desktop-chat-flag > div {
-        height: 40px;
-        box-sizing: border-box;
-        padding: 0 12px 0 14px;
-        gap: 10px !important;
-        border-radius: 12px;
-        background: var(--coin-surface);
-        border: 1px solid var(--coin-border);
-    }
-    .navbar .desktop-chat-flag .post-title {
-        margin: 0 !important;
-        font-family: var(--font-head);
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--coin-fg);
-    }
-    .navbar .desktop-chat-flag .large-switch {
-        display: flex;
-        align-items: center;
-        min-height: 0;
-        padding-left: 2.5em;
-    }
-    .navbar .desktop-chat-flag .large-switch .form-check-input {
-        transform: none;
-        width: 2.4em;
-        height: 1.3em;
-        margin-top: 0;
-    }
 }
 
 /* ---------- Share your Ritzz ---------- */

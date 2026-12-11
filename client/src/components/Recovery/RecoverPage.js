@@ -2,6 +2,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import FingerprintJS from "@fingerprintjs/fingerprintjs";
 import CoinsContext from "../../context/coins/CoinsContext";
+import ChatsContext from "../../context/chats/chatsContext";
 import { db } from "../../internalDatabase/db";
 import { deleteUserInternalData } from "../../internalDatabase/UserData";
 import { generateKeyPair } from "../../crypto/keyManager";
@@ -25,6 +26,7 @@ const getFingerprint = async () => {
 export default function RecoverPage(props) {
   const navigate = useNavigate();
   const coins = useContext(CoinsContext);
+  const { loadPrivacy } = useContext(ChatsContext);
   const fileRef = useRef(null);
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
@@ -89,8 +91,8 @@ export default function RecoverPage(props) {
         console.log("Couldn't clear old local data:", clearErr);
       }
       if (fingerprint) localStorage.setItem("deviceFingerprint", fingerprint);
-      localStorage.setItem("chatEnableStatus", "true");
       await db.keys.put({ id: "user-keypair", privateKey: keys.privateKey, publicKey: keys.publicKey, chatId: out.chatId });
+      await loadPrivacy().catch(() => {});
 
       setNewKey(out.recoveryCode);
       if (coins) coins.refreshWallet();

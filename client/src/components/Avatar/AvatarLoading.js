@@ -6,12 +6,6 @@ const SIX = [0, 1, 2, 3, 4, 5];
 function AvatarLoading() {
     return (
         <section className="veil-editor" role="status" aria-label="Loading your Veil">
-            <header className="veil-head">
-                <div className="veil-head-text">
-                    <div className="veil-skel" style={{ width: 120, height: 28 }} />
-                    <div className="veil-skel" style={{ width: 260, maxWidth: "100%", height: 14 }} />
-                </div>
-            </header>
             <div className="veil-panel veil-work">
                 <aside className="veil-preview">
                     <div className="veil-stage"><div className="veil-skel" style={{ width: 120, height: 120 }} /></div>

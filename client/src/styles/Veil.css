@@ -38,21 +38,97 @@
 .veil-head {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
     gap: 16px 24px;
 }
 
 .veil-head-text {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
     min-width: 0;
 }
 
-.veil-head h1 {
-    font-size: 28px;
-    line-height: 1.2;
+/* Page title + Look / Privacy tabs */
+.veil-page-head {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.veil-page-head h1 {
+    margin: 0;
+    font: 600 28px/1.2 'Poppins', sans-serif;
+}
+
+.veil-page-head p {
+    margin: 0;
+    color: #A1A1A1;
+    font-size: 14px;
+}
+
+.veil-tabs {
+    display: flex;
+    gap: 28px;
+    margin-top: 16px;
+    border-bottom: 1px solid #222;
+}
+
+.veil-tabs button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: -1px;
+    padding: 0 0 12px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: #A1A1A1;
+    font: 600 14px 'Open Sans', sans-serif;
+    cursor: pointer;
+}
+
+.veil-tabs button:hover {
+    color: #FAFAFA;
+}
+
+.veil-tabs button.is-on {
+    border-bottom-color: #FAFAFA;
+    color: #FAFAFA;
+}
+
+/* On/off switch in a settings row */
+.veil-switch {
+    width: 44px;
+    height: 24px;
+    flex: none;
+    display: flex;
+    padding: 2px;
+    border: 0;
+    border-radius: 999px;
+    background: #3A3A3A;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.veil-switch::after {
+    content: "";
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    transition: transform 0.15s ease;
+}
+
+.veil-switch[aria-checked="true"] {
+    background: #22C55E;
+}
+
+.veil-switch[aria-checked="true"]::after {
+    transform: translateX(20px);
+}
+
+.veil-switch:disabled {
+    opacity: 0.6;
+    cursor: default;
 }
 
 .veil-head p,
@@ -494,6 +570,7 @@
 .veil-row-icon.is-ok { background: #10231A; color: #4ADE80; }
 .veil-row-icon.is-danger { background: #1F1010; color: #F87171; }
 .veil-row-icon.is-muted { background: #1A1A1A; color: #A1A1A1; }
+.veil-row-icon.is-plain { background: #161616; border: 1px solid #262626; color: #D4D4D4; }
 
 .veil-row-body {
     flex: 1;
@@ -585,7 +662,8 @@
         align-items: center;
     }
 
-    .veil-head h1 { font-size: 22px; }
+    .veil-page-head h1 { font-size: 22px; }
+    .veil-page-head p,
     .veil-head p { font-size: 13px; }
     .veil-crumbs,
     .veil-unsaved,
@@ -778,6 +856,10 @@
         flex-basis: calc(100% - 48px);
     }
 
+    /* A switch stays on its row, at the right */
+    .veil-row:has(> .veil-switch) { flex-wrap: nowrap; }
+    .veil-row:has(> .veil-switch) .veil-row-body { flex-basis: auto; }
+
     .veil-row-actions {
         width: 100%;
         flex-direction: column;
@@ -811,5 +893,7 @@
 @media (prefers-reduced-motion: reduce) {
     .veil-skel { animation: none; }
     .veil-btn,
-    .veil-tile { transition: none; }
+    .veil-tile,
+    .veil-switch,
+    .veil-switch::after { transition: none; }
 }

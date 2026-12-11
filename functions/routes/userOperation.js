@@ -170,6 +170,21 @@ router.post("/set-avatar", isLoggedIn, globalLimiter, async (req, res) => {
 });
 
 
+// The privacy switches as saved on the server, so every device shows the same values
+router.get("/privacy", isLoggedIn, globalLimiter, async (req, res) => {
+  const detail = `users/${req.user.uid}/userDetail`;
+  try {
+    const [flag, receiptsOff] = await Promise.all([
+      db.ref(`${detail}/chatFlag`).get(),
+      db.ref(`${detail}/readReceiptsOff`).get(),
+    ]);
+    return res.status(200).json({chatFlag: flag.val() === true, readReceipts: receiptsOff.val() !== true});
+  } catch (privacyErr) {
+    console.log("Privacy settings read error: ", privacyErr);
+    return res.status(500).send({error: "Internal server error!"});
+  }
+});
+
 // Enable or Disable chat flag
 router.post("/chatFlag", isLoggedIn, globalLimiter, async (req, res) => {
   const userId = req.user.uid;

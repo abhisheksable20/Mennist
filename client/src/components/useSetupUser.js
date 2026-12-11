@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import FingerprintJS from '@fingerprintjs/fingerprintjs';
 import { generateKeyPair, answerLoginChallenge } from '../crypto/keyManager'
 import { db } from '../internalDatabase/db'
 import { deleteUserInternalData } from '../internalDatabase/UserData'
+import ChatsContext from '../context/chats/chatsContext'
 
 // Invite code from an /i/:code link, sent once when the account is made
 export const INVITE_KEY = "inviteCode";
@@ -35,6 +36,7 @@ const getOrCreateFingerprint = async () => {
 export default function useSetupUser(alert) {
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
+  const { loadPrivacy } = useContext(ChatsContext);
 
   const setupUser = async () => {
     setBusy(true);
@@ -42,8 +44,6 @@ export default function useSetupUser(alert) {
     try {
       const keys = await generateKeys();
       const deviceFingerprint = await getOrCreateFingerprint();
-      localStorage.setItem("chatEnableStatus", "true");
-
       const postData = {
         publicKey: keys.publicKey,
         deviceFingerprint,
@@ -66,10 +66,12 @@ export default function useSetupUser(alert) {
         chatId: data.chatId
       });
 
-      // Delete all the data in index db
+      // A new account starts with a clean device (keys kept)
       if (data.isNew) {
-        deleteUserInternalData(false)
+        await deleteUserInternalData(false).catch(() => {});
       }
+      // Allow chats / read receipts as saved for this account
+      await loadPrivacy().catch(() => {});
 
       alert("You're now anonymous.", "success");
       setTimeout(() => {

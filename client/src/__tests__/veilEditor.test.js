@@ -18,7 +18,7 @@ jest.mock("../components/Coins/coinApi", () => ({
 const setup = async () => {
   const alert = jest.fn();
   render(<AvatarEditor chatId="c1" alert={alert} sessionExpired={jest.fn()} />);
-  await screen.findByRole("heading", { name: "Veil" });
+  await screen.findByRole("button", { name: "Randomize" });
   return alert;
 };
 

@@ -1,11 +1,9 @@
 import SubmitButton from './SubmitButton'
-import ChatFlagButton from './ChatFlagButton';
-import ReadReceiptsButton from './ReadReceiptsButton';
 import NotificationCenter from './utils/NotificationCenter';
 import NavCoins from './Coins/NavCoins';
 import MenuCoinsCard from './Coins/MenuCoinsCard';
 import CoinsContext from '../context/coins/CoinsContext';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useState, useEffect, useContext } from 'react';
 import { db } from '../internalDatabase/db';
 
@@ -27,9 +25,6 @@ function Navbar(props) {
     }, [location.pathname]);
 
     const isSubmitPage = location.pathname === '/submit-secret';
-
-    const isChatPage = location.pathname === "/my-chats" || location.pathname.startsWith("/user-chat/");
-
 
     const navigateToHome = () => {
         navigate("/")
@@ -74,22 +69,17 @@ function Navbar(props) {
                                     <SubmitButton alert={props.alert} menu />
                                 )}
 
-                                <div className="mobile-chat-flag">
-                                    <ChatFlagButton alert={props.alert} menu />
-                                </div>
-
-                                <div className="mobile-chat-flag">
-                                    <ReadReceiptsButton alert={props.alert} menu />
-                                </div>
+                                <Link to="/veil?tab=privacy" className="navbar-privacy-link" onClick={() => setMoreOpen(false)}>
+                                    <span className="navbar-privacy-icon" aria-hidden="true">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                                    </span>
+                                    <span className="navbar-privacy-copy">
+                                        <strong>Privacy</strong>
+                                        <small>Chats, read receipts, blocked users</small>
+                                    </span>
+                                </Link>
                             </div>
                         </div>
-
-                        {isChatPage && (
-                            <div className="desktop-chat-flag">
-                                <ChatFlagButton alert={props.alert} />
-                                <ReadReceiptsButton alert={props.alert} />
-                            </div>
-                        )}
 
                     </div>
                 )}

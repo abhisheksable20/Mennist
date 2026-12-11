@@ -169,13 +169,9 @@ export default function AvatarEditor({ chatId, alert, sessionExpired }) {
   const savingText = saving ? "Saving…" : "Save changes";
 
   return (
-    <section className="veil-editor" aria-labelledby="veil-title">
+    <section className="veil-editor" aria-label="Edit your Veil">
       <header className="veil-head">
-        <div className="veil-head-text">
-          <nav aria-label="Breadcrumb" className="veil-crumbs"><Link to="/">Home</Link><span aria-hidden="true">/</span><span>Veil</span></nav>
-          <h1 id="veil-title">Veil</h1>
-          <p>Your pixel identity. It's the only face anyone on Mennist ever sees.</p>
-        </div>
+        <p className="veil-head-text">It's the only face anyone on Mennist ever sees.</p>
         <div className="veil-head-actions">
           {dirty && <span className="veil-unsaved"><span className="veil-dot" aria-hidden="true" />Unsaved changes</span>}
           <button type="button" className="veil-btn veil-btn-ghost" onClick={() => setAvatar(saved)} disabled={!dirty || saving} aria-label="Undo changes">
