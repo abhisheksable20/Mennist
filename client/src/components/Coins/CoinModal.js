@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { CloseIcon } from "../icons";
 
 /*
   Popup used by every coin screen. Centred card on desktop, slides up from
@@ -41,9 +42,7 @@ export default function CoinModal({ title, onClose, children, labelledBy, wide =
         <header className="coin-modal-header">
           <h2 id={headingId} className={hideTitle ? "visually-hidden" : ""}>{title}</h2>
           <button type="button" className="coin-icon-btn" aria-label="Close" onClick={onClose}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
+            <CloseIcon size={20} />
           </button>
         </header>
         <div className="coin-modal-body">{children}</div>

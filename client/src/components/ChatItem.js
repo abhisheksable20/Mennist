@@ -4,16 +4,8 @@ import Avatar from './Avatar/Avatar'
 import { loadAvatar } from './Avatar/avatarService'
 import { isAttachmentType, isImageType } from '../config/attachmentConfig'
 import { shortTime } from '../utils/time'
-import { TrashIcon } from './icons'
+import { BlockIcon, FileIcon, ImageIcon, MoreVerticalIcon, TrashIcon, UnblockIcon } from "./icons";
 
-const Icon = ({ d, size = 16 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
-);
-const PHOTO = "M4 6h16v13H4zM8.5 10.5h.01M20 16l-5-5-8 8";
-const FILE = "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5";
-const BLOCK = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.6 5.6l12.8 12.8";
-const UNBLOCK = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6";
 
 // One row of the chat list. Only one row's menu is open at a time (the page keeps which).
 function ChatItem({ chat, open, onMenu, onDelete, onBlock, onUnblock }) {
@@ -52,7 +44,7 @@ function ChatItem({ chat, open, onMenu, onDelete, onBlock, onUnblock }) {
   };
 
   const image = isImageType(type);
-  const icon = image ? PHOTO : isAttachmentType(type) ? FILE : null;
+  const TypeIcon = image ? ImageIcon : isAttachmentType(type) ? FileIcon : null;
   const preview = blocked ? "Blocked" : lastMsg || (image ? "Photo" : "");
 
   return (
@@ -63,7 +55,7 @@ function ChatItem({ chat, open, onMenu, onDelete, onBlock, onUnblock }) {
           <span className="chat-row-name">{username}</span>
           <span className="chat-row-time">{shortTime(timestamp)}</span>
           <span className={blocked ? "chat-row-preview is-blocked" : "chat-row-preview"}>
-            {icon && !blocked && <Icon d={icon} size={14} />}
+            {TypeIcon && !blocked && <TypeIcon size={14} />}
             <span>{preview}</span>
           </span>
         </span>
@@ -72,9 +64,7 @@ function ChatItem({ chat, open, onMenu, onDelete, onBlock, onUnblock }) {
       <div className="chat-row-more" ref={moreRef}>
         <button type="button" className="chat-row-toggle" aria-label={`Options for ${username}`}
           aria-haspopup="menu" aria-expanded={open} onClick={() => onMenu(open ? null : chatId)}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <circle cx="12" cy="5" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="12" cy="19" r="1.7" />
-          </svg>
+          <MoreVerticalIcon />
         </button>
 
         {open && (
@@ -84,11 +74,11 @@ function ChatItem({ chat, open, onMenu, onDelete, onBlock, onUnblock }) {
               <p className="chat-row-menu-name">{username}</p>
               {blocked ? (
                 <button type="button" role="menuitem" className="chat-options-item" onClick={pick(onUnblock)}>
-                  <Icon d={UNBLOCK} /> Unblock
+                  <UnblockIcon size={16} /> Unblock
                 </button>
               ) : (
                 <button type="button" role="menuitem" className="chat-options-item" onClick={pick(onBlock)}>
-                  <Icon d={BLOCK} /> Block
+                  <BlockIcon size={16} /> Block
                 </button>
               )}
               <div className="chat-options-divider" />

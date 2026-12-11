@@ -28,7 +28,7 @@ import ChatOptionsMenu from "./ChatOptionsMenu";
 import BlockUserModal from "./BlockUserModal";
 import DeleteChatComponent from "./DeleteChatComponent";
 import { blockUser, unblockUser } from "../utils/blockUser";
-import { AlertIcon } from "./icons";
+import { AlertIcon, CloseIcon, InfoIcon } from "./icons";
 
 // When each chat partner's public key was last checked (this tab only)
 const keyCheckedAt = new Map();
@@ -619,15 +619,11 @@ function ConversationPage(props) {
           {attachmentNotice && (
             <div key={attachmentNotice.id} className={`chat-notice is-${attachmentNotice.tone}`} role={attachmentNotice.tone === "error" ? "alert" : "status"}>
               <span className="chat-notice-icon" aria-hidden="true">
-                {attachmentNotice.tone === "error" ? <AlertIcon size={14} /> : (
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 11v5" /><path d="M12 7.5h.01" /><circle cx="12" cy="12" r="9" />
-                  </svg>
-                )}
+                {attachmentNotice.tone === "error" ? <AlertIcon size={14} /> : <InfoIcon size={14} />}
               </span>
               <span className="chat-notice-text">{attachmentNotice.text}</span>
               <button type="button" className="chat-notice-close" aria-label="Dismiss" onClick={() => setAttachmentNotice(null)}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                <CloseIcon size={14} />
               </button>
             </div>
           )}

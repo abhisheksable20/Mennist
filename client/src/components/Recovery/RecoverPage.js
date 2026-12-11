@@ -10,6 +10,7 @@ import RecoveryKeyBox from "./RecoveryKeyBox";
 import { confirmRecoveryKey, findKeyInText, formatKeyInput, KEY_LENGTH, keyCharCount, recoverAccount } from "./recoveryApi";
 import "../../styles/Coins.css";
 import "../../styles/Recovery.css";
+import { ChevronLeftIcon, PasteIcon, UploadIcon } from "../icons";
 
 const getFingerprint = async () => {
   try {
@@ -160,7 +161,7 @@ export default function RecoverPage(props) {
     <main className="recover-page">
       <form className="recover-panel" onSubmit={submit}>
         <Link to="/setup-user" className="recover-back">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+          <ChevronLeftIcon />
           Back
         </Link>
         <h1 className="recover-title">Enter your recovery key</h1>
@@ -185,11 +186,11 @@ export default function RecoverPage(props) {
 
         <div className="recovery-key-actions">
           <button type="button" className="coin-btn coin-btn-ghost" onClick={paste}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1" /><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2" /></svg>
+            <PasteIcon size={16} />
             Paste key
           </button>
           <button type="button" className="coin-btn coin-btn-ghost" onClick={() => fileRef.current && fileRef.current.click()}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M5 3h14" /></svg>
+            <UploadIcon size={16} />
             Upload file
           </button>
           <input ref={fileRef} type="file" accept=".txt,text/plain" hidden onChange={upload} />

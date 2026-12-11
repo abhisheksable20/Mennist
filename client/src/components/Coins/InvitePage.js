@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { coinError, fetchInvites } from "./coinApi";
 import "../../styles/Coins.css";
 import "../../styles/Invite.css";
+import { ChevronLeftIcon, CopyIcon } from "../icons";
 
 const inviteLink = (code) => `${window.location.origin}/i/${code}`;
 const shortDate = (ts) => new Date(ts).toLocaleDateString(undefined, { day: "numeric", month: "short" });
@@ -98,7 +99,7 @@ export default function InvitePage(props) {
   return (
     <div className="coin-page invite-page">
       <Link to="/coins" className="invite-back">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+        <ChevronLeftIcon size={16} />
         Wallet
       </Link>
 
@@ -117,7 +118,7 @@ export default function InvitePage(props) {
                   <strong>{invite.code}</strong>
                 </div>
                 <button type="button" className="invite-copy" onClick={copy}>
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg>
+                  <CopyIcon size={15} />
                   Copy link
                 </button>
               </div>

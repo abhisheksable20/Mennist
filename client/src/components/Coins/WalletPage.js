@@ -4,7 +4,7 @@ import CoinsContext from "../../context/coins/CoinsContext";
 import CoinIcon from "./CoinIcon";
 import StreakFlame from "./StreakFlame";
 import TransferRequest from "./TransferRequest";
-import { SendIcon, ShareIcon } from "../icons";
+import { SendIcon, ShareIcon, ShopIcon, SnowflakeIcon } from "../icons";
 import { answerTransfer, coinError, fetchHistory, setAllowTransfers } from "./coinApi";
 import "../../styles/Coins.css";
 import "../../styles/Invite.css";
@@ -144,7 +144,7 @@ function WalletPage(props) {
               Send
             </Link>
             <Link to="/coins/shop" className="coin-btn coin-btn-ghost">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 7h12l1 14H5z" /><path d="M9 7a3 3 0 0 1 6 0" /></svg>
+              <ShopIcon />
               Shop
             </Link>
           </div>
@@ -159,7 +159,7 @@ function WalletPage(props) {
               <span className="coin-muted coin-small">Longest: {s.longest} days</span>
             </div>
             <span className="freeze-chip">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 2v20M4 7l16 10M20 7 4 17" /></svg>
+              <SnowflakeIcon size={14} />
               {s.freezes} of 2 freezes
             </span>
           </div>

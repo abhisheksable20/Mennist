@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import CoinIcon from "./Coins/CoinIcon";
 import { ACCEPT, MAX_PHOTOS, photoProblem } from "../utils/postPhotos";
 import { VIDEO_ACCEPT, checkVideo, formatSeconds } from "../utils/postVideo";
+import { ImageIcon, VideoIcon } from "./icons";
 
 /*
   Up to 4 photos, or one video of up to 60 s. Big photos are shrunk on the phone; the server
@@ -73,14 +74,14 @@ export function MediaPicker({ photos, setPhotos, video, setVideo, onError }) {
                 {!video && photos.length < MAX_PHOTOS && (
                     <button type="button" className="composer-photo-add has-label"
                         onClick={() => photoInput.current.click()} aria-label="Add photos">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="2" /><path d="M21 17l-5-5-9 8" /></svg>
+                        <ImageIcon size={20} />
                         <span>{photos.length ? "Add" : "Photo"}</span>
                     </button>
                 )}
                 {!video && !photos.length && (
                     <button type="button" className="composer-photo-add has-label" disabled={checking}
                         onClick={() => videoInput.current.click()} aria-label="Add a video">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2" /><path d="M16 10l6-3v10l-6-3z" /></svg>
+                        <VideoIcon size={20} />
                         <span>{checking ? "Checking…" : "Video"}</span>
                     </button>
                 )}

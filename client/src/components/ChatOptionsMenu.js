@@ -1,11 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import CoinIcon from "./Coins/CoinIcon";
-import { TrashIcon } from "./icons";
-
-const Icon = ({ children }) => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
-);
+import { BlockIcon, MoreHorizontalIcon, TrashIcon, UnblockIcon } from "./icons";
 
 // "⋯" menu in the chat header. "Send coins" is in here only on phones (desktop shows its own button).
 function ChatOptionsMenu({ blocked, onSendCoins, onDelete, onBlock, onUnblock }) {
@@ -38,9 +33,7 @@ function ChatOptionsMenu({ blocked, onSendCoins, onDelete, onBlock, onUnblock })
     <div className="chat-options" ref={wrapRef}>
       <button type="button" className="chat-options-toggle" aria-label="Chat options"
         aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((prev) => !prev)}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" />
-        </svg>
+        <MoreHorizontalIcon />
       </button>
 
       {open && (
@@ -57,12 +50,12 @@ function ChatOptionsMenu({ blocked, onSendCoins, onDelete, onBlock, onUnblock })
           <div className="chat-options-divider" />
           {blocked ? (
             <button type="button" role="menuitem" className="chat-options-item" onClick={pick(onUnblock)}>
-              <Icon><circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" /></Icon>
+              <UnblockIcon />
               Unblock user
             </button>
           ) : (
             <button type="button" role="menuitem" className="chat-options-item is-danger" onClick={pick(onBlock)}>
-              <Icon><circle cx="12" cy="12" r="9" /><path d="M5.6 5.6l12.8 12.8" /></Icon>
+              <BlockIcon />
               Block user
             </button>
           )}

@@ -9,6 +9,7 @@ import useMyAvatar from "./useMyAvatar";
 import { VIBES } from "./vibeMeta";
 import { buyItem, coinError, fetchShop, TIER_LABELS } from "./coinApi";
 import "../../styles/Coins.css";
+import { CheckIcon, SnowflakeIcon } from "../icons";
 
 const TABS = [
   { id: "avatars", label: "Avatars" },
@@ -143,7 +144,7 @@ function ShopPage(props) {
                   <span className="shop-item-foot">
                     {item.owned ? (
                       <span className="owned-label">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>
+                        <CheckIcon size={14} className="ui-icon-bold" />
                         {worn ? "Wearing" : "Owned"}
                       </span>
                     ) : (
@@ -206,7 +207,7 @@ function ShopPage(props) {
         <section className="shop-section" aria-label="Ritzz freeze">
           <div className="coin-card freeze-card">
             <span className="freeze-icon" aria-hidden="true">
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 2v20M4 7l16 10M20 7 4 17" /></svg>
+              <SnowflakeIcon size={36} />
             </span>
             <div className="freeze-text">
               <h2 className="pixel-heading">Ritzz freeze</h2>

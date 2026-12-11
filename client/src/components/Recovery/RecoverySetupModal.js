@@ -3,7 +3,7 @@ import CoinModal from "../Coins/CoinModal";
 import CoinIcon from "../Coins/CoinIcon";
 import CoinsContext from "../../context/coins/CoinsContext";
 import RecoveryKeyBox from "./RecoveryKeyBox";
-import { AlertIcon } from "../icons";
+import { AlertIcon, ShieldCheckIcon } from "../icons";
 import { confirmRecoveryKey, createRecoveryKey, keyGroup } from "./recoveryApi";
 
 // Two different groups (1-6) for the user to type back
@@ -161,7 +161,7 @@ export default function RecoverySetupModal({ replacing, onClose, onDone }) {
         {step === "done" && (
           <>
             <div className="recovery-done-icon" aria-hidden="true">
-              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="M9 12l2 2 4-4" /></svg>
+              <ShieldCheckIcon size={30} />
             </div>
             <p className="coin-muted coin-center">If you ever lose this browser, tap "I have a recovery key" on the Mennist home page to get back in.</p>
             {reward > 0 && (

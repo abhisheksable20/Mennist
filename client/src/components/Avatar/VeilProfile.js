@@ -6,17 +6,13 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import DeleteUserProfile from './DeleteUserProfile'
 import RecoveryCard from '../Recovery/RecoveryCard'
 import PrivacySettings from './PrivacySettings'
-import { TrashIcon, VeilIcon } from '../icons'
+import { LockIcon, TrashIcon, VeilIcon } from "../icons";
 import '../../styles/Coins.css'
 import '../../styles/Veil.css'
 
-const TabIcon = ({ d: D }) => typeof D !== "string" ? <D size={16} /> : (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
-        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={D} /></svg>
-);
 const TABS = [
     ["look", "Look", VeilIcon],
-    ["privacy", "Privacy", "M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 11V7a4 4 0 0 1 8 0v4"],
+    ["privacy", "Privacy", LockIcon],
 ];
 
 function VeilProfile(props) {
@@ -63,10 +59,10 @@ function VeilProfile(props) {
                 <h1 id="veil-title">Veil</h1>
                 <p>Your pixel identity and privacy settings.</p>
                 <nav className="veil-tabs" aria-label="Veil sections">
-                    {TABS.map(([id, label, icon]) => (
+                    {TABS.map(([id, label, TabIcon]) => (
                         <button key={id} type="button" className={tab === id ? "is-on" : undefined} aria-current={tab === id ? "page" : undefined}
                             onClick={() => setParams(id === "look" ? {} : { tab: id }, { replace: true })}>
-                            <TabIcon d={icon} />{label}
+                            <TabIcon size={16} />{label}
                         </button>
                     ))}
                 </nav>

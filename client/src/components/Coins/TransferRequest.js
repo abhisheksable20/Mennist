@@ -2,6 +2,7 @@ import { useContext, useState } from "react";
 import CoinsContext from "../../context/coins/CoinsContext";
 import CoinIcon from "./CoinIcon";
 import { answerTransfer, coinError } from "./coinApi";
+import { BlockIcon } from "../icons";
 
 const hoursLeft = (expiresAt) => Math.max(0, Math.ceil((expiresAt - Date.now()) / (60 * 60 * 1000)));
 
@@ -56,9 +57,7 @@ export default function TransferRequest({ transfer, onDone, alert, compact = fal
         </button>
         <button type="button" className="coin-btn coin-btn-ghost coin-btn-icon" disabled={!!busy} onClick={() => act("block")}
           aria-label="Decline and block this sender" title="Decline and block this sender">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="9" /><path d="M5.6 5.6l12.8 12.8" />
-          </svg>
+          <BlockIcon />
         </button>
       </div>
     </div>

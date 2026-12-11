@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { convertTimestampToReadable } from '../dataProcessing/dataProcessing';
 import CoinIcon from './Coins/CoinIcon';
 import { formatSeconds } from '../utils/postVideo';
-import { ChatIcon } from './icons';
+import { ChatIcon, EyeIcon } from "./icons";
 
 // Keys match the lowercase categories the server stores
 const CATEGORY_COLORS = {
@@ -25,9 +25,9 @@ const CATEGORY_COLORS = {
 
 const compact = new Intl.NumberFormat("en", { notation: "compact" });
 
-const Stat = ({ label, value, path, icon }) => (
+const Stat = ({ label, value, icon }) => (
   <span className="post-stat" aria-label={`${value} ${label}`}>
-    {icon || <svg viewBox="0 0 24 24" aria-hidden="true">{path}</svg>}
+    {icon}
     {compact.format(value)}
   </span>
 );
@@ -82,7 +82,7 @@ function PostItem({ post }) {
               </small>
               <div className="d-flex gap-3 ms-auto">
                 <Stat label="views" value={stats.views}
-                  path={<><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" /><circle cx="12" cy="12" r="3" /></>} />
+                  icon={<EyeIcon />} />
                 <Stat label="chats" value={stats.chats}
                   icon={<ChatIcon />} />
               </div>

@@ -10,12 +10,9 @@ import ChatFeatureAlert from './ChatFeatureAlert'
 import BlockUserModal from './BlockUserModal'
 import { blockUser, unblockUser } from '../utils/blockUser'
 import { db } from '../internalDatabase/db'
+import { BlockIcon, LockIcon, SearchIcon } from "./icons";
 
-const BLOCK_ICON = (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-    <circle cx="12" cy="12" r="9" /><path d="M5.6 5.6l12.8 12.8" />
-  </svg>
-);
+const BLOCK_ICON = <BlockIcon size={16} />;
 
 function ChatsPage(props) {
   const { fetchAllChats, refreshLocalChats, deleteUserChats, allMessages, loading, chatFlag } = useContext(ChatsContext);
@@ -110,9 +107,7 @@ function ChatsPage(props) {
         ) : (
           <>
             <label className="chats-search">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" />
-              </svg>
+              <SearchIcon />
               <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search chats" aria-label="Search chats" />
             </label>
 
@@ -130,9 +125,7 @@ function ChatsPage(props) {
         )}
 
         <p className="chats-e2ee">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" />
-          </svg>
+          <LockIcon size={12} className="ui-icon-bold" />
           End-to-end encrypted. Messages are stored only on this device.
         </p>
       </main>

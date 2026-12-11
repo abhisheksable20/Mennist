@@ -1,15 +1,8 @@
 import { useContext, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ChatsContext from '../../context/chats/chatsContext'
-import { ChatIcon } from '../icons'
+import { BlockIcon, ChatIcon, ChevronRightIcon, DoubleCheckIcon } from "../icons";
 
-const Icon = ({ d }) => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
-        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
-);
-const TICKS = "M2 12.5l4.5 4.5L15 8.5M10.5 15.5l1.5 1.5L22 7";
-const BLOCK = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.6 5.6l12.8 12.8";
-const CHEVRON = "M9 6l6 6-6 6";
 
 function Switch({ label, checked, busy, onChange }) {
     return (
@@ -60,7 +53,7 @@ export default function PrivacySettings({ alert }) {
                             onChange={(on) => save("chat", changeChatFlag, on, ["You're now available to chat.", "You're no longer available to chat."])} />
                     </div>
                     <div className="veil-row">
-                        <span className="veil-row-icon is-plain"><Icon d={TICKS} /></span>
+                        <span className="veil-row-icon is-plain"><DoubleCheckIcon /></span>
                         <div className="veil-row-body">
                             <h3 className="veil-row-title">Read receipts</h3>
                             <p className="veil-row-desc">Let others see when you have read their messages. When off, you will not see theirs.</p>
@@ -78,13 +71,13 @@ export default function PrivacySettings({ alert }) {
                 </div>
                 <div className="veil-panel veil-list">
                     <div className="veil-row">
-                        <span className="veil-row-icon is-plain"><Icon d={BLOCK} /></span>
+                        <span className="veil-row-icon is-plain"><BlockIcon /></span>
                         <div className="veil-row-body">
                             <h3 className="veil-row-title">Blocked list</h3>
                             <p className="veil-row-desc">Review or unblock members you have blocked.</p>
                         </div>
                         <div className="veil-row-actions">
-                            <Link to="/blocked-users" className="veil-btn veil-btn-sec">Manage <Icon d={CHEVRON} /></Link>
+                            <Link to="/blocked-users" className="veil-btn veil-btn-sec">Manage <ChevronRightIcon size={16} /></Link>
                         </div>
                     </div>
                 </div>

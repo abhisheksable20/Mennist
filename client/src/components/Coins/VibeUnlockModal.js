@@ -4,6 +4,7 @@ import CoinModal from "./CoinModal";
 import CoinIcon from "./CoinIcon";
 import { VIBES } from "./vibeMeta";
 import { buyItem, coinError } from "./coinApi";
+import { CheckIcon } from "../icons";
 
 /*
   Opens when someone taps a Vibe Check option they haven't unlocked.
@@ -47,7 +48,7 @@ export default function VibeUnlockModal({ vibe, owned, onClose, onUnlocked }) {
                 <img src={v.icon} alt="" width="22" height="22" />
                 <span>{v.label}</span>
                 {has ? (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Owned"><path d="M5 12l5 5L20 7" /></svg>
+                  <CheckIcon size={16} className="ui-icon-bold" style={{ color: "#22C55E" }} role="img" aria-hidden={false} aria-label="Owned" />
                 ) : (
                   <span className="shop-price is-small"><CoinIcon size={12} />15</span>
                 )}

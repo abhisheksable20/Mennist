@@ -7,6 +7,7 @@ import { loadAvatar, saveAvatar } from "./avatarService";
 import { fetchShop, TIER_LABELS } from "../Coins/coinApi";
 import TierBadge from "../Coins/TierBadge";
 import "../../styles/Veil.css";
+import { CheckIcon, ShuffleIcon, UndoIcon } from "../icons";
 
 const PREMIUM_SLOTS = [
   { id: "set", label: "Full set" },
@@ -49,13 +50,6 @@ const PART_LABEL = { ...Object.fromEntries(CATEGORIES.map((c) => [c.id, c.label]
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const changedParts = (a, b) => [...new Set(FIELDS.filter((f) => (a[f] ?? null) !== (b[f] ?? null)).map((f) => PART_LABEL[f]))];
 
-const Icon = ({ d }) => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {d.map((p) => <path key={p} d={p} />)}
-  </svg>
-);
-const UNDO = ["M3 12a9 9 0 1 0 3-6.7L3 8", "M3 3v5h5"];
-const SHUFFLE = ["M16 3h5v5", "M4 20 21 3", "M21 16v5h-5", "m15 15 6 6", "M4 4l5 5"];
 
 export default function AvatarEditor({ chatId, alert, sessionExpired }) {
   const [avatar, setAvatar] = useState(DEFAULT_AVATAR);
@@ -175,10 +169,10 @@ export default function AvatarEditor({ chatId, alert, sessionExpired }) {
         <div className="veil-head-actions">
           {dirty && <span className="veil-unsaved"><span className="veil-dot" aria-hidden="true" />Unsaved changes</span>}
           <button type="button" className="veil-btn veil-btn-ghost" onClick={() => setAvatar(saved)} disabled={!dirty || saving} aria-label="Undo changes">
-            <Icon d={UNDO} /><span className="veil-btn-text">Undo</span>
+            <UndoIcon size={16} /><span className="veil-btn-text">Undo</span>
           </button>
           <button type="button" className="veil-btn veil-btn-sec" onClick={randomize} disabled={saving} aria-label="Randomize">
-            <Icon d={SHUFFLE} /><span className="veil-btn-text">Randomize</span>
+            <ShuffleIcon size={16} /><span className="veil-btn-text">Randomize</span>
           </button>
           <button type="button" className="veil-btn veil-btn-pri veil-save-desktop" onClick={handleSave} disabled={!dirty || saving}>{savingText}</button>
         </div>
@@ -278,7 +272,7 @@ function Tile({ selected, label, tier, onClick, children }) {
       title={tier ? `${label} · ${TIER_LABELS[tier]}` : undefined}>
       {selected && (
         <span className="veil-check" aria-hidden="true">
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5L20 7" /></svg>
+          <CheckIcon size={10} className="ui-icon-bold" />
         </span>
       )}
       {children}

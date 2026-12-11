@@ -6,7 +6,7 @@ import Avatar from './Avatar/Avatar'
 import useMyAvatar from './Coins/useMyAvatar'
 import StreakFlame from './Coins/StreakFlame'
 import { MediaPicker, PricePicker } from './ComposerExtras'
-import { ArrowRightIcon, EchoIcon, HeartIcon } from './icons'
+import { ArrowRightIcon, CheckIcon, EchoIcon, HeartIcon, ShieldIcon } from "./icons";
 import '../styles/Composer.css'
 
 const RITZZ_MIN_CHARS = 20; // same as STREAK_MIN_CONTENT_LENGTH on the server
@@ -181,7 +181,7 @@ function SubmitSecret(props) {
             {ritzz && (
               <span className={`composer-ritzz ${ritzz.done ? "is-done" : ""}`}>
                 {ritzz.done && (
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+                  <CheckIcon size={14} className="ui-icon-bold" />
                 )}
                 {ritzz.text}
               </span>
@@ -196,7 +196,7 @@ function SubmitSecret(props) {
       </form>
 
       <p className="composer-rules">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /></svg>
+        <ShieldIcon size={16} />
         <span>Be real, stay respectful. No misleading, harmful, self-harming, hateful or threatening posts. Category and 18+ tags are added for you.</span>
       </p>
     </div>

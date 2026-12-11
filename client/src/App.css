@@ -39,6 +39,9 @@ body {
 .ui-icon { flex-shrink: 0; }
 .ui-icon[stroke]:not([stroke="none"]), .ui-icon [stroke]:not([stroke="none"]) { stroke: currentColor; }
 .ui-icon[fill]:not([fill="none"]), .ui-icon [fill]:not([fill="none"]) { fill: currentColor; }
+/* Tiny sizes (ticks, small checks) need a heavier line to stay visible */
+.ui-icon-bold [stroke] { stroke-width: 2.25; }
+.veil-check .ui-icon-bold [stroke] { stroke-width: 3.5; }
 
 /* Handle navbar styles */
 .navbar {

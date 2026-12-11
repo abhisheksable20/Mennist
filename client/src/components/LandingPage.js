@@ -7,6 +7,7 @@ import { db } from '../internalDatabase/db'
 import { deleteUserInternalData } from '../internalDatabase/UserData'
 import { fetchKeyStatus } from './Recovery/recoveryApi'
 import useSetupUser from './useSetupUser'
+import { KeyIcon } from "./icons";
 
 function LandingPage(props) {
   const { setupUser, busy: btnDisabled } = useSetupUser(props.alert);
@@ -71,7 +72,7 @@ function LandingPage(props) {
 
           {/* Coming back on a new device */}
           <Link to="/recover" className="recover-link-btn">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4" /><path d="M10.8 12.2 20 3M17 6l3 3M14 9l2 2" /></svg>
+            <KeyIcon style={{ color: "#22C55E" }} />
             I have a recovery key
           </Link>
         </div>
