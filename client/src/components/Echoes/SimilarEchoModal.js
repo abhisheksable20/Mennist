@@ -2,6 +2,7 @@ import { convertTimestampToReadable } from "../../dataProcessing/dataProcessing"
 import "../../styles/Echo.css"
 import chatSVG from "../../assets/chat_round-svg.svg"
 import ReportPostComponent from "../ReportPostComponent";
+import { ReportIcon } from "../icons";
 import { useRef } from "react";
 
 function SimilarEchoModal(props) {
@@ -86,20 +87,7 @@ function SimilarEchoModal(props) {
                                     aria-label="Report echo"
                                     data-bs-dismiss="modal"
                                     onClick={reportEchoBtn}>
-                                    <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        width="13"
-                                        height="13"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="1.8"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                    >
-                                        <path d="M4 22V4" />
-                                        <path d="M4 4c7-4 9 4 16 0v12c-7 4-9-4-16 0" />
-                                    </svg>
+                                    <ReportIcon size={14} />
                                     Report
                                 </button>
                             </div>

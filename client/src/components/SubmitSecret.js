@@ -6,6 +6,7 @@ import Avatar from './Avatar/Avatar'
 import useMyAvatar from './Coins/useMyAvatar'
 import StreakFlame from './Coins/StreakFlame'
 import { MediaPicker, PricePicker } from './ComposerExtras'
+import { ArrowRightIcon, EchoIcon, HeartIcon } from './icons'
 import '../styles/Composer.css'
 
 const RITZZ_MIN_CHARS = 20; // same as STREAK_MIN_CONTENT_LENGTH on the server
@@ -13,17 +14,11 @@ const RITZZ_MIN_CHARS = 20; // same as STREAK_MIN_CONTENT_LENGTH on the server
 const TYPES = [
   {
     id: 0, name: "Vibe", desc: "Share a thought or secret. Get vibes back.",
-    icon: <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z" />,
+    icon: HeartIcon,
   },
   {
     id: 1, name: "Echo", desc: "Share a dream or thought. Find your twin.",
-    // Mennist's Echo icon (assets/echo_svg.svg), drawn in currentColor so it follows the card state
-    icon: <>
-      <circle cx="12" cy="12" r="1.33" fill="currentColor" stroke="none" />
-      <path d="M15.834 11.972 14.561 9.111 11.984 7.981 9.472 9.082 8.166 11.882 9.372 14.858 11.983 16.021 14.596 14.858Z" />
-      <path d="M19.155 11.946 16.782 6.607 11.97 4.495 7.279 6.549 4.843 11.777 7.093 17.337 11.97 19.505 16.846 17.337Z" />
-      <path d="M22.402 11.921 18.953 4.16 11.957 1.093 5.139 4.077 1.597 11.675 4.868 19.756 11.957 22.909 19.041 19.756Z" />
-    </>,
+    icon: EchoIcon,
   },
 ];
 
@@ -127,7 +122,7 @@ function SubmitSecret(props) {
         {TYPES.map((t) => (
           <button key={t.id} type="button" className="composer-type" aria-pressed={contentType === t.id} onClick={() => setContentType(t.id)}>
             <span className="composer-type-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{t.icon}</svg>
+              <t.icon size={22} />
             </span>
             <span className="composer-type-text">
               <strong>{t.name}</strong>
@@ -195,7 +190,7 @@ function SubmitSecret(props) {
           </div>
           <button type="submit" className="composer-post" disabled={!canPost}>
             {sending || (isVibe && price ? `Post for ${price} ${price === 1 ? "coin" : "coins"}` : `Post ${isVibe ? "vibe" : "echo"}`)}
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
+            <ArrowRightIcon />
           </button>
         </div>
       </form>

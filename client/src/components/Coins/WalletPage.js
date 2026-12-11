@@ -4,6 +4,7 @@ import CoinsContext from "../../context/coins/CoinsContext";
 import CoinIcon from "./CoinIcon";
 import StreakFlame from "./StreakFlame";
 import TransferRequest from "./TransferRequest";
+import { SendIcon, ShareIcon } from "../icons";
 import { answerTransfer, coinError, fetchHistory, setAllowTransfers } from "./coinApi";
 import "../../styles/Coins.css";
 import "../../styles/Invite.css";
@@ -139,7 +140,7 @@ function WalletPage(props) {
           </div>
           <div className="wallet-actions">
             <Link to="/my-chats" className="coin-btn coin-btn-primary" title="Open a chat and use Send coins">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 2 11 13" /><path d="M22 2 15 22l-4-9-9-4z" /></svg>
+              <SendIcon />
               Send
             </Link>
             <Link to="/coins/shop" className="coin-btn coin-btn-ghost">
@@ -179,7 +180,7 @@ function WalletPage(props) {
           <div className="wallet-streak-actions">
             {s.current > 0 && (
               <Link to="/ritzz/share" className="coin-btn coin-btn-ghost">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="M7 8l5-5 5 5" /><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></svg>
+                <ShareIcon />
                 Share my Ritzz
               </Link>
             )}

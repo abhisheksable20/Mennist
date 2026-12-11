@@ -3,6 +3,7 @@ import CoinModal from "../Coins/CoinModal";
 import CoinIcon from "../Coins/CoinIcon";
 import CoinsContext from "../../context/coins/CoinsContext";
 import RecoveryKeyBox from "./RecoveryKeyBox";
+import { AlertIcon } from "../icons";
 import { confirmRecoveryKey, createRecoveryKey, keyGroup } from "./recoveryApi";
 
 // Two different groups (1-6) for the user to type back
@@ -108,7 +109,7 @@ export default function RecoverySetupModal({ replacing, onClose, onDone }) {
             <RecoveryKeyBox recoveryKey={recoveryKey} />
             <p className="coin-muted coin-small">Letters A–Z and numbers 2–9. No 0, O, 1 or I, so it's hard to mistype.</p>
             <div className="recovery-warning" role="note">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /></svg>
+              <AlertIcon />
               <span>Anyone with this key can open your account. Never share it. We can't show it again or reset it for you.</span>
             </div>
             <label className="recovery-check">

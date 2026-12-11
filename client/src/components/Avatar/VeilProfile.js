@@ -6,15 +6,16 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import DeleteUserProfile from './DeleteUserProfile'
 import RecoveryCard from '../Recovery/RecoveryCard'
 import PrivacySettings from './PrivacySettings'
+import { TrashIcon, VeilIcon } from '../icons'
 import '../../styles/Coins.css'
 import '../../styles/Veil.css'
 
-const TabIcon = ({ d }) => (
+const TabIcon = ({ d: D }) => typeof D !== "string" ? <D size={16} /> : (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
-        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={D} /></svg>
 );
 const TABS = [
-    ["look", "Look", "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM7 19c.8-2.4 2.7-3.5 5-3.5s4.2 1.1 5 3.5"],
+    ["look", "Look", VeilIcon],
     ["privacy", "Privacy", "M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 11V7a4 4 0 0 1 8 0v4"],
 ];
 
@@ -90,7 +91,7 @@ function VeilProfile(props) {
                             {chatId && <RecoveryCard />}
                             <div className="veil-row">
                                 <span className="veil-row-icon is-danger" aria-hidden="true">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M6 6l1 14h10l1-14" /></svg>
+                                    <TrashIcon size={20} />
                                 </span>
                                 <div className="veil-row-body">
                                     <h3 className="veil-row-title">Delete profile</h3>

@@ -35,6 +35,11 @@ body {
   border-color: #16A34A;
 }
 
+/* Mennist icons (components/icons.js): the asset colours follow the text colour */
+.ui-icon { flex-shrink: 0; }
+.ui-icon[stroke]:not([stroke="none"]), .ui-icon [stroke]:not([stroke="none"]) { stroke: currentColor; }
+.ui-icon[fill]:not([fill="none"]), .ui-icon [fill]:not([fill="none"]) { fill: currentColor; }
+
 /* Handle navbar styles */
 .navbar {
   background-color: #171717;

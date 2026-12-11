@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import CoinIcon from "./Coins/CoinIcon";
+import { TrashIcon } from "./icons";
 
 const Icon = ({ children }) => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
@@ -50,7 +51,7 @@ function ChatOptionsMenu({ blocked, onSendCoins, onDelete, onBlock, onUnblock })
             </button>
           )}
           <button type="button" role="menuitem" className="chat-options-item" onClick={pick(onDelete)}>
-            <Icon><path d="M4 7h16" /><path d="M9 7V4h6v3" /><path d="M6 7l1 13h10l1-13" /></Icon>
+            <TrashIcon />
             Delete chat
           </button>
           <div className="chat-options-divider" />

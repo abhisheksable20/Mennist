@@ -4,6 +4,7 @@ import Avatar from './Avatar/Avatar'
 import { loadAvatar } from './Avatar/avatarService'
 import { isAttachmentType, isImageType } from '../config/attachmentConfig'
 import { shortTime } from '../utils/time'
+import { TrashIcon } from './icons'
 
 const Icon = ({ d, size = 16 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
@@ -13,7 +14,6 @@ const PHOTO = "M4 6h16v13H4zM8.5 10.5h.01M20 16l-5-5-8 8";
 const FILE = "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5";
 const BLOCK = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.6 5.6l12.8 12.8";
 const UNBLOCK = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6";
-const TRASH = "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13";
 
 // One row of the chat list. Only one row's menu is open at a time (the page keeps which).
 function ChatItem({ chat, open, onMenu, onDelete, onBlock, onUnblock }) {
@@ -93,7 +93,7 @@ function ChatItem({ chat, open, onMenu, onDelete, onBlock, onUnblock }) {
               )}
               <div className="chat-options-divider" />
               <button type="button" role="menuitem" className="chat-options-item is-danger" onClick={pick(onDelete)}>
-                <Icon d={TRASH} /> Delete chat
+                <TrashIcon size={16} /> Delete chat
               </button>
             </div>
           </>

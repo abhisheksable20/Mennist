@@ -6,26 +6,27 @@ import { db } from '../../internalDatabase/db';
 import { useNavigate, useLocation } from "react-router-dom";
 import TransferRequest from "../Coins/TransferRequest";
 import { agoTime, dayStart } from "../../utils/time";
+import { BellIcon, ChatIcon, EchoIcon, HeartIcon } from "../icons";
 
 const API = process.env.REACT_APP_API_URL;
 const KEEP_DAYS = 30;
 const CHAT_TYPES = new Set(["message", "attachment"]);
 
-const Icon = ({ d, size = 20 }) => (
+// `d` is a Mennist icon component, or a path for icons not in src/assets yet
+const Icon = ({ d: D, size = 20 }) => typeof D !== "string" ? <D size={size} /> : (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={D} /></svg>
 );
-const HEART = "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z";
-const CHAT = "M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z";
+const HEART = HeartIcon;
+const CHAT = ChatIcon;
 const CLIP = "M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l8-8";
 const COIN = "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM12 7.5v9M14.5 10c0-1-1.1-1.6-2.5-1.6s-2.5.6-2.5 1.6 1.1 1.4 2.5 1.9 2.5.9 2.5 1.9-1.1 1.7-2.5 1.7-2.5-.6-2.5-1.7";
 const GIFT = "M5 8h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM12 8v13M3 12h18M12 8S10.5 3 8 4.5 9 8 12 8zM12 8s1.5-5 4-3.5S15 8 12 8z";
 const FLAME = "M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 2 1.5 3 2.5 3-1-3 0-6 0-8z";
 const VIDEO = "M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM16 10l6-3v10l-6-3z";
 const VIDEO_OFF = VIDEO + "M2 2l20 20";
-// Mennist's Echo icon (assets/echo_svg.svg) as one stroke path, so it takes the tile colour
-const ECHO = "M13.3 12a1.3 1.3 0 1 1-2.6 0 1.3 1.3 0 0 1 2.6 0zM15.8 12l-1.2-2.9-2.6-1.1-2.5 1.1-1.3 2.8 1.2 3 2.6 1.2 2.6-1.2zM19.2 11.9l-2.4-5.3-4.8-2.1-4.7 2-2.4 5.3 2.2 5.5 4.9 2.2 4.9-2.2zM22.4 11.9l-3.4-7.7-7-3.1-6.9 3-3.5 7.6 3.3 8.1 7.1 3.1 7.1-3.1z";
-const BELL = "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0";
+const ECHO = EchoIcon;
+const BELL = BellIcon;
 const CHECKS = "M2 12.5l4.5 4.5L15 8.5M10.5 15.5l1.5 1.5L22 7";
 const CLOSE = "M6 6l12 12M18 6L6 18";
 

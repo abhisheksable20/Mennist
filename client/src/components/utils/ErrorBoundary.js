@@ -1,5 +1,6 @@
 import { Component } from "react";
 import "../../styles/ErrorBoundary.css";
+import { AlertIcon } from "../icons";
 
 const RELOAD_FLAG = "mennist-chunk-reload";
 
@@ -56,7 +57,7 @@ class ErrorBoundary extends Component {
       <main className="error-screen" role="alert">
         <div className="error-card">
           <span className="error-icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 8v5" /><path d="M12 16.5h.01" /></svg>
+            <AlertIcon size={22} />
           </span>
           <h1>{chunk ? "A new version is available" : "Something went wrong"}</h1>
           <p>{chunk ? "Reload to get the latest Mennist." : "This page hit a problem. Your account and messages are safe."}</p>
