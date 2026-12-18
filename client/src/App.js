@@ -1,6 +1,7 @@
 import './App.css';
 import './styles/Coins.css';
 import Navbar from './components/Navbar';
+import Footer from './components/Footer';
 import PostState from './context/posts/PostState';
 import { Routes, Route, Outlet, useLocation } from "react-router-dom";
 import ToastComponent from './components/ToastComponent';
@@ -45,6 +46,8 @@ function Layout(props) {
       <ErrorBoundary resetKey={location.pathname}>
         <Outlet />
       </ErrorBoundary>
+      {/* A conversation fills the screen, so it has no footer */}
+      {!location.pathname.startsWith('/user-chat/') && <Footer withBar={location.pathname === '/'} />}
     </>
   );
 }
