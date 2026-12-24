@@ -116,3 +116,15 @@ test("the first reply on a post shows up and frees the box", async () => {
   await waitFor(() => expect(box).toHaveValue(""));
   expect(screen.queryByText("Sending…")).toBeNull();
 });
+
+test("changing the order asks once, and not again for the order already shown", async () => {
+  axios.get.mockResolvedValue(page(reply("a", { answers: [] })));
+  show({ count: 2 });
+  await screen.findByText("text a");
+  fireEvent.click(screen.getByText("Top"));
+  expect(listCalls()).toHaveLength(1);
+  fireEvent.click(screen.getByText("Newest"));
+  expect(screen.getByText("Newest")).toHaveAttribute("aria-pressed", "true");
+  await waitFor(() => expect(listCalls()).toHaveLength(2));
+  expect(listCalls()[1][1].params.sort).toBe("new");
+});

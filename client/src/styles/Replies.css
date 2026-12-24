@@ -1,14 +1,25 @@
 /* ---------- Anonymous replies under a Vibe ---------- */
 .replies { margin-top: 40px; color: #FAFAFA; font-family: "Open Sans", sans-serif; }
 .replies button { font-family: inherit; }
-.replies :is(button, select, a):focus-visible, .reply-send:focus-visible { outline: 2px solid #22C55E; outline-offset: 2px; }
+.replies :is(button, a):focus-visible, .reply-send:focus-visible { outline: 2px solid #22C55E; outline-offset: 2px; }
 
 .replies-head { display: flex; align-items: center; gap: 8px; min-height: 36px; margin-bottom: 12px; }
 .replies-head h2 { flex: 1; margin: 0; font: 600 17px "Poppins", sans-serif; }
 .replies-head h2 span { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: #1F1F1F; color: #A3A3A3; font: 600 12px "Open Sans", sans-serif; }
-.replies-head select, .replies-switch {
+.replies-switch {
     height: 36px; padding: 0 10px; border: 1px solid #262626; border-radius: 10px;
     background: #141414; color: #D4D4D4; font: 600 13px "Open Sans", sans-serif; cursor: pointer;
+}
+.replies-sort { display: flex; gap: 2px; height: 36px; padding: 3px; border: 1px solid #262626; border-radius: 10px; background: #141414; }
+.replies-sort button {
+    padding: 0 12px; border: 0; border-radius: 7px; background: none;
+    color: #A3A3A3; font-size: 13px; font-weight: 600; transition: background-color .15s, color .15s;
+}
+.replies-sort button:hover { color: #FAFAFA; }
+.replies-sort button[aria-pressed="true"] { background: #262626; color: #FAFAFA; }
+@media (max-width: 400px) {
+    .replies-switch { padding: 0 8px; }
+    .replies-sort button { padding: 0 8px; }
 }
 .replies-switch:disabled { color: #A3A3A3; cursor: default; }
 .replies-switch:hover:not(:disabled) { border-color: #3A3A3A; color: #FAFAFA; }

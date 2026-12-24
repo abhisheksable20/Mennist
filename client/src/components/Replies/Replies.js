@@ -53,6 +53,7 @@ export default function Replies({ postId, ownerChatId, count = 0, off = false, a
   const load = async (by, from) => {
     const mine = ++request.current;
     setStatus("loading");
+    if (!from) setNext(null); // the old place belongs to the other order
     try {
       const { data } = await axios.get(base, { params: { sort: by, ...from } });
       if (mine !== request.current) return;
@@ -195,9 +196,10 @@ export default function Replies({ postId, ownerChatId, count = 0, off = false, a
 
   const closeSheet = useCallback(() => setAnswering(null), []);
   const closeBlock = useCallback(() => setBlocking(null), []);
-  const changeSort = (e) => {
-    setSort(e.target.value);
-    if (total) load(e.target.value);
+  const changeSort = (by) => {
+    if (by === sort) return;
+    setSort(by);
+    load(by);
   };
 
   const isOwner = !!me && me === ownerChatId;
@@ -216,10 +218,10 @@ export default function Replies({ postId, ownerChatId, count = 0, off = false, a
           </button>
         )}
         {total > 1 && !isOff && me && (
-          <select value={sort} onChange={changeSort} aria-label="Sort replies">
-            <option value="top">Top</option>
-            <option value="new">Newest</option>
-          </select>
+          <div className="replies-sort" role="group" aria-label="Sort replies">
+            <button type="button" aria-pressed={sort === "top"} onClick={() => changeSort("top")}>Top</button>
+            <button type="button" aria-pressed={sort === "new"} onClick={() => changeSort("new")}>Newest</button>
+          </div>
         )}
       </div>
 
