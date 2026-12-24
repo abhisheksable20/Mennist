@@ -37,6 +37,7 @@ export default function Replies({ postId, ownerChatId, count = 0, off = false, a
   const [sort, setSort] = useState("top");
   const [total, setTotal] = useState(count);
   const [isOff, setIsOff] = useState(off);
+  const [switching, setSwitching] = useState(false); // on or off is being saved
   const [opened, setOpened] = useState({}); // threads showing all their answers
   const [answering, setAnswering] = useState(null); // {thread, reply}
   const [blocking, setBlocking] = useState(null);
@@ -74,7 +75,7 @@ export default function Replies({ postId, ownerChatId, count = 0, off = false, a
 
   // First page once the section is about to be on screen
   useEffect(() => {
-    if (status !== "waiting" || !me || isOff) return undefined;
+    if (status !== "waiting" || !me || isOff || switching) return undefined;
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
@@ -83,7 +84,7 @@ export default function Replies({ postId, ownerChatId, count = 0, off = false, a
     observer.observe(sectionRef.current);
     return () => observer.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status, me, isOff]);
+  }, [status, me, isOff, switching]);
 
   const failed = (err) => {
     if (err.response?.status === 401) {
@@ -177,13 +178,20 @@ export default function Replies({ postId, ownerChatId, count = 0, off = false, a
     alert("Blocked. You won't see their replies or messages.", "success");
   };
 
+  // Changes on screen at once, and goes back if it can't be saved
   const switchReplies = async () => {
+    const turnOff = !isOff;
+    setSwitching(true);
+    setIsOff(turnOff);
+    if (!turnOff && total && !list.length) setStatus("waiting");
     try {
-      const { data } = await axios.put(`${base}-off`, { off: !isOff });
-      setIsOff(data.off);
-      if (!data.off && total && !list.length) setStatus("waiting");
+      await axios.put(`${base}-off`, { off: turnOff });
+      alert(turnOff ? "Replies are now off for this Vibe." : "Replies are now on for this Vibe.", "success");
     } catch (offErr) {
+      setIsOff(!turnOff);
       failed(offErr);
+    } finally {
+      setSwitching(false);
     }
   };
 
@@ -205,7 +213,9 @@ export default function Replies({ postId, ownerChatId, count = 0, off = false, a
       <div className="replies-head">
         <h2 id="replies-title">Replies{total > 0 && !isOff && <span>{total}</span>}</h2>
         {isOwner && (
-          <button type="button" className="replies-switch" onClick={switchReplies}>Turn {isOff ? "on" : "off"} replies</button>
+          <button type="button" className="replies-switch" onClick={switchReplies} disabled={switching}>
+            {switching ? `Turning ${isOff ? "off" : "on"}…` : `Turn ${isOff ? "on" : "off"} replies`}
+          </button>
         )}
         {total > 1 && !isOff && me && (
           <select value={sort} onChange={changeSort} aria-label="Sort replies">

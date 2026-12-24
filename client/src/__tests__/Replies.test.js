@@ -44,7 +44,25 @@ test("turned off: hidden for readers, and the writer can turn them on", async ()
   show({ off: true });
   fireEvent.click(await screen.findByText("Turn on replies"));
   await screen.findByLabelText("Your reply");
-  expect(listCalls()).toHaveLength(1);
+  await waitFor(() => expect(listCalls()).toHaveLength(1)); // only once it's saved
+});
+
+test("the switch changes at once, says so when saved, and goes back if it fails", async () => {
+  mockMe = "writer";
+  const alert = jest.fn();
+  let settle;
+  axios.put.mockImplementation(() => new Promise((ok, no) => { settle = { ok, no }; }));
+  show({ count: 0, alert });
+  fireEvent.click(await screen.findByText("Turn off replies"));
+  expect(screen.getByText(/Replies are off/)).toBeInTheDocument();
+  expect(screen.getByText("Turning off…")).toBeDisabled();
+  settle.ok({ data: { off: true } });
+  fireEvent.click(await screen.findByText("Turn on replies"));
+  expect(alert).toHaveBeenCalledWith("Replies are now off for this Vibe.", "success");
+  expect(screen.queryByText(/Replies are off/)).toBeNull();
+  settle.no({ response: { status: 500 } });
+  await screen.findByText("Turn on replies");
+  expect(alert).toHaveBeenLastCalledWith("Something went wrong!", "alert");
 });
 
 test("likes at once, one request for a double tap, and undone if it fails", async () => {
