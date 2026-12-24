@@ -71,7 +71,7 @@ export default function ReplyItem({ reply, avatar, isAnswer, veilHidden, canRemo
       <div className="reply-main">
         <header>
           <strong>Anonymous</strong>
-          {reply.poster && <span className="reply-poster">Poster</span>}
+          {reply.poster && <span className="reply-poster">Vibester</span>}
           {reply.mine && !reply.poster && <span className="reply-you">You</span>}
           <time dateTime={new Date(reply.at).toISOString()}>{agoTime(reply.at)}</time>
         </header>
