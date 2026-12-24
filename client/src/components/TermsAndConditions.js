@@ -7,7 +7,7 @@ function TermsAndConditions() {
         <div className="container py-5">
             <h1 className="mb-4 post-title">Terms and Conditions</h1>
             <p className="post-title">
-                <strong>Last Updated:</strong> Dec 5, 2026
+                <strong>Last Updated:</strong> Dec 24, 2026
             </p>
 
             <p className="testing-notice my-4">
@@ -23,7 +23,7 @@ function TermsAndConditions() {
             <h3 className="post-title pt-3">1. What Mennist Is</h3>
             <p className="terms-para">
                 Mennist is a place for anonymous expression. You can share posts, react with
-                vibes and Vibe Checks, share Echoes and find people with similar ones, chat
+                vibes and Vibe Checks, reply anonymously, share Echoes and find people with similar ones, chat
                 and send files with end-to-end encryption, customise your Veil (avatar), and
                 earn Sakesnake Coins and a daily Ritzz.
             </p>
@@ -42,12 +42,12 @@ function TermsAndConditions() {
                 <li>Anyone who has your recovery key can take over your account. Keep it private. If you think someone saw it, make a new one: the old one stops working.</li>
                 <li>A recovery key works once. Using it signs out every other device and gives you a new key, which you must save again.</li>
                 <li>You are responsible for activity on your account and for keeping your device secure.</li>
-                <li>Don't create accounts in bulk or use multiple accounts to collect coins, avoid limits, or get around a restriction.</li>
+                <li>Don't create accounts in bulk or use multiple accounts to collect coins or invite rewards, avoid limits, or get around a restriction.</li>
             </ul>
 
             <h3 className="post-title pt-3">4. Your Content</h3>
             <p className="terms-para">
-                You're responsible for everything you post, send, or share: posts, Echoes,
+                You're responsible for everything you post, send, or share: posts, replies, Echoes,
                 messages, files, reports, and your Veil.
             </p>
             <ul className="terms-para">
@@ -58,7 +58,8 @@ function TermsAndConditions() {
             <p className="terms-para">
                 You keep ownership of your content. You give Mennist a non-exclusive,
                 worldwide, royalty-free licence to store, process, and display it only as
-                needed to run Mennist. That includes showing posts in the feed, sending post
+                needed to run Mennist. That includes showing posts in the feed and replies under
+                them, sending post
                 and Echo text to our AI provider for categories and matching, and showing
                 your Echo text to other people as a match. The licence ends when the content
                 is deleted, except for copies kept for a limited time in backups or logs.
@@ -79,10 +80,12 @@ function TermsAndConditions() {
                 <li>exploit bugs, for example to get coins or items you didn't earn.</li>
             </ul>
 
-            <h3 className="post-title pt-3">6. Posts, Vibes, and Vibe Checks</h3>
+            <h3 className="post-title pt-3">6. Posts, Replies, Vibes, and Vibe Checks</h3>
             <ul className="terms-para">
                 <li>Posts are anonymous, but they carry a chat ID so others can message the author. Anyone with a post's link can read it.</li>
                 <li>Posts are automatically given a category and may be labelled 18+ by AI. These labels can be wrong.</li>
+                <li><strong>Replies</strong> show your Veil, never a name, and other people can start a chat with you from one. They can be up to 300 characters. Only signed-in people can read them, and on a paid post only its writer and people who unlocked it.</li>
+                <li>You can remove your own replies. The writer of a post can remove any reply on it or turn replies off. A reply reported by 3 different people is hidden behind a notice.</li>
                 <li>Each account can vibe with a post once and pick one Vibe Check per post. Vibe Check options are unlocked with coins.</li>
                 <li>You can add up to 4 photos or one video (up to 60 seconds and 200 MB) to a post. Only post photos and videos you have the right to share, and never photos or videos of other people without their permission. Anyone with a photo's or video's link can open it.</li>
                 <li>Videos are converted to 720p before they appear, so a video post shows up shortly after you send it. We may refuse a file that isn't a valid video or breaks these limits; if we do, the post isn't published and you're notified.</li>
@@ -116,9 +119,10 @@ function TermsAndConditions() {
             </p>
             <ul className="terms-para">
                 <li><strong>Coins have no money value.</strong> They can't be bought with money, sold, exchanged for cash or anything outside Mennist, or withdrawn. They aren't your property: you have a limited, revocable permission to use them on Mennist.</li>
-                <li><strong>How you earn coins:</strong> 50 when you join; 2 for your first post each day that has at least 20 characters; Ritzz rewards (5 at 3 days, 20 at 7, 50 at 15, and 120 at 30 and every 30 days after); 15 once for setting up a recovery key; coins other people send you; and the full price each time someone unlocks your paid post.</li>
+                <li><strong>How you earn coins:</strong> 50 when you join; 2 for your first post each day that has at least 20 characters; Ritzz rewards (5 at 3 days, 20 at 7, 50 at 15, and 120 at 30 and every 30 days after); 15 once for setting up a recovery key; 30 when a friend you invited reaches a 3-day Ritzz, up to 10 friends a month; 20 extra if you joined with an invite; coins other people send you; and coins from people who unlock your paid posts.</li>
+                <li><strong>Bonus coins</strong> are the ones you get for joining and for invites. You can spend them, but not send them, and they never pass to another person.</li>
                 <li><strong>How you spend coins:</strong> Veil items, Vibe Check options, Ritzz freezes, extra Echo rematches, new chats beyond the free ones, and unlocking paid posts.</li>
-                <li><strong>Unlocking a paid post</strong> is paid once and gives access for as long as the post exists. Welcome coins you spend stay welcome coins for the writer, so they still can't be sent to anyone. You can't unlock posts from someone you blocked or who blocked you.</li>
+                <li><strong>Unlocking a paid post</strong> is paid once and gives access for as long as the post exists. Your earned coins are used first and go to the writer. Any part you pay with bonus coins does not reach the writer, so a writer may get less than the price, or nothing. If the post is deleted while you are paying, you get your coins back. You can't unlock posts from someone you blocked or who blocked you.</li>
                 <li><strong>Sending coins:</strong> your account must be at least 7 days old and you must have reached a 7-day Ritzz. You can send at least 5 coins at a time, up to 100 a day, and receive up to 200 a day. A small cut (5% to 30%, at least 1 coin) is removed, and it grows when you send to the same person often. The receiver has 48 hours to accept, otherwise the coins come back to you. Receivers can decline, block senders, or turn off transfers.</li>
                 <li>Purchases are final, except for the automatic refunds described in these Terms.</li>
                 <li>We may change prices, rewards, and limits. If we find abuse, bugs, or coins gained against these Terms, we may correct balances, remove items, or limit coin features. If Mennist or the coin feature shuts down, coins and items end without compensation.</li>
@@ -141,7 +145,7 @@ function TermsAndConditions() {
 
             <h3 className="post-title pt-3">12. Reporting and Moderation</h3>
             <p className="terms-para">
-                You can report posts and Echo matches. We may review, hide, or remove
+                You can report posts, replies, and Echo matches. We may review, hide, or remove
                 content, reset coins, or restrict or end accounts that break these Terms or
                 put others at risk. We may use automated tools to help. We can't catch
                 everything, and because chats are encrypted we can't see their contents
@@ -151,7 +155,7 @@ function TermsAndConditions() {
             <h3 className="post-title pt-3">13. Limits and Fair Use</h3>
             <p className="terms-para">
                 To keep Mennist fast and safe, we limit how often actions can be done, for
-                example posting, sending messages and files, creating accounts, using
+                example posting, replying, sending messages and files, creating accounts, using
                 recovery keys, and AI features. If you hit a limit, wait and try again.
             </p>
 
@@ -165,7 +169,7 @@ function TermsAndConditions() {
             <h3 className="post-title pt-3">15. Deleting Your Profile</h3>
             <p className="terms-para">
                 You can delete your profile from your Veil page. This permanently removes
-                your account, posts, Echoes, coins, Ritzz, items, and chats waiting for you,
+                your account, posts, replies, Echoes, coins, Ritzz, items, and chats waiting for you,
                 as explained in the Privacy Policy. It can't be undone, including with a
                 recovery key, and coins and items are not refunded. Messages and files you
                 already sent remain with their recipients.

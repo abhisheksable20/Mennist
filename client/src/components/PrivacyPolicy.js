@@ -7,7 +7,7 @@ function PrivacyPolicy() {
         <div className="container py-5">
             <h1 className="mb-4 post-title">Privacy Policy</h1>
             <p className="post-title">
-                <strong>Last Updated:</strong> Dec 5, 2026
+                <strong>Last Updated:</strong> Dec 24, 2026
             </p>
 
             <p className="testing-notice my-4">
@@ -26,6 +26,7 @@ function PrivacyPolicy() {
                 <li>No email, phone number, name, or password is needed. Your account is a key that lives in your browser.</li>
                 <li>Chat messages and files are end-to-end encrypted in your browser. We cannot read them. File names are not encrypted.</li>
                 <li>Text messages leave our servers once the other person's browser receives them. Files are deleted once downloaded, or after 30 days.</li>
+                <li>Replies on posts show your Veil, never a name. They are not end-to-end encrypted.</li>
                 <li>Post text and Echo text are sent to Google's Gemini AI to sort posts into categories and to find similar Echoes.</li>
                 <li>Sakesnake Coins are a points system with no money value. We don't take payments.</li>
                 <li>No ads, no third-party analytics, and we don't sell your data.</li>
@@ -43,7 +44,7 @@ function PrivacyPolicy() {
                 <li>A random account ID and your public key.</li>
                 <li>When the account was created, and whether your chat is turned on or off.</li>
                 <li>A device identifier made by an open-source library (FingerprintJS) from your browser's characteristics. It runs in your browser and is sent only to us, to help limit abuse such as mass account creation.</li>
-                <li>A login session. Its ID is kept in one secure cookie (see section 12). A session lasts up to 10 years.</li>
+                <li>A login session. Its ID is kept in one secure cookie (see section 12); we store only a hash of it, which can't be used to sign in. A session lasts up to 10 years.</li>
             </ul>
             <p className="terms-para">
                 To sign back in to an existing account, your browser proves it holds the
@@ -87,8 +88,9 @@ function PrivacyPolicy() {
                 is done, usually within a minute, and we send you a notification saying whether
                 it worked. Videos and their preview images are stored in Google Cloud Storage
                 and can be opened by anyone who has their link. Videos are not sent to Gemini.
-                A video that can't be used is deleted right away, and a video you upload but
-                never post is deleted within about 2 hours.
+                A video that can't be used is deleted right away. Photos and videos you upload
+                but never post are deleted after about 2 hours, or after about a week if the
+                upload arrived late.
             </p>
             <p className="terms-para">
                 If you make a post paid, everyone can see its title, its first lines, and a
@@ -96,7 +98,8 @@ function PrivacyPolicy() {
                 text, photos, and video are shown
                 only to you and to people who unlock the post. For each unlock we store which
                 account unlocked which post and when, and we keep a public count of unlocks.
-                The writer isn't told who unlocked their post.
+                The writer isn't told who unlocked their post. Replies on a paid post are shown
+                only to its writer and to people who unlocked it.
             </p>
 
             <h4 className="post-title pt-3">Vibes, Vibe Checks and Post Activity</h4>
@@ -106,11 +109,22 @@ function PrivacyPolicy() {
                 public; who voted is not shown. We also count, per account and post, whether
                 you viewed, saved, shared, or started a chat from a post.
             </p>
+
+            <h4 className="post-title pt-3">Replies</h4>
             <p className="terms-para">
                 Replies you write are shown with your Veil to everyone signed in who can read
-                the post, and are not end-to-end encrypted. We store which account wrote or
-                liked a reply. You can remove your replies, and the writer of a post can remove
-                replies on it or turn them off.
+                the post. They don't show a name, but they carry your anonymous chat ID, so
+                people can start a chat with you, and replies you write on your own post are
+                marked "Vibester". Replies are not end-to-end encrypted and are not sent to
+                Gemini. We store each reply's text and time, and which account wrote it or
+                liked it. Like totals are public; who liked a reply is not shown.
+            </p>
+            <p className="terms-para">
+                You can remove your replies, and the writer of a post can remove any reply on
+                it. Removing a reply deletes its text; if people answered it, their answers stay
+                under a "removed" note. The writer can also turn replies off, which hides them
+                without deleting them. If you hide a Veil's replies, that choice is kept only in
+                your browser.
             </p>
 
             <h4 className="post-title pt-3">Echoes</h4>
@@ -131,9 +145,10 @@ function PrivacyPolicy() {
 
             <h4 className="post-title pt-3">Reports</h4>
             <p className="terms-para">
-                When you report a post or Echo, we store the reason, the time, your account
+                When you report a post, reply, or Echo, we store the reason, the time, your account
                 ID, and the account that owns the content, so we can review it. The person
-                you report is not told who reported them.
+                you report is not told who reported them. A reply reported by 3 different people
+                is hidden from others until they choose to show it.
             </p>
 
             <h3 className="post-title pt-3">4. Chat and Files</h3>
@@ -201,12 +216,20 @@ function PrivacyPolicy() {
                 each other's paid posts. Coins have no money value and we don't
                 process payments, so we hold no payment or bank information.
             </p>
+            <p className="terms-para">
+                If you use invites, we store your invite code and, for each friend who joined
+                with it, when they joined, their Ritzz up to the reward, and whether you were
+                rewarded. We also store which account invited yours. You see your friends' join
+                date and Ritzz, never which account is theirs. We compare device identifiers so
+                that people can't invite themselves.
+            </p>
 
             <h3 className="post-title pt-3">6. Notifications</h3>
             <p className="terms-para">
-                Notifications, such as new messages, vibes, Echo matches, coins received,
-                Ritzz reminders, and whether your video was posted, are kept on our servers until you open the notification bell.
-                They then move to your browser and are deleted from our servers.
+                Notifications, such as new messages, vibes, replies, Echo matches, coins received,
+                invite rewards, Ritzz reminders, and whether your video was posted, are kept on our servers until you open the notification bell.
+                They then move to your browser, which keeps them for 30 days, and are deleted from
+                our servers.
             </p>
 
             <h3 className="post-title pt-3">7. Technical Information</h3>
@@ -220,14 +243,15 @@ function PrivacyPolicy() {
             <p className="terms-para">
                 Mennist keeps some data only on your device, in IndexedDB and local storage:
                 your encryption keys, decrypted messages and downloaded files, chat partner
-                names, notifications you've opened, saved posts, your vibe choices, your Veil,
-                and small settings. We can't see this data. It stays until you delete your
+                names, notifications you've opened, saved posts, paid posts you unlocked, Veils
+                whose replies you hid, your vibe choices, your Veil, and small settings.
+                Notifications are removed after 30 days. The rest stays until you delete your
                 profile or clear Mennist's site data in your browser.
             </p>
 
             <h3 className="post-title pt-3">9. How We Use Information</h3>
             <ul className="terms-para">
-                <li>To run Mennist's features: accounts, posts, Echoes, chat, files, coins, Ritzz, Veils, and notifications.</li>
+                <li>To run Mennist's features: accounts, posts, replies, Echoes, chat, files, coins, Ritzz, Veils, and notifications.</li>
                 <li>To keep it safe: rate limits, blocking abuse and spam, handling reports, and enforcing our Terms.</li>
                 <li>To fix problems and keep the service working.</li>
                 <li>To meet legal obligations.</li>
@@ -272,13 +296,14 @@ function PrivacyPolicy() {
             <ul className="terms-para">
                 <li><strong>Account, posts, Echoes, Veil, coins, and Ritzz:</strong> until you delete them or your profile.</li>
                 <li><strong>Photos, videos, and paid post content:</strong> until you delete the post or your profile.</li>
-                <li><strong>Video uploads:</strong> the original is deleted once its 720p copy is made; videos that can't be used are deleted right away, and ones never posted within about 2 hours.</li>
+                <li><strong>Replies:</strong> until you or the post's writer removes them, the post is deleted, or you delete your profile.</li>
+                <li><strong>Uploads:</strong> the original photo or video is deleted once its smaller copy is made. Files that can't be used are deleted right away, and ones never posted after about 2 hours, or about a week if the upload arrived late.</li>
                 <li><strong>Unlocks:</strong> until the post is deleted.</li>
                 <li><strong>Blocks:</strong> until you unblock the person or delete your profile.</li>
                 <li><strong>Delivered and read times:</strong> until the person who sent the messages deletes their profile.</li>
                 <li><strong>Text messages:</strong> until the recipient's browser receives them.</li>
                 <li><strong>Files:</strong> until downloaded, or 30 days at most (24 hours for unfinished uploads).</li>
-                <li><strong>Notifications:</strong> until you open the bell.</li>
+                <li><strong>Notifications:</strong> on our servers until you open the bell, then 30 days in your browser.</li>
                 <li><strong>Sign-in challenges:</strong> expire after 2 minutes and are deleted within an hour.</li>
                 <li><strong>Rate-limit counters:</strong> 24 hours at most.</li>
                 <li><strong>Reports:</strong> as long as needed to review them and keep Mennist safe.</li>
@@ -290,7 +315,7 @@ function PrivacyPolicy() {
                 You can delete your profile from your Veil page. This permanently removes:
             </p>
             <ul className="terms-para">
-                <li>your account, public key, sessions, and recovery key;</li>
+                <li>your account, public key, recovery key, and invite code, and it signs you out on every device;</li>
                 <li>your posts with their photos, videos, paid content, unlocks, vibes, and Vibe Checks, and any video still being prepared;</li>
                 <li>your replies on other people's posts, and all replies on yours;</li>
                 <li>your Echoes, their matches, and their place in matching;</li>
@@ -304,7 +329,9 @@ function PrivacyPolicy() {
                 <li>Messages and files you already sent stay on the other person's device. Ones not yet received are deleted when received, or files after 30 days.</li>
                 <li>Coin transfers and post unlocks stay in the other person's history.</li>
                 <li>Records of paid posts you unlocked stay until those posts are deleted. They show only an account ID and a time.</li>
-                <li>Reports you made, and copies in backups or logs, are kept for a limited time.</li>
+                <li>Records that you vibed with, vibe-checked, or liked something on another person's post stay until that post is deleted. They show only an account ID and your choice.</li>
+                <li>If a friend invited you, the join date and Ritzz in their invite list stay, without your account ID.</li>
+                <li>Reports you made or that were made about you, and copies in backups or logs, are kept for a limited time.</li>
                 <li>Data in other browsers where you used the account. Clear Mennist's site data there.</li>
             </ul>
             <p className="terms-para">

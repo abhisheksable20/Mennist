@@ -133,7 +133,7 @@ export function PricePicker({ price, setPrice, paidPosts }) {
                         ))}
                     </div>
                     <small className="composer-hint">
-                        Everyone sees the title, the first lines and a blurred preview. You get <b>{price} {price === 1 ? "coin" : "coins"}</b> each time someone unlocks it.
+                        Everyone sees the title, the first lines and a blurred preview. You get up to <b>{price} {price === 1 ? "coin" : "coins"}</b> each time someone unlocks it; coins they got as a bonus don't pass to you.
                     </small>
                 </div>
             )}

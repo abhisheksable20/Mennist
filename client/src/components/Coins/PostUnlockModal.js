@@ -45,7 +45,7 @@ export default function PostUnlockModal({ postId, price, onClose, onUnlocked, on
         <button type="button" className="coin-btn coin-btn-primary coin-btn-block" disabled={busy || short > 0} onClick={unlock}>
           {busy ? "Unlocking…" : `Unlock for ${price} ${price === 1 ? "coin" : "coins"}`}
         </button>
-        <p className="coin-muted coin-small coin-center">You keep access forever. The coins go to the writer.</p>
+        <p className="coin-muted coin-small coin-center">You keep access for as long as the post is up. Your earned coins go to the writer.</p>
       </div>
     </CoinModal>
   );
