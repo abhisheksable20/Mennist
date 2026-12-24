@@ -48,7 +48,6 @@ export default function Replies({ postId, ownerChatId, count = 0, off = false, a
 
   useEffect(() => {
     db.keys.get("user-keypair").then((k) => setMe(k?.chatId || null), () => setMe(null));
-    return () => { request.current = -1; };
   }, []);
 
   const load = async (by, from) => {
@@ -110,18 +109,17 @@ export default function Replies({ postId, ownerChatId, count = 0, off = false, a
         if (target.reply.id !== body.parent) body.to = target.reply.id;
       }
       const { data } = await axios.post(base, body);
-      if (request.current < 0) return null; // left the page
       if (target) {
         setList((prev) => prev.map((t) => t.id === body.parent ? { ...t, answers: [...t.answers, data] } : t));
         setOpened((prev) => ({ ...prev, [body.parent]: true }));
-        setAnswering(null);
+        setAnswering((open) => open === target ? null : open); // another one may be open by now
       } else {
         setList((prev) => [{ ...data, answers: [] }, ...prev]);
       }
       setTotal((n) => n + 1);
       // Already cached by the reply box, so this costs no request
       loadAvatar(data.chatId).then((mine) => setAvatars((prev) => ({ ...prev, [data.chatId]: mine })), () => {});
-      return target ? null : true;
+      return true;
     } catch (sendErr) {
       if (sendErr.response?.data?.code === "REPLIES_OFF") setIsOff(true);
       failed(sendErr);

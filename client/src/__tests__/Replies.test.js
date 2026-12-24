@@ -1,3 +1,4 @@
+import { StrictMode } from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import axios from "axios";
 import Replies from "../components/Replies/Replies";
@@ -102,4 +103,16 @@ test("a Veil can be hidden and shown again; reported replies start hidden", asyn
   expect(screen.queryByText("text a")).toBeNull();
   fireEvent.click(screen.getAllByText("Show")[0]);
   expect(screen.getByText("text a")).toBeInTheDocument();
+});
+
+// StrictMode mounts twice in development, which once left the first reply stuck on "Sending…"
+test("the first reply on a post shows up and frees the box", async () => {
+  axios.post.mockResolvedValue({ data: reply("n", { mine: true }) });
+  render(<StrictMode><Replies postId="p" ownerChatId="writer" count={0} alert={jest.fn()} onReport={jest.fn()} /></StrictMode>);
+  const box = await screen.findByLabelText("Your reply");
+  fireEvent.change(box, { target: { value: "hello" } });
+  fireEvent.submit(box.closest("form"));
+  await screen.findByText("text n");
+  await waitFor(() => expect(box).toHaveValue(""));
+  expect(screen.queryByText("Sending…")).toBeNull();
 });

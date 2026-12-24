@@ -16,7 +16,6 @@ export default function ReplyForm({ onSend, autoFocus }) {
     if (!text.trim() || sending) return;
     setSending(true);
     const sent = await onSend(text.trim());
-    if (sent === null) return; // the form was closed
     setSending(false);
     if (sent) setText("");
   };
