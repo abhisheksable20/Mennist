@@ -55,6 +55,15 @@ console.error = () => {};
   assert.strictEqual(r.status, 200, "the real cookie works");
   r = await call("GET", "/api/coins/wallet", {headers: {cookie: `__session=${sha("fresh_cookie")}`}});
   assert.strictEqual(r.status, 401, "a leaked session key is refused");
+  // Two requests with an old cookie at once: the other one moves the session between this one's two reads
+  await db.ref("sessions/s_race").set({userId: "A", expiresAt: Date.now() + 1e9});
+  const {readSession} = require(ROOT + "/auth/session");
+  const proto = Object.getPrototypeOf(db.ref()); const get = proto.get;
+  proto.get = async function(...a) {
+    if (this.toString().endsWith("/sessions/s_race")) { proto.get = get; await readSession("s_race"); }
+    return get.apply(this, a);
+  };
+  assert.strictEqual((await readSession("s_race")).userId, "A", "still signed in"); proto.get = get;
   console.log("ok hashed sessions");
 
   // Headers

@@ -12,12 +12,20 @@ function ChatItem({ chat, open, onMenu, onDelete, onBlock, onUnblock }) {
   const { chatId, username, lastMsg, type, timestamp, blocked } = chat;
   const [avatar, setAvatar] = useState(null);
   const moreRef = useRef(null);
+  const rowRef = useRef(null);
 
+  // Avatar once the row is about to be on screen, so a long list doesn't request them all at once
   useEffect(() => {
     let active = true;
-    loadAvatar(chatId).then((a) => active && setAvatar(a)).catch(() => {});
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      observer.disconnect();
+      loadAvatar(chatId).then((a) => active && setAvatar(a)).catch(() => {});
+    }, { rootMargin: "200px" });
+    observer.observe(rowRef.current);
     return () => {
       active = false;
+      observer.disconnect();
     };
   }, [chatId]);
 
@@ -48,7 +56,7 @@ function ChatItem({ chat, open, onMenu, onDelete, onBlock, onUnblock }) {
   const preview = blocked ? "Blocked" : lastMsg || (image ? "Photo" : "");
 
   return (
-    <li className={open ? "chat-row is-open" : "chat-row"}>
+    <li ref={rowRef} className={open ? "chat-row is-open" : "chat-row"}>
       <Link to={`/user-chat/${chatId}`} className="chat-row-link">
         <span className="chat-row-avatar">{avatar && <Avatar avatar={avatar} size={36} title={username} />}</span>
         <span className="chat-row-body">

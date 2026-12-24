@@ -32,7 +32,7 @@ const PostState = (props) => {
     // { status: "preparing" | "uploading" | "finishing" | "processing" | "failed", percent, secondsLeft, count, video, thumb, error }
     // "processing": the video is up and the server is making it; the post appears when it's ready.
     const [posting, setPosting] = useState(null);
-    const postingJobRef = useRef(null); // {title, content, price, files | video, thumb}, kept for "Try again"
+    const postingJobRef = useRef(null); // {title, content, price, files | video, thumb}, kept for "Try again"; draft once uploaded
     const postingAbortRef = useRef(null);
 
     const PAGE_SIZE = 10;
@@ -204,18 +204,25 @@ const PostState = (props) => {
         };
 
         try {
-            const { draft } = job.video
-                ? await uploadVideo(job.video, { onProgress, signal: controller.signal })
-                : await uploadPhotos(job.files, { onProgress, signal: controller.signal });
+            // A retry after the upload sends the same draft: no second upload, and the server makes one post from it
+            if (!job.draft) {
+                const upload = job.video ? uploadVideo(job.video, { onProgress, signal: controller.signal })
+                    : uploadPhotos(job.files, { onProgress, signal: controller.signal });
+                job.draft = (await upload).draft;
+            }
             // Everything is up; the server checks and compresses it now. Too late to cancel.
             postingAbortRef.current = null;
             setPosting({ ...base, status: "finishing", percent: Math.round(100 * (PREP + UPLOAD)) });
-            const data = { title: job.title, content: job.content, draft };
+            const data = { title: job.title, content: job.content, draft: job.draft };
             if (job.price) data.price = job.price;
             if (job.repliesOff) data.repliesOff = true;
-            const response = await axios.post(`${process.env.REACT_APP_API_URL}/posts`, data);
-            showReward(response.data);
-            if (response.data.processing) {
+            const result = await axios.post(`${process.env.REACT_APP_API_URL}/posts`, data).then((res) => res.data, (err) => {
+                // An earlier try did go through; only its answer was lost
+                if (err.response?.data?.code === "DRAFT_USED") return { processing: !!job.video };
+                throw err;
+            });
+            showReward(result);
+            if (result.processing) {
                 // The video is made on the server; a notification says when the post is live
                 const done = { thumb: job.thumb }; // only the preview is kept, for the card
                 postingJobRef.current = done;
@@ -229,11 +236,13 @@ const PostState = (props) => {
         }
         catch (err) {
             if (controller.signal.aborted) return; // cancelled: cancelPosting already cleared it
+            // The server can't use these files: the next try uploads them again
+            if (["BAD_DRAFT", "BAD_PHOTO", "UPLOAD_INCOMPLETE"].includes(err.response?.data?.code)) job.draft = null;
             setPosting({
                 ...base, status: "failed",
                 error: err.response?.status === 401
                     ? "Your session expired. Start a new session, then try again."
-                    : err.response?.data?.message || "Your connection dropped. Nothing was posted yet.",
+                    : err.response?.data?.message || (err.response ? "Something went wrong. Please try again." : "Your connection dropped. Try again to finish posting."),
             });
         }
     }

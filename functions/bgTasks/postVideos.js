@@ -1,5 +1,6 @@
 const admin = require("firebase-admin");
 const {onTaskDispatched} = require("firebase-functions/v2/tasks");
+const {getFunctions} = require("firebase-admin/functions");
 const {execFile} = require("child_process");
 const crypto = require("crypto");
 const fs = require("fs/promises");
@@ -232,18 +233,21 @@ const processVideoPost = async (postId) => {
   Runs once, a while after an upload link was given out.
   Deletes an original that was never posted, or drops a post whose video still isn't done
   (every processing attempt failed).
+  An upload link still works for a week, so a draft that was never posted is checked once more (last) after that.
 */
-const cleanUpDraft = async (uid, postId, photos = false) => {
-  if (photos) {
-    // Photos uploaded for a post that was never sent (cancelled, failed, draft expired)
-    const posted = (await db.ref(`users/${uid}/posts/${postId}`).get()).exists();
-    if (!posted) await bucket().deleteFiles({prefix: `postPhotos/${uid}/${postId}/`, force: true});
-    return;
+const cleanUpDraft = async (uid, postId, photos = false, last = false) => {
+  if (!photos) {
+    const pending = (await db.ref(`pendingVideoPosts/${postId}`).get()).val();
+    if (pending && pending.lease > Date.now()) throw busy(); // being processed right now: look again later
+    if (pending) return dropPost(postId, pending, "Your video took too long to process. Try posting it again.");
   }
-  const pending = (await db.ref(`pendingVideoPosts/${postId}`).get()).val();
-  if (pending && pending.lease > Date.now()) throw busy(); // being processed right now: look again later
-  if (pending) return dropPost(postId, pending, "Your video took too long to process. Try posting it again.");
-  await bucket().file(videoDir(uid, postId) + "raw").delete({ignoreNotFound: true});
+  if ((await db.ref(`users/${uid}/posts/${postId}`).get()).exists()) return;
+  // Never sent (cancelled, failed, draft expired), or deleted since
+  await bucket().deleteFiles({prefix: photos ? `postPhotos/${uid}/${postId}/` : videoDir(uid, postId), force: true});
+  if (!last) {
+    await getFunctions().taskQueue("processPostVideo")
+        .enqueue({uid, postId, cleanup: true, photos, last: true}, {scheduleDelaySeconds: cfg.UPLOAD_LINK_SECONDS});
+  }
 };
 
 // Queued by the API: {postId} once the post is sent, {uid, postId, cleanup: true} when a video upload link
@@ -259,7 +263,7 @@ exports.processPostVideo = onTaskDispatched({
   // Retries are spread over ~15 min, so one comes after the lease of a crashed run has run out
   retryConfig: {maxAttempts: 5, minBackoffSeconds: 60, maxBackoffSeconds: 600},
   rateLimits: {maxConcurrentDispatches: 5},
-}, ({data}) => data.cleanup ? cleanUpDraft(data.uid, data.postId, data.photos === true) : processVideoPost(data.postId));
+}, ({data}) => data.cleanup ? cleanUpDraft(data.uid, data.postId, data.photos === true, data.last === true) : processVideoPost(data.postId));
 
 exports.processVideoPost = processVideoPost;
 exports.cleanUpDraft = cleanUpDraft;

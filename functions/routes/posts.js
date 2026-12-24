@@ -337,7 +337,13 @@ router.post("/posts", isLoggedIn, postLimiter, dailyAiLimiter, validate(postVali
       const pending = {uid: userUniqueId, post: postData, profile: profileCopy, paid: updates[`postPaid/${postId}`] || null};
       const {committed} = await db.ref(`pendingVideoPosts/${postId}`).transaction((cur) => cur === null ? pending : undefined);
       if (!committed) throw new CoinError(409, "DRAFT_USED", "This video is already posted.");
-      await videoQueue.enqueue({postId});
+      try {
+        await videoQueue.enqueue({postId});
+      } catch (queueErr) {
+        // Nothing would process it: take it back, so the same draft can be sent again
+        await db.ref(`pendingVideoPosts/${postId}`).remove();
+        throw queueErr;
+      }
     } else {
       // The post and its copy on the user's profile, in one write
       updates[`posts/${postId}`] = postData;

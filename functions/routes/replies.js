@@ -9,7 +9,7 @@ const {globalLimiter, replyLimiter, vibeLimiter, reportLimiter} = require("../mi
 const {replyValidation, replyLikeValidation, replyReportValidation, repliesOffValidation} = require("../validators/postValidator");
 const {CoinError: ApiError} = require("../coins/coinService");
 const {avatarOf} = require("../dataProcessing/avatars");
-const {replyPath, removal} = require("../replies/removeReply");
+const {replyPath, clearDeletedPost} = require("../replies/removeReply");
 const cfg = require("../config/replies");
 
 const db = admin.database();
@@ -124,6 +124,10 @@ router.post("/posts/:postId/replies", isLoggedIn, replyLimiter, validate(replyVa
     [`users/${uid}/replies/${id}`]: parent ? `${postId}/${parent}` : postId,
     [`posts/${postId}/replyCount`]: increment(1),
   });
+  if (await clearDeletedPost(postId)) {
+    await db.ref(`users/${uid}/replies/${id}`).remove();
+    throw new ApiError(404, "NOT_FOUND", "Post not found.");
+  }
 
   // One waiting notification per post or thread, however many replies come in
   await Promise.all(others.map((userId) => {
@@ -164,18 +168,20 @@ router.delete("/posts/:postId/replies/:id", isLoggedIn, globalLimiter, handle(as
     throw new ApiError(404, "REPLY_GONE", "That reply was removed.");
   }
 
-  // Taking the author off first means two requests at once can't count it twice
+  // One transaction, so two requests at once can't count it twice and an answer saved meanwhile is kept.
+  // One with answers keeps its place (without author or text), so they stay readable.
   let author = null;
-  await db.ref(`${path}/uid`).transaction((cur) => {
-    author = cur;
-    return null;
+  await db.ref(path).transaction((cur) => {
+    author = cur && cur.uid;
+    if (!author) return cur;
+    return cur.kids ? {...cur, uid: null, text: null, reports: null} : null;
   });
   if (author) {
     await db.ref().update({
-      ...removal(path, reply),
       [`users/${author}/replies/${id}`]: null,
       [`posts/${postId}/replyCount`]: increment(-1),
     });
+    await clearDeletedPost(postId);
   }
   return {removed: true};
 }));

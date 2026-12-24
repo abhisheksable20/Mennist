@@ -6,7 +6,8 @@ import Replies from "../components/Replies/Replies";
 jest.mock("axios", () => ({ get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn() }));
 jest.mock("react-router-dom", () => ({ useNavigate: () => jest.fn(), Link: ({ children }) => <a href="/">{children}</a> }), { virtual: true });
 let mockMe = "me";
-jest.mock("../internalDatabase/db", () => ({ db: { keys: { get: async () => (mockMe ? { chatId: mockMe } : undefined) } } }));
+const mockUpdate = jest.fn();
+jest.mock("../internalDatabase/db", () => ({ db: { keys: { get: async () => (mockMe ? { chatId: mockMe } : undefined) }, chatUser: { update: (...a) => mockUpdate(...a) } } }));
 
 const reply = (id, extra) => ({ id, chatId: `c-${id}`, text: `text ${id}`, at: 1, likes: 2, liked: false, mine: false, poster: false, hidden: false, ...extra });
 const page = (...replies) => ({ data: { replies, avatars: {}, next: null } });
@@ -127,4 +128,16 @@ test("changing the order asks once, and not again for the order already shown", 
   expect(screen.getByText("Newest")).toHaveAttribute("aria-pressed", "true");
   await waitFor(() => expect(listCalls()).toHaveLength(2));
   expect(listCalls()[1][1].params.sort).toBe("new");
+});
+
+test("blocking someone from their reply also marks your chat with them as blocked", async () => {
+  axios.get.mockImplementation(async (url) => url.includes("/avatar/") ? { data: { avatar: {} } } : page(reply("a", { answers: [] })));
+  axios.post.mockResolvedValue({ data: {} });
+  mockUpdate.mockResolvedValue(1);
+  show();
+  fireEvent.click(await screen.findByLabelText("More options for this reply"));
+  fireEvent.click(screen.getByRole("menuitem", { name: "Block" }));
+  fireEvent.click(screen.getByRole("button", { name: /^Block/ }));
+  await waitFor(() => expect(mockUpdate).toHaveBeenCalledWith("c-a", { blocked: true }));
+  await waitFor(() => expect(screen.queryByText("text a")).toBeNull());
 });

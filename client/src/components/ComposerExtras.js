@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import CoinIcon from "./Coins/CoinIcon";
 import { ACCEPT, MAX_PHOTOS, photoProblem } from "../utils/postPhotos";
 import { VIDEO_ACCEPT, checkVideo, formatSeconds } from "../utils/postVideo";
@@ -13,14 +13,6 @@ export function MediaPicker({ photos, setPhotos, video, setVideo, onError }) {
     const photoInput = useRef(null);
     const videoInput = useRef(null);
     const [checking, setChecking] = useState(false);
-    const latest = useRef({ photos, video });
-    latest.current = { photos, video };
-
-    // Free the preview URLs when the composer closes
-    useEffect(() => () => {
-        latest.current.photos.forEach((p) => URL.revokeObjectURL(p.url));
-        if (latest.current.video) URL.revokeObjectURL(latest.current.video.url);
-    }, []);
 
     const pickPhotos = (e) => {
         const files = [...e.target.files].slice(0, MAX_PHOTOS - photos.length);
@@ -72,7 +64,7 @@ export function MediaPicker({ photos, setPhotos, video, setVideo, onError }) {
                     </div>
                 )}
                 {!video && photos.length < MAX_PHOTOS && (
-                    <button type="button" className="composer-photo-add has-label"
+                    <button type="button" className="composer-photo-add has-label" disabled={checking}
                         onClick={() => photoInput.current.click()} aria-label="Add photos">
                         <ImageIcon size={20} />
                         <span>{photos.length ? "Add" : "Photo"}</span>

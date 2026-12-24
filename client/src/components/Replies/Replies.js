@@ -6,6 +6,7 @@ import CoinModal from "../Coins/CoinModal";
 import BlockUserModal from "../BlockUserModal";
 import { postActions } from "../../dataProcessing/postsActions";
 import { loadAvatar } from "../Avatar/avatarService";
+import { blockUser } from "../../utils/blockUser";
 import ReplyItem from "./ReplyItem";
 import ReplyForm from "./ReplyForm";
 import "../../styles/Replies.css";
@@ -170,7 +171,7 @@ export default function Replies({ postId, ownerChatId, count = 0, off = false, a
   };
 
   const block = async () => {
-    await axios.post(`${process.env.REACT_APP_API_URL}/chats/block`, { chatId: blocking.chatId });
+    await blockUser(blocking.chatId);
     const keep = (r) => r.chatId !== blocking.chatId;
     setList((prev) => prev.filter(keep).map((t) => ({ ...t, answers: t.answers.filter(keep) })));
     setBlocking(null);

@@ -247,6 +247,14 @@ const src = (size, seconds, rate = 30) => ["-f", "lavfi", "-i", `testsrc2=size=$
   await v.upload();
   await cleanUpDraft(W, v.postId);
   assert.strictEqual((await bucket.getFiles({prefix: `postVideos/${W}/${v.postId}/`}))[0].length, 0, "unposted original deleted");
+  // Its link still works for a week: checked once more after that, then never again
+  const sweep = tasks.pop();
+  assert.ok(sweep.data.last && sweep.opts.scheduleDelaySeconds >= 7 * 86400);
+  await v.upload();
+  const left = tasks.length;
+  await cleanUpDraft(W, v.postId, sweep.data.photos, true);
+  assert.strictEqual((await bucket.getFiles({prefix: `postVideos/${W}/${v.postId}/`}))[0].length, 0, "late upload deleted");
+  assert.strictEqual(tasks.length, left, "not queued again");
   v = await newDraft(small);
   await v.upload();
   await call("POST", "/posts", {title: "Stuck", content: text, draft: v.draft}, W);

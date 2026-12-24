@@ -60,7 +60,7 @@ function PostContent(props) {
     const [paidTry, setPaidTry] = useState(0);
     const [viewing, setViewing] = useState(null); // index of the photo open in the viewer
     const [showUnlock, setShowUnlock] = useState(false);
-    const unlocked = paid && paid !== "locked" ? paid : null;
+    const unlocked = paid && typeof paid === "object" ? paid : null;
     const body = unlocked ? unlocked.content : postData.content;
     const photoUrls = (unlocked ? unlocked.photoUrls : postData.photoUrls) || [];
     // Free posts carry the video link; paid ones only once unlocked
@@ -154,6 +154,7 @@ function PostContent(props) {
         if (id) {
             setPaid(null);
             setShowUnlock(false);
+            setViewing(null);
             setPostData({ id: id, title: "Loading...", content: "", timestamp: 0, chatId: null, vibeCheck: null });
             fetchPost();
             getTotalVibeCount();

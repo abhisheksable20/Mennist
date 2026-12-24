@@ -13,6 +13,14 @@ const removal = (path, reply) => reply.kids ?
   {[`${path}/uid`]: null, [`${path}/text`]: null, [`${path}/reports`]: null} :
   {[path]: null};
 
+// Counting on a post that was deleted meanwhile brings posts/{postId} back as an empty post.
+// Run after changing replyCount: takes that away again. True if the post is gone.
+const clearDeletedPost = async (postId) => {
+  if ((await db.ref(`posts/${postId}/chatId`).get()).exists()) return false;
+  await db.ref().update({[`posts/${postId}`]: null, [`replies/${postId}`]: null, [`replyLikes/${postId}`]: null});
+  return true;
+};
+
 // Everything to write when an account is deleted. skip: their own posts, which are removed whole.
 const accountRepliesRemoval = async (uid, skip) => {
   const index = (await db.ref(`users/${uid}/replies`).get()).val() || {};
@@ -36,4 +44,4 @@ const accountRepliesRemoval = async (uid, skip) => {
   return updates;
 };
 
-module.exports = {replyPath, removal, accountRepliesRemoval};
+module.exports = {replyPath, clearDeletedPost, accountRepliesRemoval};

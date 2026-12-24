@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PostContext from '../context/posts/postContext'
 import CoinsContext from '../context/coins/CoinsContext'
@@ -9,6 +9,8 @@ import { MediaPicker, PricePicker, RepliesPicker } from './ComposerExtras'
 import { ArrowRightIcon, CheckIcon, EchoIcon, HeartIcon, ShieldIcon } from "./icons";
 import '../styles/Composer.css'
 
+const MAX_TITLE = 70; // both same as functions/validators/postValidator.js
+const MAX_TEXT = 2000;
 const RITZZ_MIN_CHARS = 20; // same as STREAK_MIN_CONTENT_LENGTH on the server
 
 const TYPES = [
@@ -36,6 +38,11 @@ function SubmitSecret(props) {
   useEffect(() => {
     document.title = "Mennist | Share something"
   }, [])
+
+  // Free the previews when the composer closes (not when the picker is hidden for an Echo)
+  const media = useRef(null);
+  media.current = video ? [...photos, video] : photos;
+  useEffect(() => () => media.current.forEach((m) => URL.revokeObjectURL(m.url)), [])
 
   const isVibe = contentType === 0;
   const text = content.content.trim();
@@ -159,13 +166,13 @@ function SubmitSecret(props) {
           {isVibe && (
             <div className="composer-field">
               <label htmlFor="title">Title</label>
-              <input id="title" name="title" type="text" className="composer-title" maxLength={120}
+              <input id="title" name="title" type="text" className="composer-title" maxLength={MAX_TITLE}
                 value={content.title} onChange={handleChange} placeholder="Give it a short title" />
             </div>
           )}
           <div className="composer-field">
             <label htmlFor="content">{isVibe ? "Your vibe" : "Your echo"}</label>
-            <textarea id="content" name="content" className="composer-body" rows="8"
+            <textarea id="content" name="content" className="composer-body" rows="8" maxLength={MAX_TEXT}
               value={content.content} onChange={handleChange}
               placeholder={isVibe ? "What's on your mind? Nobody will know it's you." : "Describe a dream, a fear or a thought you keep having…"} />
           </div>

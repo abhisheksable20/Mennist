@@ -11,7 +11,7 @@ if (!admin.apps.length) {
   admin.initializeApp();
 }
 
-const {accountRepliesRemoval} = require("../replies/removeReply");
+const {accountRepliesRemoval, clearDeletedPost} = require("../replies/removeReply");
 
 const db = admin.database();
 const processNotification = getFunctions().taskQueue("processNotification");
@@ -53,8 +53,9 @@ async (request) => {
 
     // Their replies on other people's posts (their own posts go with all their replies)
     const ownPosts = new Set(Object.keys(userPostsSnapshot.val() || {}));
+    const repliesRemoval = await accountRepliesRemoval(userId, ownPosts);
     const updates = {
-      ...(await accountRepliesRemoval(userId, ownPosts)),
+      ...repliesRemoval,
       // Signed out on every device
       ...(await userSessionPaths(userId)),
       [`users/${userId}`]: null,
@@ -104,6 +105,8 @@ async (request) => {
     });
 
     await db.ref().update(updates);
+    const counted = Object.keys(repliesRemoval).filter((path) => path.endsWith("/replyCount"));
+    await Promise.all(counted.map((path) => clearDeletedPost(path.split("/")[1])));
 
     // Files people sent to this user (Storage isn't part of the database update)
     const bucket = admin.storage().bucket();

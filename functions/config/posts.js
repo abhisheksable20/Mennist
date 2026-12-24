@@ -41,4 +41,6 @@ module.exports.video = {
   // How long the upload link from POST /post-video stays valid; an original never posted is deleted after this.
   DRAFT_TTL_SECONDS: 3600,
   CLEANUP_AFTER_SECONDS: 2 * 3600,
+  // How long Cloud Storage keeps an unused upload link working.
+  UPLOAD_LINK_SECONDS: 7 * 24 * 3600,
 };

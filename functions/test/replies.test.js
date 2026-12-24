@@ -128,6 +128,25 @@ admin.storage().bucket().constructor.prototype.deleteFiles = async () => {}; // 
   assert.strictEqual(await val("posts/p1/replyCount"), 1);
   console.log("ok remove");
 
+  // The post is deleted while a reply is being saved: no empty post comes back
+  const proto = Object.getPrototypeOf(db.ref());
+  const before = (name, run) => { // run something just before the route's next write
+    const real = proto[name];
+    proto[name] = async function(...a) { proto[name] = real; await run(); return real.apply(this, a); };
+  };
+  await db.ref("posts/p9").set({chatId: chat("W"), timestamp: 1});
+  before("update", () => db.ref("posts/p9").remove());
+  assert.strictEqual((await call("POST", "/posts/p9/replies", {text: "late"}, "C")).status, 404);
+  assert.ok(!(await val("posts/p9")) && !(await val("replies/p9")) && !(await val("users/C/replies")));
+  // An answer saved while the reply above it is being removed stays
+  await db.ref("posts/p8").set({chatId: chat("W"), timestamp: 1});
+  const top = (await call("POST", "/posts/p8/replies", {text: "top"}, "C")).body.id;
+  before("transaction", () => db.ref().update({[`replies/p8/${top}/kids/k1`]: {uid: "D", text: "kept", at: 2, likes: 0}, "posts/p8/replyCount": 2}));
+  assert.strictEqual((await call("DELETE", `/posts/p8/replies/${top}`, null, "C")).status, 200);
+  const thread = await val(`replies/p8/${top}`);
+  assert.ok(!thread.uid && !thread.text && thread.kids.k1.text === "kept"); assert.strictEqual(await val("posts/p8/replyCount"), 1);
+  console.log("ok deleted at the same time");
+
   // Account deletion takes their replies everywhere, and fixes the counts
   await db.ref("posts/p2").set({chatId: chat("A"), timestamp: 1}); await db.ref("users/A/posts/p2").set({timestamp: 1});
   await call("POST", "/posts/p2/replies", {text: "one"}, "B");

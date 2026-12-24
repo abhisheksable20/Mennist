@@ -30,7 +30,9 @@ const readSession = async (sessionId) => {
   // Only a plain id is looked up, so a cookie can't point inside the sessions tree ("x/userId").
   if (!LEGACY_ID.test(sessionId)) return null;
   const legacy = (await db().ref(`sessions/${sessionId}`).get()).val();
-  if (!legacy || typeof legacy.userId !== "string" || legacy.v === HASHED) return null;
+  // Gone from both places: another request may have moved it between the two reads
+  if (!legacy) return (await db().ref(`sessions/${key}`).get()).val();
+  if (typeof legacy.userId !== "string" || legacy.v === HASHED) return null;
   await db().ref().update({
     [`sessions/${key}`]: {...legacy, v: HASHED},
     [`sessions/${sessionId}`]: null,
