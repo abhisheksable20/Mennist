@@ -742,7 +742,7 @@ Share your own vibe on Mennist.`;
 // Small lock shown on Vibe Check options that need coins
 function VibeLock() {
     return (
-        <LockIcon size={12} className="vibe-lock ui-icon-bold" role="img" aria-hidden={false} aria-label="Locked" />
+        <LockIcon size={12} className="vibe-lock ui-icon-bold" aria-label="Locked" />
     )
 }
 

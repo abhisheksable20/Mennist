@@ -1,4 +1,5 @@
 const admin = require("firebase-admin");
+const postRemoval = require("../dataProcessing/postRemoval");
 const db = admin.database();
 
 /*
@@ -17,11 +18,12 @@ const removal = (path, reply) => reply.kids ?
 // Run after changing replyCount: takes that away again. True if the post is gone.
 const clearDeletedPost = async (postId) => {
   if ((await db.ref(`posts/${postId}/chatId`).get()).exists()) return false;
-  await db.ref().update({[`posts/${postId}`]: null, [`replies/${postId}`]: null, [`replyLikes/${postId}`]: null});
+  await db.ref().update(postRemoval(postId));
   return true;
 };
 
-// Everything to write when an account is deleted. skip: their own posts, which are removed whole.
+// Everything to write when an account is deleted, and the posts it changes the count of.
+// skip: their own posts, which are removed whole.
 const accountRepliesRemoval = async (uid, skip) => {
   const index = (await db.ref(`users/${uid}/replies`).get()).val() || {};
   const mine = Object.entries(index)
@@ -41,7 +43,7 @@ const accountRepliesRemoval = async (uid, skip) => {
   Object.keys(counts).forEach((postId) => {
     updates[`posts/${postId}/replyCount`] = admin.database.ServerValue.increment(counts[postId]);
   });
-  return updates;
+  return {updates, postIds: Object.keys(counts)};
 };
 
 module.exports = {replyPath, clearDeletedPost, accountRepliesRemoval};

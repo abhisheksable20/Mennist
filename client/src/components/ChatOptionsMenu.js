@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import useDismiss from "./utils/useDismiss";
 import CoinIcon from "./Coins/CoinIcon";
 import { BlockIcon, MoreHorizontalIcon, TrashIcon, UnblockIcon } from "./icons";
 
@@ -6,23 +7,7 @@ import { BlockIcon, MoreHorizontalIcon, TrashIcon, UnblockIcon } from "./icons";
 function ChatOptionsMenu({ blocked, onSendCoins, onDelete, onBlock, onUnblock }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
-
-  // Close on a click outside or Escape; listeners exist only while the menu is open
-  useEffect(() => {
-    if (!open) return undefined;
-    const onClick = (e) => {
-      if (!wrapRef.current.contains(e.target)) setOpen(false);
-    };
-    const onKey = (e) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("pointerdown", onClick);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onClick);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
+  useDismiss(wrapRef, open, () => setOpen(false));
 
   const pick = (action) => () => {
     setOpen(false);

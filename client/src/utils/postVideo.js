@@ -1,9 +1,7 @@
 import axios from "axios";
 import { uploadChunk } from "./chunkUpload";
+import { MAX_VIDEO_MB, MAX_VIDEO_SECONDS, MB } from "../config/postLimits";
 
-// Same limits as functions/config/posts.js (the server checks them again on the real file)
-export const MAX_VIDEO_BYTES = 200 * 1024 * 1024;
-export const MAX_VIDEO_SECONDS = 60;
 export const VIDEO_ACCEPT = "video/mp4,video/quicktime,video/webm";
 const VIDEO_EXT = /\.(mp4|m4v|mov|webm)$/i; // some phones give videos no type
 
@@ -13,7 +11,7 @@ const VIDEO_EXT = /\.(mp4|m4v|mov|webm)$/i; // some phones give videos no type
 */
 export async function checkVideo(file) {
     if (!VIDEO_ACCEPT.split(",").includes(file.type) && !VIDEO_EXT.test(file.name)) return { problem: "Only MP4, MOV and WebM videos can be added." };
-    if (file.size > MAX_VIDEO_BYTES) return { problem: "Videos can be up to 200 MB." };
+    if (file.size > MAX_VIDEO_MB * MB) return { problem: `Videos can be up to ${MAX_VIDEO_MB} MB.` };
     const seconds = await videoSeconds(file);
     if (seconds > MAX_VIDEO_SECONDS + 0.5) return { problem: `Videos can be up to ${MAX_VIDEO_SECONDS} seconds. This one is ${Math.round(seconds)} s.` };
     return { seconds };
@@ -51,11 +49,9 @@ export const formatSeconds = (s) => {
 */
 export async function uploadVideo(file, { onProgress, signal } = {}) {
     const { data } = await axios.post(`${process.env.REACT_APP_API_URL}/post-video`, { size: file.size }, { signal });
-    let sent = 0;
     await uploadChunk(data.uploadUrl, file, 0, file.size, {
         signal,
-        // never step back when a retry resumes from what GCS kept
-        onProgress: onProgress && ((n) => onProgress((sent = Math.max(sent, n)), file.size)),
+        onProgress: onProgress && ((n) => onProgress(n, file.size)),
     });
     return { draft: data.draft };
 }

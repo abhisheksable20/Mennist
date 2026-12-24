@@ -66,7 +66,7 @@ const src = (size, seconds, rate = 30) => ["-f", "lavfi", "-i", `testsrc2=size=$
     assert.strictEqual(r.status, 200, JSON.stringify(r.body)); assert.ok(r.body.uploadUrl);
     const postId = draftId(r.body.draft);
     const cleanup = tasks.pop();
-    assert.deepStrictEqual(cleanup.data, {uid: W, postId, cleanup: true}); assert.ok(cleanup.opts.scheduleDelaySeconds >= 3600);
+    assert.deepStrictEqual(cleanup.data, {uid: W, postId, cleanup: true, photos: false}); assert.ok(cleanup.opts.scheduleDelaySeconds >= 3600);
     return {draft: r.body.draft, postId, upload: () => bucket.file(`postVideos/${W}/${postId}/raw`).save(bytes)};
   };
   const runQueued = async () => {

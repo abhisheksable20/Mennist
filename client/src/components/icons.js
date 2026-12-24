@@ -45,7 +45,9 @@ import { ReactComponent as Video } from "../assets/video_svg.svg";
 import { ReactComponent as VideoOff } from "../assets/video_off_svg.svg";
 
 const make = (Svg) => function Icon({ size = 18, className = "", ...rest }) {
-  return <Svg className={`ui-icon ${className}`.trim()} width={size} height={size} aria-hidden="true" focusable="false" {...rest} />;
+  // Decoration, unless it's given a label
+  const a11y = rest["aria-label"] ? { role: "img" } : { "aria-hidden": "true" };
+  return <Svg className={`ui-icon ${className}`.trim()} width={size} height={size} focusable="false" {...a11y} {...rest} />;
 };
 
 export const AlertIcon = make(Alert);

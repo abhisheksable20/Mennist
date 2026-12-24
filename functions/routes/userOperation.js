@@ -5,6 +5,8 @@ const {verifyChallenge} = require("../auth/keyLogin");
 const {postFetching: fetchPosts, parseEndAt, toCardPost} = require("../dataProcessing/postsProcessing");
 const {signupLimiter, loginLimiter, globalLimiter, sensitiveLimiter, publicReadLimiter} = require("../middleware/rateLimiter");
 const {validateAvatar} = require("../validators/avatarValidator");
+const postRemoval = require("../dataProcessing/postRemoval");
+const {photoDir, videoDir} = require("../dataProcessing/postMedia");
 const {withPremiumInfo, avatarOf} = require("../dataProcessing/avatars");
 const jwt = require("jsonwebtoken");
 const {getFunctions} = require("firebase-admin/functions");
@@ -228,21 +230,10 @@ router.delete("/posts/:postId", isLoggedIn, globalLimiter, async (req, res) => {
     }
 
     // The post, its copy on the profile, paid content, unlocks and vibe data, in one write
-    const updates = {
-      [`posts/${postId}`]: null,
-      [`users/${userId}/posts/${postId}`]: null,
-      [`postPaid/${postId}`]: null,
-      [`unlocks/${postId}`]: null,
-      [`vibes/${postId}`]: null,
-      [`postVibeChecks/${postId}`]: null,
-      [`replies/${postId}`]: null,
-      [`replyLikes/${postId}`]: null,
-    };
-
-    await db.ref().update(updates);
-    const folder = owned.video ? "postVideos" : owned.photos ? "postPhotos" : null;
+    await db.ref().update({...postRemoval(postId), [`users/${userId}/posts/${postId}`]: null});
+    const folder = owned.video ? videoDir : owned.photos ? photoDir : null;
     if (folder) {
-      await admin.storage().bucket().deleteFiles({prefix: `${folder}/${userId}/${postId}/`, force: true})
+      await admin.storage().bucket().deleteFiles({prefix: folder(userId, postId), force: true})
           .catch((fileErr) => console.log("Post file deletion error: ", fileErr));
     }
     return res.status(200).send({success: "Post deleted successfully!"});
@@ -258,7 +249,7 @@ router.delete("/delete-account", isLoggedIn, sensitiveLimiter, async (req, res) 
   const userId = req.user.uid;
 
   try {
-    await taskQueue.enqueue({userId, sessionId});
+    await taskQueue.enqueue({userId});
     forgetSession(sessionId);
     res.clearCookie("__session");
     return res.status(200).send({

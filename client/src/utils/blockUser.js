@@ -16,5 +16,9 @@ export const unblockUser = async (chatId) => {
   await remember(chatId, false);
 };
 
+// After a blocked chat is deleted, keep its name for the blocked list. No timestamp, so it stays out of the chat list.
+export const keepBlockedName = (chatId, username, publicKey) =>
+  db.chatUser.put({ chatId, username, publicKey, lastMsg: null, timestamp: null, blocked: true });
+
 // [{ chatId, at }], newest first
 export const fetchBlockedUsers = async () => (await axios.get(`${API}/blocked`)).data;

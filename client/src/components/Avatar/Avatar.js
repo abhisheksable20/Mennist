@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { memo, useId } from "react";
 import { AVATAR_OPTIONS, DEFAULT_AVATAR } from "./avatarOptions";
 import { mythicLook } from "./mythic";
 import "../../styles/AvatarAnimations.css";
@@ -41,6 +41,7 @@ const HAIR_FX = {
 // Neutral is the original drawing; masculine is broader and squarer, feminine slimmer and softer.
 const BUILD = {
   neutral: {
+    lip: "#713D39",
     face: [[5, 12, 3, 6], [24, 12, 3, 6], [8, 7, 16, 16], [6, 10, 2, 10], [24, 10, 2, 10]],
     jaw: [[8, 21, 16, 2], [10, 23, 12, 1]],
     neck: [[12, 23, 8, 5]], neckShadow: [[12, 26, 8, 2]],
@@ -48,6 +49,7 @@ const BUILD = {
     brows: [[9, 11, 5, 1], [18, 11, 5, 1]],
   },
   masculine: {
+    lip: "#713D39",
     face: [[5, 12, 3, 7], [24, 12, 3, 7], [8, 7, 16, 16], [6, 10, 2, 12], [24, 10, 2, 12]],
     jaw: [[6, 20, 2, 2], [24, 20, 2, 2], [8, 21, 16, 2], [9, 23, 14, 1]],
     neck: [[11, 23, 10, 5]], neckShadow: [[11, 26, 10, 2], [15, 24, 2, 1]],
@@ -55,6 +57,7 @@ const BUILD = {
     brows: [[9, 10, 5, 2], [18, 10, 5, 2]],
   },
   feminine: {
+    lip: "#A8474F",
     face: [[5, 12, 3, 5], [24, 12, 3, 5], [8, 7, 16, 14], [9, 21, 14, 1], [11, 22, 10, 1], [6, 10, 2, 8], [24, 10, 2, 8]],
     jaw: [[9, 21, 14, 1], [11, 22, 10, 1]],
     neck: [[13, 22, 6, 6]], neckShadow: [[13, 26, 6, 1]],
@@ -126,7 +129,7 @@ function computeLook(a) {
   return look;
 }
 
-export default function Avatar({ avatar, size = 96, className = "", title = "Avatar" }) {
+function Avatar({ avatar, size = 96, className = "", title = "Avatar" }) {
   const rawId = useId();
   const uid = "av" + rawId.replace(/[^a-zA-Z0-9_-]/g, "");
   const a = { ...DEFAULT_AVATAR, ...(avatar || {}) };
@@ -191,7 +194,7 @@ export default function Avatar({ avatar, size = 96, className = "", title = "Ava
     if (build.lashes) parts.push(<g key="lashes">{R(build.lashes, mono || "#302522")}</g>);
     parts.push(<g key="eyes">{drawEyes(look.eyes, look.eyeColor, R, mono)}</g>);
     parts.push(<g key="nose">{drawNose(a.nose, look.shadow, R)}</g>);
-    parts.push(<g key="mouth">{drawMouth(a.mouth, R, feminine ? "#A8474F" : "#713D39")}</g>);
+    parts.push(<g key="mouth">{drawMouth(a.mouth, R, build.lip)}</g>);
     parts.push(<g key="beard">{drawBeard(a.facialHair, hairPaint, R)}</g>);
     parts.push(<g key="acc">{drawAccessory(look.acc, look.accColors, R, mono)}</g>);
     if (feminine) {
@@ -519,3 +522,6 @@ function drawFrame(kind, uid) {
   }
   return null;
 }
+
+// Long lists (replies, chats) redraw often; an avatar only when it changes
+export default memo(Avatar);

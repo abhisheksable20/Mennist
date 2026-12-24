@@ -2,7 +2,7 @@ import { useContext } from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import axios from "axios";
 import PostState from "../context/posts/PostState";
-import PostContext from "../context/posts/postContext";
+import PostingContext from "../context/posts/postingContext";
 import { uploadVideo } from "../utils/postVideo";
 
 jest.mock("axios", () => ({ get: jest.fn(), post: jest.fn() }));
@@ -10,7 +10,7 @@ jest.mock("../utils/postVideo", () => ({ uploadVideo: jest.fn() }));
 jest.mock("../utils/postPhotos", () => ({ uploadPhotos: jest.fn() }));
 
 function Probe() {
-  const { posting, startPosting } = useContext(PostContext);
+  const { posting, startPosting } = useContext(PostingContext);
   return (
     <>
       <p>{posting ? posting.status : "none"}</p>

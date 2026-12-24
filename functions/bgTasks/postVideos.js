@@ -8,6 +8,8 @@ const os = require("os");
 const path = require("path");
 const cfg = require("../config/posts").video;
 const storageUrl = require("../dataProcessing/storageUrl");
+const postRemoval = require("../dataProcessing/postRemoval");
+const {photoDir, videoDir, CACHE_CONTROL, blurPreview} = require("../dataProcessing/postMedia");
 const {recordDailyPost} = require("../coins/coinService");
 
 if (!admin.apps.length) {
@@ -16,7 +18,6 @@ if (!admin.apps.length) {
 
 const db = admin.database();
 const bucket = () => admin.storage().bucket();
-const videoDir = (uid, postId) => `postVideos/${uid}/${postId}/`;
 
 // A video we refuse: the post is dropped and the writer is told why (no retry)
 const refuse = (message) => Object.assign(new Error(message), {refused: true});
@@ -87,7 +88,7 @@ const outputArgs = (v) => {
 const save = async (local, name, contentType, extra = {}) => {
   const token = crypto.randomUUID();
   await bucket().upload(local, {destination: name, resumable: false, metadata: {
-    contentType, cacheControl: "public, max-age=31536000, immutable",
+    contentType, cacheControl: CACHE_CONTROL,
     metadata: {firebaseStorageDownloadTokens: token, ...extra},
   }});
   return storageUrl(name, token);
@@ -170,7 +171,7 @@ const processVideoPost = async (postId) => {
     const [{width, height}, posterBytes, blur] = await Promise.all([
       still.metadata(),
       still.clone().webp({quality: 70}).toBuffer(),
-      still.clone().resize(16).webp({quality: 50}).toBuffer(),
+      blurPreview(still.clone()),
     ]);
     await fs.writeFile(path.join(tmp, "poster.webp"), posterBytes);
     const [url, poster] = await Promise.all([
@@ -188,7 +189,7 @@ const processVideoPost = async (postId) => {
     };
     if (paid) {
       post.video = {w: video.w, h: video.h, seconds: video.seconds};
-      post.blur = "data:image/webp;base64," + blur.toString("base64");
+      post.blur = blur;
       updates[`postPaid/${postId}`] = {...paid, video};
     } else {
       post.video = video;
@@ -206,9 +207,7 @@ const processVideoPost = async (postId) => {
     // A deletion that ran in the moment between that check and the write would leave the post
     // behind: check again and take it down
     if (!(await accountExists(pending.uid))) {
-      await db.ref().update({
-        [`posts/${postId}`]: null, [`postPaid/${postId}`]: null, [`users/${pending.uid}`]: null,
-      });
+      await db.ref().update({...postRemoval(postId), [`users/${pending.uid}`]: null});
       await bucket().deleteFiles({prefix: dir, force: true});
       return;
     }
@@ -243,7 +242,7 @@ const cleanUpDraft = async (uid, postId, photos = false, last = false) => {
   }
   if ((await db.ref(`users/${uid}/posts/${postId}`).get()).exists()) return;
   // Never sent (cancelled, failed, draft expired), or deleted since
-  await bucket().deleteFiles({prefix: photos ? `postPhotos/${uid}/${postId}/` : videoDir(uid, postId), force: true});
+  await bucket().deleteFiles({prefix: photos ? photoDir(uid, postId) : videoDir(uid, postId), force: true});
   if (!last) {
     await getFunctions().taskQueue("processPostVideo")
         .enqueue({uid, postId, cleanup: true, photos, last: true}, {scheduleDelaySeconds: cfg.UPLOAD_LINK_SECONDS});

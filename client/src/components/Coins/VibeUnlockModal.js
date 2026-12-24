@@ -48,7 +48,7 @@ export default function VibeUnlockModal({ vibe, owned, onClose, onUnlocked }) {
                 <img src={v.icon} alt="" width="22" height="22" />
                 <span>{v.label}</span>
                 {has ? (
-                  <CheckIcon size={16} className="ui-icon-bold" style={{ color: "#22C55E" }} role="img" aria-hidden={false} aria-label="Owned" />
+                  <CheckIcon size={16} className="ui-icon-bold" style={{ color: "#22C55E" }} aria-label="Owned" />
                 ) : (
                   <span className="shop-price is-small"><CoinIcon size={12} />15</span>
                 )}

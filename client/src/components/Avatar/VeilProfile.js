@@ -6,6 +6,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import DeleteUserProfile from './DeleteUserProfile'
 import RecoveryCard from '../Recovery/RecoveryCard'
 import PrivacySettings from './PrivacySettings'
+import SettingRow from './SettingRow'
 import { LockIcon, TrashIcon, VeilIcon } from "../icons";
 import '../../styles/Coins.css'
 import '../../styles/Veil.css'
@@ -56,7 +57,7 @@ function VeilProfile(props) {
         <div className="veil-page">
             <header className="veil-page-head">
                 <nav aria-label="Breadcrumb" className="veil-crumbs"><Link to="/">Home</Link><span aria-hidden="true">/</span><span>Veil</span></nav>
-                <h1 id="veil-title">Veil</h1>
+                <h1>Veil</h1>
                 <p>Your pixel identity and privacy settings.</p>
                 <nav className="veil-tabs" aria-label="Veil sections">
                     {TABS.map(([id, label, TabIcon]) => (
@@ -85,18 +86,12 @@ function VeilProfile(props) {
                         </div>
                         <div className="veil-panel veil-list">
                             {chatId && <RecoveryCard />}
-                            <div className="veil-row">
-                                <span className="veil-row-icon is-danger" aria-hidden="true">
-                                    <TrashIcon size={20} />
-                                </span>
-                                <div className="veil-row-body">
-                                    <h3 className="veil-row-title">Delete profile</h3>
-                                    <p className="veil-row-desc">Permanently removes your account, posts, Echoes, coins and waiting chats. This can't be undone.</p>
-                                </div>
+                            <SettingRow tone="danger" icon={<TrashIcon size={20} />} title="Delete profile"
+                                desc="Permanently removes your account, posts, Echoes, coins and waiting chats. This can't be undone.">
                                 <div className="veil-row-actions">
                                     <button type="button" className="veil-btn veil-btn-danger" onClick={() => deleteBtnRef.current.click()}>Delete profile…</button>
                                 </div>
-                            </div>
+                            </SettingRow>
                         </div>
                     </section>
                 </>

@@ -8,11 +8,8 @@ import NoContent from './NoContent'
 import DeleteChatComponent from './DeleteChatComponent'
 import ChatFeatureAlert from './ChatFeatureAlert'
 import BlockUserModal from './BlockUserModal'
-import { blockUser, unblockUser } from '../utils/blockUser'
-import { db } from '../internalDatabase/db'
+import { blockUser, keepBlockedName, unblockUser } from '../utils/blockUser'
 import { BlockIcon, LockIcon, SearchIcon } from "./icons";
-
-const BLOCK_ICON = <BlockIcon size={16} />;
 
 function ChatsPage(props) {
   const { fetchAllChats, refreshLocalChats, deleteUserChats, allMessages, loading, chatFlag } = useContext(ChatsContext);
@@ -61,8 +58,7 @@ function ChatsPage(props) {
 
     try {
       await deleteUserChats(chatId);
-      // Keep the name for the blocked list. No timestamp, so it stays out of the chat list.
-      await db.chatUser.put({ chatId, username, publicKey, lastMsg: null, timestamp: null, blocked: true });
+      await keepBlockedName(chatId, username, publicKey);
       showAlert(`You blocked ${username} and deleted the chat.`, "success");
     }
     catch (deleteErr) {
@@ -98,7 +94,7 @@ function ChatsPage(props) {
             <p>Every secret has a conversation.</p>
           </div>
           <Link to="/blocked-users" className="chats-blocked-btn" aria-label="Blocked users">
-            {BLOCK_ICON}<span>Blocked users</span>
+            <BlockIcon size={16} /><span>Blocked users</span>
           </Link>
         </header>
 

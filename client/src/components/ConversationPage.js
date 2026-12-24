@@ -27,7 +27,7 @@ import { fetchChatInfo } from "./Coins/coinApi";
 import ChatOptionsMenu from "./ChatOptionsMenu";
 import BlockUserModal from "./BlockUserModal";
 import DeleteChatComponent from "./DeleteChatComponent";
-import { blockUser, unblockUser } from "../utils/blockUser";
+import { blockUser, keepBlockedName, unblockUser } from "../utils/blockUser";
 import { AlertIcon, CloseIcon, InfoIcon } from "./icons";
 
 // When each chat partner's public key was last checked (this tab only)
@@ -458,11 +458,7 @@ function ConversationPage(props) {
 
     try {
       await deleteUserChats(chatId);
-      // Keep the name for the blocked list. No timestamp, so it stays out of the chat list.
-      await db.chatUser.put({
-        chatId, username, publicKey: userData.current?.recieverPublicKey,
-        lastMsg: null, timestamp: null, blocked: true
-      });
+      await keepBlockedName(chatId, username, userData.current?.recieverPublicKey);
       showAlert(`You blocked ${username} and deleted the chat.`, "success");
       navigate("/my-chats");
     }

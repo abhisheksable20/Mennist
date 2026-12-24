@@ -1,10 +1,10 @@
 import { useContext } from "react";
-import PostContext from "../context/posts/postContext";
+import PostingContext from "../context/posts/postingContext";
 import { CloseIcon } from "./icons";
 
 // Shows a vibe with photos or a video posting in the background, with one progress bar for the whole post
 function PostingCard() {
-    const { posting, startPosting, cancelPosting } = useContext(PostContext);
+    const { posting, startPosting, cancelPosting } = useContext(PostingContext);
     if (!posting) return null;
 
     const { status, percent, secondsLeft, count, video, thumb, error } = posting;

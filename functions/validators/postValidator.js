@@ -1,12 +1,12 @@
 const {Joi} = require("express-validation");
 const {PAID_POST_PRICES} = require("../config/coins");
 const {MAX_CHARS: REPLY_MAX_CHARS} = require("../config/replies");
-const {MAX_PHOTOS, RAW_MAX_BYTES, video} = require("../config/posts");
+const {MAX_TITLE, MAX_TEXT, MAX_PHOTOS, RAW_MAX_BYTES, video} = require("../config/posts");
 
 const postValidation = {
   body: Joi.object({
-    title: Joi.string().min(3).max(70).required(),
-    content: Joi.string().min(3).max(2000).required(),
+    title: Joi.string().min(3).max(MAX_TITLE).required(),
+    content: Joi.string().min(3).max(MAX_TEXT).required(),
     price: Joi.number().valid(...PAID_POST_PRICES),
     // Signed photo draft from POST /post-photos
     draft: Joi.string().max(1000),
@@ -30,7 +30,7 @@ const videoDraftValidation = {
 
 const echoValidation = {
   body: Joi.object({
-    echo: Joi.string().min(3).max(2000).required(),
+    echo: Joi.string().min(3).max(MAX_TEXT).required(),
   }),
 };
 

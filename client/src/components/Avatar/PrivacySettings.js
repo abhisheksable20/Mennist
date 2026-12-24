@@ -1,5 +1,6 @@
 import { useContext, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import SettingRow from './SettingRow'
 import ChatsContext from '../../context/chats/chatsContext'
 import { BlockIcon, ChatIcon, ChevronRightIcon, DoubleCheckIcon } from "../icons";
 
@@ -43,24 +44,14 @@ export default function PrivacySettings({ alert }) {
                     <p>Control who can reach you and what they see.</p>
                 </div>
                 <div className="veil-panel veil-list">
-                    <div className="veil-row">
-                        <span className="veil-row-icon is-plain"><ChatIcon /></span>
-                        <div className="veil-row-body">
-                            <h3 className="veil-row-title">Allow chats</h3>
-                            <p className="veil-row-desc">Other members can start a conversation with you.</p>
-                        </div>
+                    <SettingRow icon={<ChatIcon />} title="Allow chats" desc="Other members can start a conversation with you.">
                         <Switch label="Allow chats" checked={chatFlag} busy={busy === "chat"}
                             onChange={(on) => save("chat", changeChatFlag, on, ["You're now available to chat.", "You're no longer available to chat."])} />
-                    </div>
-                    <div className="veil-row">
-                        <span className="veil-row-icon is-plain"><DoubleCheckIcon /></span>
-                        <div className="veil-row-body">
-                            <h3 className="veil-row-title">Read receipts</h3>
-                            <p className="veil-row-desc">Let others see when you have read their messages. When off, you will not see theirs.</p>
-                        </div>
+                    </SettingRow>
+                    <SettingRow icon={<DoubleCheckIcon />} title="Read receipts" desc="Let others see when you have read their messages. When off, you will not see theirs.">
                         <Switch label="Read receipts" checked={readReceipts} busy={busy === "receipts"}
                             onChange={(on) => save("receipts", changeReadReceipts, on, ["Read receipts are on.", "Read receipts are off."])} />
-                    </div>
+                    </SettingRow>
                 </div>
             </section>
 
@@ -70,16 +61,11 @@ export default function PrivacySettings({ alert }) {
                     <p>Blocked members cannot message you or send you coins.</p>
                 </div>
                 <div className="veil-panel veil-list">
-                    <div className="veil-row">
-                        <span className="veil-row-icon is-plain"><BlockIcon /></span>
-                        <div className="veil-row-body">
-                            <h3 className="veil-row-title">Blocked list</h3>
-                            <p className="veil-row-desc">Review or unblock members you have blocked.</p>
-                        </div>
+                    <SettingRow icon={<BlockIcon />} title="Blocked list" desc="Review or unblock members you have blocked.">
                         <div className="veil-row-actions">
                             <Link to="/blocked-users" className="veil-btn veil-btn-sec">Manage <ChevronRightIcon size={16} /></Link>
                         </div>
-                    </div>
+                    </SettingRow>
                 </div>
             </section>
         </>

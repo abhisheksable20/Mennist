@@ -4,6 +4,7 @@ import Avatar from './Avatar/Avatar'
 import { loadAvatar } from './Avatar/avatarService'
 import { isAttachmentType, isImageType } from '../config/attachmentConfig'
 import { shortTime } from '../utils/time'
+import useDismiss from './utils/useDismiss'
 import { BlockIcon, FileIcon, ImageIcon, MoreVerticalIcon, TrashIcon, UnblockIcon } from "./icons";
 
 
@@ -29,22 +30,7 @@ function ChatItem({ chat, open, onMenu, onDelete, onBlock, onUnblock }) {
     };
   }, [chatId]);
 
-  // Close on a click outside or Escape; listeners exist only while this menu is open
-  useEffect(() => {
-    if (!open) return undefined;
-    const onClick = (e) => {
-      if (!moreRef.current.contains(e.target)) onMenu(null);
-    };
-    const onKey = (e) => {
-      if (e.key === "Escape") onMenu(null);
-    };
-    document.addEventListener("pointerdown", onClick);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onClick);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open, onMenu]);
+  useDismiss(moreRef, open, () => onMenu(null));
 
   const pick = (action) => () => {
     onMenu(null);

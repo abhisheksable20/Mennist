@@ -1,4 +1,4 @@
-// Anonymous replies on Vibes. MAX_CHARS is also in client/src/components/Replies/ReplyForm.js.
+// Anonymous replies on Vibes. MAX_CHARS is also in client/src/config/postLimits.js.
 module.exports = {
   MAX_CHARS: 300,
   PAGE: 15, // threads per request

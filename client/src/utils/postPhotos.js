@@ -1,20 +1,19 @@
 import axios from "axios";
 import { uploadChunk } from "./chunkUpload";
+import { MAX_PHOTO_MB, MB } from "../config/postLimits";
 
-export const MAX_PHOTOS = 4;
-export const MAX_BYTES = 20 * 1024 * 1024; // checked on the original; most are shrunk before upload
 // Listing the types (not image/*) makes iPhones send HEIC photos as JPEG
 export const ACCEPT = "image/jpeg,image/png,image/webp";
 
 // Why a picked file can't be used, or null if it's fine
 export const photoProblem = (file) => {
     if (!ACCEPT.split(",").includes(file.type)) return "Only JPG, PNG and WebP photos can be added.";
-    if (file.size > MAX_BYTES) return "Photos can be up to 20 MB.";
+    if (file.size > MAX_PHOTO_MB * MB) return `Photos can be up to ${MAX_PHOTO_MB} MB.`;
     return null;
 };
 
 const SEND_EDGE = 2048; // big enough for the server's 1080x1350, small enough to upload fast
-const SEND_IF_OVER = 1.5 * 1024 * 1024;
+const SEND_IF_OVER = 1.5 * MB;
 
 const toBlob = (canvas, type, quality) => new Promise((resolve) => canvas.toBlob(resolve, type, quality));
 
@@ -23,7 +22,7 @@ const toBlob = (canvas, type, quality) => new Promise((resolve) => canvas.toBlob
   The server still checks and compresses it; this only saves upload time and data.
   Small photos, and anything the browser can't redraw, are sent as they are.
 */
-export async function shrinkForUpload(file) {
+async function shrinkForUpload(file) {
     try {
         const bitmap = await createImageBitmap(file); // already turned upright by the browser
         const scale = Math.min(1, SEND_EDGE / Math.max(bitmap.width, bitmap.height));
@@ -55,16 +54,12 @@ export async function uploadPhotos(picked, { onProgress, signal } = {}) {
     const { data } = await axios.post(`${process.env.REACT_APP_API_URL}/post-photos`, { sizes }, { signal });
     const total = sizes.reduce((a, b) => a + b, 0);
     const sent = sizes.map(() => 0);
-    await Promise.all(files.map(async (file, i) => {
-        const bytes = new Uint8Array(await file.arrayBuffer());
-        await uploadChunk(data.uploadUrls[i], bytes, 0, bytes.length, {
-            signal,
-            // never step back when a retry resumes from what GCS kept
-            onProgress: onProgress && ((n) => {
-                sent[i] = Math.max(sent[i], n);
-                onProgress(sent.reduce((a, b) => a + b, 0), total);
-            }),
-        });
-    }));
+    await Promise.all(files.map((file, i) => uploadChunk(data.uploadUrls[i], file, 0, file.size, {
+        signal,
+        onProgress: onProgress && ((n) => {
+            sent[i] = n;
+            onProgress(sent.reduce((a, b) => a + b, 0), total);
+        }),
+    })));
     return { draft: data.draft };
 }

@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import CoinIcon from "./Coins/CoinIcon";
-import { ACCEPT, MAX_PHOTOS, photoProblem } from "../utils/postPhotos";
+import { MAX_PHOTOS, MAX_PHOTO_MB, MAX_VIDEO_MB, MAX_VIDEO_SECONDS } from "../config/postLimits";
+import { ACCEPT, photoProblem } from "../utils/postPhotos";
 import { VIDEO_ACCEPT, checkVideo, formatSeconds } from "../utils/postVideo";
 import { ImageIcon, VideoIcon } from "./icons";
 
@@ -82,8 +83,8 @@ export function MediaPicker({ photos, setPhotos, video, setVideo, onError }) {
             <input ref={videoInput} type="file" accept={VIDEO_ACCEPT} hidden onChange={pickVideo} />
             <small className="composer-hint">
                 {video ? "Your video is compressed to 720p and its location data removed."
-                    : photos.length ? `Up to ${MAX_PHOTOS} photos, 20 MB each. Location data is removed.`
-                        : `Up to ${MAX_PHOTOS} photos (20 MB each) or one video (60 s, 200 MB). Location data is removed.`}
+                    : photos.length ? `Up to ${MAX_PHOTOS} photos, ${MAX_PHOTO_MB} MB each. Location data is removed.`
+                        : `Up to ${MAX_PHOTOS} photos (${MAX_PHOTO_MB} MB each) or one video (${MAX_VIDEO_SECONDS} s, ${MAX_VIDEO_MB} MB). Location data is removed.`}
             </small>
         </div>
     );

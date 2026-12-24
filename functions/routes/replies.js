@@ -7,7 +7,7 @@ const {getFunctions} = require("firebase-admin/functions");
 const {isLoggedIn, chatIdFor} = require("../middleware/authenticUser");
 const {globalLimiter, replyLimiter, vibeLimiter, reportLimiter} = require("../middleware/rateLimiter");
 const {replyValidation, replyLikeValidation, replyReportValidation, repliesOffValidation} = require("../validators/postValidator");
-const {CoinError: ApiError} = require("../coins/coinService");
+const {ApiError, sendApiError} = require("../errors");
 const {avatarOf} = require("../dataProcessing/avatars");
 const {replyPath, clearDeletedPost} = require("../replies/removeReply");
 const cfg = require("../config/replies");
@@ -27,7 +27,7 @@ const handle = (fn) => async (req, res) => {
   try {
     return res.status(200).send(await fn(req, checkId(req.params.postId)));
   } catch (err) {
-    if (err instanceof ApiError) return res.status(err.status).send({code: err.code, message: err.message});
+    if (sendApiError(res, err)) return;
     console.error("Replies error:", err);
     return res.status(500).send({message: "Something went wrong!"});
   }
@@ -162,9 +162,9 @@ router.put("/posts/:postId/replies/:id/like", isLoggedIn, vibeLimiter, validate(
 router.delete("/posts/:postId/replies/:id", isLoggedIn, globalLimiter, handle(async (req, postId) => {
   const id = checkId(req.params.id);
   const path = replyPath(postId, id, checkId(req.query.parent, true));
-  const [replySnap, ownerSnap] = await Promise.all([db.ref(path).get(), db.ref(`posts/${postId}/chatId`).get()]);
-  const reply = replySnap.val();
-  if (!reply || !reply.uid || (reply.uid !== req.user.uid && ownerSnap.val() !== req.user.chatId)) {
+  const [writerSnap, ownerSnap] = await Promise.all([db.ref(`${path}/uid`).get(), db.ref(`posts/${postId}/chatId`).get()]);
+  const writer = writerSnap.val();
+  if (!writer || (writer !== req.user.uid && ownerSnap.val() !== req.user.chatId)) {
     throw new ApiError(404, "REPLY_GONE", "That reply was removed.");
   }
 

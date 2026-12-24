@@ -634,14 +634,6 @@
     margin: 2px 0;
 }
 
-.veil-sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-}
-
 @keyframes veil-shimmer {
     to { background-position: -200% 0; }
 }

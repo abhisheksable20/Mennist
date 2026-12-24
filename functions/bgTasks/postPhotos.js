@@ -1,6 +1,7 @@
 const admin = require("firebase-admin");
 const {onObjectFinalized} = require("firebase-functions/v2/storage");
 const cfg = require("../config/posts");
+const {CACHE_CONTROL, blurPreview} = require("../dataProcessing/postMedia");
 
 if (!admin.apps.length) {
   admin.initializeApp();
@@ -35,16 +36,13 @@ const processUpload = async (bucket, name) => {
     const {format} = await image.metadata();
     if (!cfg.FORMATS.includes(format)) throw new Error("format " + format);
 
-    const upright = image.rotate();
-    const [photo, blur] = await Promise.all([
-      upright.clone().resize({width: cfg.MAX_WIDTH, height: cfg.MAX_HEIGHT, fit: "inside", withoutEnlargement: true})
-          .webp({quality: cfg.WEBP_QUALITY}).toBuffer(),
-      upright.clone().resize(16).webp({quality: 50}).toBuffer(),
-    ]);
+    const photo = await image.rotate()
+        .resize({width: cfg.MAX_WIDTH, height: cfg.MAX_HEIGHT, fit: "inside", withoutEnlargement: true})
+        .webp({quality: cfg.WEBP_QUALITY}).toBuffer();
     await out.save(photo, {resumable: false, metadata: {
       contentType: "image/webp",
-      cacheControl: "public, max-age=31536000, immutable",
-      metadata: {blur: "data:image/webp;base64," + blur.toString("base64")},
+      cacheControl: CACHE_CONTROL,
+      metadata: {blur: await blurPreview(sharp(photo))},
     }});
   } catch (err) {
     console.warn("Post photo rejected:", name, err.message);

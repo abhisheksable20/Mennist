@@ -70,7 +70,7 @@ const isLoggedIn = async (req, res, next) => {
 
   if (now > data.expiresAt) {
     forgetSession(sessionId);
-    await deleteUserData(data.userId, sessionId);
+    await taskQueue.enqueue({userId: data.userId}); // deletes the account in the background
     res.clearCookie("__session");
     return res.status(401).send({error: "Session expired"});
   }
@@ -126,7 +126,7 @@ const authUser = async (req, res, next) => {
 
   // check expiry if expired then delete the user
   if (Date.now() > data.expiresAt) {
-    await deleteUserData(data.userId, sessionId);
+    await taskQueue.enqueue({userId: data.userId}); // deletes the account in the background
     res.clearCookie("__session");
     return res.status(401).send({error: "Session expired"});
   }
@@ -138,16 +138,6 @@ const authUser = async (req, res, next) => {
     chatId,
   };
   next();
-};
-
-// Delete the user data when the session is expired
-const deleteUserData = async (userId, sessionId) => {
-  if (!userId || !sessionId) {
-    return;
-  }
-
-  // Background task
-  await taskQueue.enqueue({userId, sessionId});
 };
 
 const SESSION_TTL_MS = 10 * 365 * 24 * 60 * 60 * 1000;

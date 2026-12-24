@@ -862,12 +862,6 @@ body {
 }
 
 
-.form-switch .form-check-input:focus {
-  border-color: #16A34A;
-  box-shadow: 0 0 0 0.25rem rgba(34, 197, 94, 0.25);
-}
-
-
 .similar-post-skeleton {
   padding: 20px;
   min-height: 220px;
@@ -1097,4 +1091,4 @@ body {
 .posting-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .posting-actions button { min-height: 44px; border-radius: 12px; font-weight: 600; font-size: 14px; }
 .posting-remove { border: 1px solid #2E2E2E; background: transparent; color: #FAFAFA; }
-.posting-retry { border: 0; background: #22C55E; color: #06200F; font-weight: 700 !important; }
+.posting-actions .posting-retry { border: 0; font-weight: 700; background: #22C55E; color: #06200F; }

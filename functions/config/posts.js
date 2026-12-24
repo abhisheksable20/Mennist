@@ -1,6 +1,10 @@
+// Limits here that the website also checks are in client/src/config/postLimits.js (a test there compares them).
+
 // Photos on posts. Phones upload the original to postPhotos/{uid}/{postId}/raw-{i};
 // the server checks and compresses it into postPhotos/{uid}/{postId}/{i}, then deletes the original.
 module.exports = {
+  MAX_TITLE: 70,
+  MAX_TEXT: 2000,
   // Most photos on one post.
   MAX_PHOTOS: 4,
   // Biggest original accepted (phone photos are usually 2 to 12 MB).

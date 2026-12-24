@@ -12,36 +12,22 @@ const API = process.env.REACT_APP_API_URL;
 const KEEP_DAYS = 30;
 const CHAT_TYPES = new Set(["message", "attachment"]);
 
-const Icon = ({ d: D, size = 20 }) => <D size={size} />;
-const HEART = HeartIcon;
-const CHAT = ChatIcon;
-const CLIP = AttachmentIcon;
-const COIN = CoinOutlineIcon;
-const GIFT = GiftIcon;
-const FLAME = FlameIcon;
-const VIDEO = VideoIcon;
-const VIDEO_OFF = VideoOffIcon;
-const ECHO = EchoIcon;
-const BELL = BellIcon;
-const CHECKS = DoubleCheckIcon;
-const CLOSE = CloseIcon;
-
 // Title, icon colour and icon per type; `text` is used when the server sent no message
 const TYPES = {
-    vibe: { title: "New vibe", tone: "purple", icon: HEART, text: "Someone vibed with your post." },
-    vibeCheck: { title: "Vibe check", tone: "purple", icon: HEART, text: "Someone vibe-checked your post." },
+    vibe: { title: "New vibe", tone: "purple", icon: HeartIcon, text: "Someone vibed with your post." },
+    vibeCheck: { title: "Vibe check", tone: "purple", icon: HeartIcon, text: "Someone vibe-checked your post." },
     reply: { title: "New reply", tone: "green", icon: ChatIcon, text: "Someone replied to your Vibe." },
     answer: { title: "New reply", tone: "green", icon: ChatIcon, text: "Someone answered your reply." },
-    message: { title: "New message", tone: "blue", icon: CHAT, text: "Sent you a message." },
-    attachment: { title: "New attachment", tone: "blue", icon: CLIP, text: "Sent you an attachment." },
-    coinTransfer: { title: "Coins received", tone: "gold", icon: COIN, text: "Someone sent you Sakesnake Coins." },
-    inviteReward: { title: "Your invite paid off", tone: "gold", icon: GIFT, text: "A friend you invited kept their Ritzz going." },
-    streakReminder: { title: "Keep your Ritzz alive", tone: "orange", icon: FLAME, text: "Post today to keep your Ritzz!" },
-    videoReady: { title: "Your video is live", tone: "green", icon: VIDEO, text: "Your vibe with a video is posted." },
-    videoFailed: { title: "Your video wasn't posted", tone: "orange", icon: VIDEO_OFF, text: "Something went wrong with your video. Try posting it again." },
-    echoMatch: { title: "Echo match", tone: "purple", icon: ECHO, text: "Someone has an Echo similar to yours." },
+    message: { title: "New message", tone: "blue", icon: ChatIcon, text: "Sent you a message." },
+    attachment: { title: "New attachment", tone: "blue", icon: AttachmentIcon, text: "Sent you an attachment." },
+    coinTransfer: { title: "Coins received", tone: "gold", icon: CoinOutlineIcon, text: "Someone sent you Sakesnake Coins." },
+    inviteReward: { title: "Your invite paid off", tone: "gold", icon: GiftIcon, text: "A friend you invited kept their Ritzz going." },
+    streakReminder: { title: "Keep your Ritzz alive", tone: "orange", icon: FlameIcon, text: "Post today to keep your Ritzz!" },
+    videoReady: { title: "Your video is live", tone: "green", icon: VideoIcon, text: "Your vibe with a video is posted." },
+    videoFailed: { title: "Your video wasn't posted", tone: "orange", icon: VideoOffIcon, text: "Something went wrong with your video. Try posting it again." },
+    echoMatch: { title: "Echo match", tone: "purple", icon: EchoIcon, text: "Someone has an Echo similar to yours." },
 };
-const OTHER = { title: "Notification", tone: "green", icon: BELL, text: "You have a new notification." };
+const OTHER = { title: "Notification", tone: "green", icon: BellIcon, text: "You have a new notification." };
 
 const TABS = [
     ["all", "All", () => true],
@@ -232,7 +218,7 @@ function NotificationCenter() {
         const text = name ? meta.text : n.message || meta.text;
         const body = (
             <>
-                <span className={`notification-icon ${meta.tone}`}><Icon d={meta.icon} /></span>
+                <span className={`notification-icon ${meta.tone}`}><meta.icon size={20} /></span>
                 <span className="notification-text">
                     <span className="notification-top">
                         <strong>{title}</strong>
@@ -285,11 +271,11 @@ function NotificationCenter() {
                             {unread > 0 && <span className="notification-new">{unread} new</span>}
                             <button type="button" className="notification-action" onClick={markAllRead} disabled={!unread}
                                 aria-label="Mark all as read" title="Mark all as read">
-                                <Icon d={CHECKS} />
+                                <DoubleCheckIcon size={20} />
                             </button>
                             <button type="button" className="notification-action" onClick={() => setIsOpen(false)}
                                 aria-label="Close notifications" title="Close">
-                                <Icon d={CLOSE} size={18} />
+                                <CloseIcon />
                             </button>
                         </header>
 

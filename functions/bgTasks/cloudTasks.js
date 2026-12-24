@@ -6,6 +6,7 @@ const {getFunctions} = require("firebase-admin/functions");
 const {settleRematch} = require("../coins/coinService");
 const {keyHash} = require("../auth/keyLogin");
 const {userSessionPaths} = require("../auth/session");
+const postRemoval = require("../dataProcessing/postRemoval");
 
 if (!admin.apps.length) {
   admin.initializeApp();
@@ -41,23 +42,26 @@ async (request) => {
   const {userId} = request.data;
 
   try {
-    const [userPostsSnapshot, keySnapshot, recoverySnapshot, echoesSnapshot, inviteCodeSnapshot] = await Promise.all([
+    const [
+      userPostsSnapshot, keySnapshot, recoverySnapshot, echoesSnapshot, inviteCodeSnapshot, pendingVideos, sessionPaths,
+    ] = await Promise.all([
       db.ref(`users/${userId}/posts`).get(),
       db.ref(`users/${userId}/userDetail/publicKey`).get(),
       db.ref(`users/${userId}/recovery/hash`).get(),
       db.ref(`echoes/${userId}`).get(),
       db.ref(`invites/${userId}/code`).get(),
+      // Video posts still being processed are dropped too
+      db.ref("pendingVideoPosts").orderByChild("uid").equalTo(userId).get(),
+      userSessionPaths(userId),
     ]);
-    // Video posts still being processed are dropped too
-    const pendingVideos = await db.ref("pendingVideoPosts").orderByChild("uid").equalTo(userId).get();
 
     // Their replies on other people's posts (their own posts go with all their replies)
     const ownPosts = new Set(Object.keys(userPostsSnapshot.val() || {}));
-    const repliesRemoval = await accountRepliesRemoval(userId, ownPosts);
+    const replies = await accountRepliesRemoval(userId, ownPosts);
     const updates = {
-      ...repliesRemoval,
+      ...replies.updates,
       // Signed out on every device
-      ...(await userSessionPaths(userId)),
+      ...sessionPaths,
       [`users/${userId}`]: null,
       [`chats/${userId}`]: null,
       [`echoMatches/${userId}`]: null,
@@ -88,14 +92,7 @@ async (request) => {
 
     // Their posts (with vibe data) and their echoes in the shared match list
     userPostsSnapshot.forEach((postSnapshot) => {
-      const postId = postSnapshot.key;
-      updates[`posts/${postId}`] = null;
-      updates[`postPaid/${postId}`] = null;
-      updates[`unlocks/${postId}`] = null;
-      updates[`vibes/${postId}`] = null;
-      updates[`postVibeChecks/${postId}`] = null;
-      updates[`replies/${postId}`] = null;
-      updates[`replyLikes/${postId}`] = null;
+      Object.assign(updates, postRemoval(postSnapshot.key));
     });
     pendingVideos.forEach((pending) => {
       updates[`pendingVideoPosts/${pending.key}`] = null;
@@ -105,8 +102,7 @@ async (request) => {
     });
 
     await db.ref().update(updates);
-    const counted = Object.keys(repliesRemoval).filter((path) => path.endsWith("/replyCount"));
-    await Promise.all(counted.map((path) => clearDeletedPost(path.split("/")[1])));
+    await Promise.all(replies.postIds.map(clearDeletedPost));
 
     // Files people sent to this user (Storage isn't part of the database update)
     const bucket = admin.storage().bucket();

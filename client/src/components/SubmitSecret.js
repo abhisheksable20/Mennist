@@ -1,16 +1,16 @@
 import { useContext, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PostContext from '../context/posts/postContext'
+import PostingContext from '../context/posts/postingContext'
 import CoinsContext from '../context/coins/CoinsContext'
 import Avatar from './Avatar/Avatar'
 import useMyAvatar from './Coins/useMyAvatar'
 import StreakFlame from './Coins/StreakFlame'
 import { MediaPicker, PricePicker, RepliesPicker } from './ComposerExtras'
 import { ArrowRightIcon, CheckIcon, EchoIcon, HeartIcon, ShieldIcon } from "./icons";
+import { MAX_TEXT, MAX_TITLE } from '../config/postLimits'
 import '../styles/Composer.css'
 
-const MAX_TITLE = 70; // both same as functions/validators/postValidator.js
-const MAX_TEXT = 2000;
 const RITZZ_MIN_CHARS = 20; // same as STREAK_MIN_CONTENT_LENGTH on the server
 
 const TYPES = [
@@ -25,10 +25,11 @@ const TYPES = [
 ];
 
 function SubmitSecret(props) {
-  const { content, setContent, contentType, setContentType, submitPost, posting, startPosting, cancelPosting } = useContext(PostContext);
+  const { content, setContent, contentType, setContentType, submitPost } = useContext(PostContext);
+  const { busy, startPosting } = useContext(PostingContext);
   const { wallet } = useContext(CoinsContext);
   const [avatar] = useMyAvatar();
-  const [sending, setSending] = useState(null); // button label while posting
+  const [sending, setSending] = useState(false);
   const [photos, setPhotos] = useState([]); // [{file, url}]
   const [video, setVideo] = useState(null); // {file, url, seconds}
   const [price, setPrice] = useState(0); // 0 = free
@@ -67,11 +68,10 @@ function SubmitSecret(props) {
     // Photos and videos can take a while on mobile data: post in the background and show progress on the feed
     if (isVibe && (photos.length || video)) {
       // A failed post or a video the server is still making ("Almost there") doesn't block a new one
-      if (posting && posting.status !== "failed" && posting.status !== "processing") {
+      if (busy) {
         props.alert("Your last post is still uploading. Try again when it's done.", "alert");
         return;
       }
-      if (posting) cancelPosting(); // replaces the failed one
       startPosting({
         title: content.title, content: content.content, price, repliesOff,
         ...(video
@@ -83,7 +83,7 @@ function SubmitSecret(props) {
       return;
     }
 
-    setSending("Posting…");
+    setSending(true);
     try {
       props.alert("Shhh... delivering your post", "primary");
       // Only vibes send these; submitPost leaves them out of an echo
@@ -103,7 +103,7 @@ function SubmitSecret(props) {
       }
     }
     finally {
-      setSending(null);
+      setSending(false);
     }
   }
 

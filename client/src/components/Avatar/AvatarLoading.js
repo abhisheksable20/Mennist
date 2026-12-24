@@ -20,7 +20,7 @@ function AvatarLoading() {
                     </div>
                 </div>
             </div>
-            <span className="veil-sr">Preparing your pixel identity…</span>
+            <span className="visually-hidden">Preparing your pixel identity…</span>
         </section>
     )
 }

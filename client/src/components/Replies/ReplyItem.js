@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import useDismiss from "../utils/useDismiss";
 import Avatar from "../Avatar/Avatar";
 import { agoTime } from "../../utils/time";
 import { BlockIcon, ChatIcon, EyeIcon, HeartIcon, MoreHorizontalIcon, ReplyIcon, ReportIcon, ShieldCheckIcon, TrashIcon } from "../icons";
@@ -6,19 +7,7 @@ import { BlockIcon, ChatIcon, EyeIcon, HeartIcon, MoreHorizontalIcon, ReplyIcon,
 function Menu({ items }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const close = (e) => {
-      if (e.type === "keydown" ? e.key === "Escape" : !ref.current.contains(e.target)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", close);
-    document.addEventListener("keydown", close);
-    return () => {
-      document.removeEventListener("pointerdown", close);
-      document.removeEventListener("keydown", close);
-    };
-  }, [open]);
+  useDismiss(ref, open, () => setOpen(false));
 
   return (
     <div className="reply-menu" ref={ref}>

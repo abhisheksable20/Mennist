@@ -23,6 +23,7 @@ const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const {getFunctions} = require("firebase-admin/functions");
 const cfg = require("../config/coins");
+const {ApiError: CoinError} = require("../errors");
 
 if (!admin.apps.length) {
   admin.initializeApp();
@@ -37,14 +38,6 @@ const getNotificationQueue = () => {
   }
   return notificationQueue;
 };
-
-class CoinError extends Error {
-  constructor(status, code, message) {
-    super(message);
-    this.status = status;
-    this.code = code;
-  }
-}
 
 // ---------------------------------------------------------------------
 // Small helpers
@@ -622,6 +615,9 @@ const spend = async (uid, itemId) => {
 // unlocks/{postId}/{uid} is a timestamp once paid, or -startedAt while a payment runs
 const UNLOCK_CLAIM_MS = 60 * 1000;
 
+// What the writer and people who paid get to see
+const paidView = (paid) => ({content: paid.content, photoUrls: paid.photoUrls || [], video: paid.video || null});
+
 /*
   Pay for a paid post. Returns its full text and photo links.
   The reader is charged in one wallet transaction; the writer is paid with
@@ -641,7 +637,7 @@ const unlockPost = async (uid, postId) => {
   if (!price || !paid) {
     throw new CoinError(404, "POST_NOT_FOUND", "This post isn't for sale.");
   }
-  const view = {content: paid.content, photoUrls: paid.photoUrls || [], video: paid.video || null};
+  const view = paidView(paid);
   const author = paid.author;
   if (author === uid) {
     return view;
@@ -1740,6 +1736,7 @@ module.exports = {
   ownsUnlock,
   spend,
   unlockPost,
+  paidView,
   previewTransfer,
   createTransfer,
   respondToTransfer,

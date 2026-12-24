@@ -48,7 +48,7 @@ function Layout(props) {
         <Outlet />
       </ErrorBoundary>
       {/* A conversation fills the screen, so it has no footer */}
-      {!location.pathname.startsWith('/user-chat/') && <Footer withBar={location.pathname === '/' || location.pathname.startsWith('/post/')} />}
+      {!location.pathname.startsWith('/user-chat/') && <Footer />}
     </>
   );
 }

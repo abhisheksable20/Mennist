@@ -219,7 +219,7 @@ export default function AvatarEditor({ chatId, alert, sessionExpired }) {
             </div>
           )}
 
-          {category === "hair" && (
+          {category === "hair" && (<>
             <div className="veil-group">
               <div className="veil-group-head"><span className="veil-label">Colour</span><span className="veil-meta is-strong">{itemName("hairFx") || COLOR_LABEL[avatar.hairColor] || ""}</span></div>
               <div className="veil-swatches">
@@ -234,9 +234,6 @@ export default function AvatarEditor({ chatId, alert, sessionExpired }) {
                 })}
               </div>
             </div>
-          )}
-
-          {category === "hair" && (
             <div className="veil-group">
               <div className="veil-group-head"><span className="veil-label">Premium colours</span><Link to="/coins/shop" className="veil-link">Browse shop</Link></div>
               {ownedHairFx.length ? (
@@ -250,7 +247,7 @@ export default function AvatarEditor({ chatId, alert, sessionExpired }) {
                 </div>
               ) : <p className="veil-empty">Unlock glowing and gradient hair with coins from your daily Ritzz.</p>}
             </div>
-          )}
+          </>)}
         </div>
       </div>
 

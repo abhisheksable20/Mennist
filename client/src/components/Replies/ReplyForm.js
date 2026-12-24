@@ -1,9 +1,8 @@
 import { useState } from "react";
 import Avatar from "../Avatar/Avatar";
 import useMyAvatar from "../Coins/useMyAvatar";
+import { MAX_REPLY } from "../../config/postLimits";
 import { LockIcon, SendIcon } from "../icons";
-
-const MAX_CHARS = 300; // same as functions/config/replies.js
 
 // Text box with a counter. onSend resolves to true once the reply is saved, and the box is cleared.
 export default function ReplyForm({ onSend, autoFocus }) {
@@ -24,13 +23,13 @@ export default function ReplyForm({ onSend, autoFocus }) {
     <form className="reply-form" onSubmit={submit}>
       <div className="reply-form-row">
         <span className="reply-veil">{avatar && <Avatar avatar={avatar} size={36} title="Your Veil" />}</span>
-        <textarea rows={3} maxLength={MAX_CHARS} value={text} onChange={(e) => setText(e.target.value)}
+        <textarea rows={3} maxLength={MAX_REPLY} value={text} onChange={(e) => setText(e.target.value)}
           aria-label="Your reply" placeholder="Add a reply as your Veil" autoFocus={autoFocus} />
       </div>
       <div className="reply-form-foot">
         <LockIcon size={16} />
         <span>Your Veil shows. Your name never does.</span>
-        <span className="reply-count">{text.length} / {MAX_CHARS}</span>
+        <span className="reply-count">{text.length} / {MAX_REPLY}</span>
         <button type="submit" className="reply-send" disabled={!text.trim() || sending}>
           {sending ? "Sending…" : "Send"}<SendIcon size={16} />
         </button>
