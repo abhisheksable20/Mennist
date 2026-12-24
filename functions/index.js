@@ -110,6 +110,7 @@ const buildApp = () => {
 
   // Post CRUD operation route
   app.use("/api", require("./routes/posts"));
+  app.use("/api", require("./routes/replies"));
 
   // Echoes operation route
   app.use("/api/echoes", require("./routes/echoes"));

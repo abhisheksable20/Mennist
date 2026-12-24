@@ -30,6 +30,7 @@ import toxicSVG from '../assets/toxic_svg.svg'
 import wholesomeSVG from '../assets/wholesome_svg.svg'
 import reportPost from "../assets/report_svg.svg"
 import ReportPostComponent from './ReportPostComponent'
+import Replies from './Replies/Replies'
 import { db } from '../internalDatabase/db'
 import { postActions } from '../dataProcessing/postsActions'
 import { loadAvatar } from './Avatar/avatarService'
@@ -66,6 +67,7 @@ function PostContent(props) {
     const video = unlocked ? unlocked.video : postData.video && postData.video.url ? postData.video : null;
 
     const reportBtnRef = useRef(null);
+    const [reportedReply, setReportedReply] = useState(null); // {id, parent}, or null when reporting the post
 
     const MAX_SAVING_CAPACITY = 20;
 
@@ -474,7 +476,8 @@ Share your own vibe on Mennist.`;
         return userKeyPair.chatId;
     }
 
-    const reportPostBtn = () => {
+    const openReport = (reply) => {
+        setReportedReply(reply);
         reportBtnRef.current.click();
     }
 
@@ -668,12 +671,17 @@ Share your own vibe on Mennist.`;
                         </button>
                     </div>
                 </div>
+                {/* A paid post's replies could give its story away, so they open with it */}
+                {postData.chatId && (!postData.price || unlocked?.content) && (
+                    <Replies key={id} postId={id} ownerChatId={postData.chatId} count={postData.replyCount} off={!!postData.repliesOff}
+                        alert={props.alert} onReport={openReport} />
+                )}
                 {/* Divider */}
                 <div className="post-divider mt-5"></div>
                 {/* Report Post section */}
                 <div className='d-flex justify-content-between align-items-center mt-4'>
                     <p className='text-body-secondary'>Report this post</p>
-                    <button type="button" className="btn report-btn d-flex align-items-center justify-content-center gap-2" onClick={reportPostBtn}>
+                    <button type="button" className="btn report-btn d-flex align-items-center justify-content-center gap-2" onClick={() => openReport(null)}>
                         <img src={reportPost} alt="Report Posts Icon" width="24px" height="24px" />
                         {" "}
                         Report
@@ -687,7 +695,7 @@ Share your own vibe on Mennist.`;
                         onUnlocked={onVibeUnlocked}
                     />
                 )}
-                <ReportPostComponent reportBtnRef={reportBtnRef} postId={id} chatId={postData.chatId} alert={props.alert} />
+                <ReportPostComponent reportBtnRef={reportBtnRef} postId={id} chatId={postData.chatId} reply={reportedReply} alert={props.alert} />
                 {/* Show more posts section */}
                 <ShowSimilarPosts similarPosts={similarPosts} isLoading={isSimilarPostsLoading} />
                 {/* Post footer section */}

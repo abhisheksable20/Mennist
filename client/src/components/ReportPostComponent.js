@@ -5,7 +5,7 @@ import { useState, useRef } from 'react';
 import axios from 'axios';
 
 function ReportPostComponent(props) {
-  const { reportBtnRef, chatId, postId } = props;
+  const { reportBtnRef, chatId, postId, reply } = props; // reply: {id, parent} when a reply is reported, not the post
   const closeReportRef = useRef(null);
   const [selectedMsg, setSelectedMsg] = useState("");
   const [isDisable, setIsDisable] = useState(false);
@@ -17,15 +17,14 @@ function ReportPostComponent(props) {
       return;
     }
 
-    const data = {
-      postId: postId,
-      reason: selectedMsg,
-      postOwnerChatId: chatId
-    }
+    const api = process.env.REACT_APP_API_URL;
+    const [url, data] = reply
+      ? [`${api}/posts/${postId}/replies/${reply.id}/report`, { reason: selectedMsg, parent: reply.parent }]
+      : [`${api}/report`, { postId, reason: selectedMsg, postOwnerChatId: chatId }];
 
     try {
       setIsDisable(true);
-      await axios.post(`${process.env.REACT_APP_API_URL}/report`, data);
+      await axios.post(url, data);
       props.alert("Thanks for helping keep Mennist safe.", "success");
     }
     catch (reportErr) {
@@ -54,12 +53,12 @@ function ReportPostComponent(props) {
             <div className="modal-header">
               <h6 className="modal-title d-flex align-items-center gap-2" id="exampleModalLabel">
                 <img className='report-icon' src={reportFillSVG} alt='Report Icon' width="28px" height="28px" />
-                {" "}Report this post
+                {" "}Report this {reply ? "reply" : "post"}
               </h6>
               <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div className="modal-body">
-              <small className='report-msg'>Why are you reporting this post? Your report is <br /> anonymous.</small>
+              <small className='report-msg'>Why are you reporting this {reply ? "reply" : "post"}? Your report is <br /> anonymous.</small>
               {/* Report Options */}
               {/* Harmful or dangerous content */}
               <div className="form-check mt-4 mb-3">

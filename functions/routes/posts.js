@@ -277,7 +277,7 @@ router.post("/posts", isLoggedIn, postLimiter, dailyAiLimiter, validate(postVali
   try {
     const userUniqueId = req.user.uid;
 
-    const {title, content, price, draft} = req.body;
+    const {title, content, price, draft, repliesOff} = req.body;
 
     // Checks that can fail run before the Gemini call
     if (price) {
@@ -311,6 +311,7 @@ router.post("/posts", isLoggedIn, postLimiter, dailyAiLimiter, validate(postVali
       category: aiData.category.toLowerCase(),
       chatId: req.user.chatId,
     };
+    if (repliesOff) postData.repliesOff = true;
     const profileCopy = {title, content, timestamp, isAdult: aiData.nsfw};
 
     const postId = d ? d.p : db.ref("posts").push().key;

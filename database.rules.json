@@ -10,6 +10,13 @@
         "category"
       ]
     },
+    "replies": {
+      "$postId": {
+        ".indexOn": [
+          "likes"
+        ]
+      }
+    },
     "userPosts": {
       "$uid": {
         ".indexOn": [

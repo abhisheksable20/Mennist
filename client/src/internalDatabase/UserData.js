@@ -22,6 +22,7 @@ export async function deleteUserInternalData(whole = false) {
         localStorage.removeItem("deviceFingerprint");
         localStorage.removeItem("mennist-hidden-transfers");
         localStorage.removeItem("mennist-rematch-confirmed");
+        localStorage.removeItem("mennist-hidden-veils");
     }
     catch (error) {
         console.log("Failed to delete the internal database: ", error)

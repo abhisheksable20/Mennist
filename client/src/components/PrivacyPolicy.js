@@ -106,6 +106,12 @@ function PrivacyPolicy() {
                 public; who voted is not shown. We also count, per account and post, whether
                 you viewed, saved, shared, or started a chat from a post.
             </p>
+            <p className="terms-para">
+                Replies you write are shown with your Veil to everyone signed in who can read
+                the post, and are not end-to-end encrypted. We store which account wrote or
+                liked a reply. You can remove your replies, and the writer of a post can remove
+                replies on it or turn them off.
+            </p>
 
             <h4 className="post-title pt-3">Echoes</h4>
             <p className="terms-para">
@@ -286,6 +292,7 @@ function PrivacyPolicy() {
             <ul className="terms-para">
                 <li>your account, public key, sessions, and recovery key;</li>
                 <li>your posts with their photos, videos, paid content, unlocks, vibes, and Vibe Checks, and any video still being prepared;</li>
+                <li>your replies on other people's posts, and all replies on yours;</li>
                 <li>your Echoes, their matches, and their place in matching;</li>
                 <li>your coins, coin history, Ritzz, and unlocked items;</li>
                 <li>chats and files waiting for you, and your notifications;</li>

@@ -1,0 +1,39 @@
+const admin = require("firebase-admin");
+const db = admin.database();
+
+/*
+  replies/{postId}/{replyId} = {uid, text, at, likes, reports, kids: {answerId: same fields}}
+  replyLikes/{postId}/{uid}/{replyId} = true
+  users/{uid}/replies/{replyId} = "postId" or "postId/parentId", so account deletion can find them
+*/
+const replyPath = (postId, id, parent) => `replies/${postId}/${parent ? `${parent}/kids/` : ""}${id}`;
+
+// The write that removes a reply. One with answers keeps its place (without author or text), so they stay readable.
+const removal = (path, reply) => reply.kids ?
+  {[`${path}/uid`]: null, [`${path}/text`]: null, [`${path}/reports`]: null} :
+  {[path]: null};
+
+// Everything to write when an account is deleted. skip: their own posts, which are removed whole.
+const accountRepliesRemoval = async (uid, skip) => {
+  const index = (await db.ref(`users/${uid}/replies`).get()).val() || {};
+  const mine = Object.entries(index)
+      .map(([id, where]) => [id, ...where.split("/")])
+      .filter(([, postId]) => !skip.has(postId));
+  const found = await Promise.all(mine.map(([id, postId, parent]) => db.ref(replyPath(postId, id, parent)).get()));
+
+  const updates = {};
+  const counts = {};
+  found.forEach((snap, i) => {
+    const reply = snap.val();
+    if (!reply || !reply.uid) return; // already gone, with its post or on its own
+    const [id, postId, parent] = mine[i];
+    Object.assign(updates, removal(replyPath(postId, id, parent), reply));
+    counts[postId] = (counts[postId] || 0) - 1;
+  });
+  Object.keys(counts).forEach((postId) => {
+    updates[`posts/${postId}/replyCount`] = admin.database.ServerValue.increment(counts[postId]);
+  });
+  return updates;
+};
+
+module.exports = {replyPath, removal, accountRepliesRemoval};

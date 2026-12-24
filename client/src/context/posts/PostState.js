@@ -212,6 +212,7 @@ const PostState = (props) => {
             setPosting({ ...base, status: "finishing", percent: Math.round(100 * (PREP + UPLOAD)) });
             const data = { title: job.title, content: job.content, draft };
             if (job.price) data.price = job.price;
+            if (job.repliesOff) data.repliesOff = true;
             const response = await axios.post(`${process.env.REACT_APP_API_URL}/posts`, data);
             showReward(response.data);
             if (response.data.processing) {
@@ -254,7 +255,7 @@ const PostState = (props) => {
 
     // Submit post from user
     // Submiting both vibe and echo
-    // extra: {price, draft} for vibes with photos or a price
+    // extra: {price, repliesOff}, for vibes only
     const submitPost = async (extra = {}) => {
         try {
             // Validated data for submitting to the server

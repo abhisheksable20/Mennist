@@ -41,6 +41,7 @@ Mennist is an anonymous social app: share what you can't say anywhere else, find
 - **Photos and video:** add up to 4 photos (20 MB each) or one video (up to 60 seconds, 200 MB).
 - **Location data is removed** from photos automatically before they are posted.
 - **Automatic topics:** AI sorts each post into a topic such as Love, Friendship, Family, Education, Career, Finance, Mental Health, Technology, Gaming, Entertainment, Politics, Health, Confession, Motivation or Other.
+- **Anonymous replies:** answer a Vibe with only your Veil showing. Like replies, answer them, or take one to a private chat. Writers can turn replies off on any Vibe.
 - **Similar posts:** each post shows others on the same topic, so you can keep reading stories like it.
 - **Feed tabs:** All, Mine and Saved.
 - **Save** posts to read later, and **share** them with friends.
@@ -124,7 +125,7 @@ Mennist is an anonymous social app: share what you can't say anywhere else, find
 
 ## 11. Notifications
 
-- One panel for everything: new vibes and Vibe Checks, messages, attachments, coins received, invite rewards, Ritzz reminders, video status and Echo matches.
+- One panel for everything: new vibes and Vibe Checks, replies, messages, attachments, coins received, invite rewards, Ritzz reminders, video status and Echo matches.
 - Filter by All, Unread, Messages or Coins. Mark all as read, or accept coins right from the notification.
 
 ## 12. Made for phones

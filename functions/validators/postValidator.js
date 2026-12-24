@@ -1,5 +1,6 @@
 const {Joi} = require("express-validation");
 const {PAID_POST_PRICES} = require("../config/coins");
+const {MAX_CHARS: REPLY_MAX_CHARS} = require("../config/replies");
 const {MAX_PHOTOS, RAW_MAX_BYTES, video} = require("../config/posts");
 
 const postValidation = {
@@ -9,6 +10,7 @@ const postValidation = {
     price: Joi.number().valid(...PAID_POST_PRICES),
     // Signed photo draft from POST /post-photos
     draft: Joi.string().max(1000),
+    repliesOff: Joi.boolean(),
   }),
 };
 
@@ -51,4 +53,30 @@ const vibeCheckValidation = {
   }),
 };
 
-module.exports = {postValidation, photoDraftValidation, videoDraftValidation, echoValidation, reportValidation, vibeCheckValidation};
+// parent: the reply being answered. to: the answer inside that thread being answered, if any.
+const REPLY_ID = POST_ID.optional();
+
+const replyValidation = {
+  body: Joi.object({
+    text: Joi.string().trim().min(1).max(REPLY_MAX_CHARS).required(),
+    parent: REPLY_ID,
+    to: REPLY_ID,
+  }).with("to", "parent"),
+};
+
+const replyLikeValidation = {
+  body: Joi.object({on: Joi.boolean().required(), parent: REPLY_ID}),
+};
+
+const replyReportValidation = {
+  body: Joi.object({reason: Joi.string().min(3).max(500).required(), parent: REPLY_ID}),
+};
+
+const repliesOffValidation = {
+  body: Joi.object({off: Joi.boolean().required()}),
+};
+
+module.exports = {
+  postValidation, photoDraftValidation, videoDraftValidation, echoValidation, reportValidation, vibeCheckValidation,
+  replyValidation, replyLikeValidation, replyReportValidation, repliesOffValidation,
+};

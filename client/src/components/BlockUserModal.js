@@ -9,7 +9,7 @@ const POINTS = [
 ];
 
 // Confirm before blocking. onConfirm(alsoDelete) does the work and may throw.
-function BlockUserModal({ name, onConfirm, onClose }) {
+function BlockUserModal({ name, onConfirm, onClose, hasChat = true }) {
   const [alsoDelete, setAlsoDelete] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -31,10 +31,12 @@ function BlockUserModal({ name, onConfirm, onClose }) {
         {POINTS.map((point) => <li key={point}>{point}</li>)}
       </ul>
 
-      <label className="block-delete-option">
-        <input type="checkbox" checked={alsoDelete} onChange={(e) => setAlsoDelete(e.target.checked)} disabled={busy} />
-        Also delete this chat
-      </label>
+      {hasChat && (
+        <label className="block-delete-option">
+          <input type="checkbox" checked={alsoDelete} onChange={(e) => setAlsoDelete(e.target.checked)} disabled={busy} />
+          Also delete this chat
+        </label>
+      )}
 
       {error && <p className="block-error" role="alert">{error}</p>}
 

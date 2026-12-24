@@ -11,6 +11,8 @@ if (!admin.apps.length) {
   admin.initializeApp();
 }
 
+const {accountRepliesRemoval} = require("../replies/removeReply");
+
 const db = admin.database();
 const processNotification = getFunctions().taskQueue("processNotification");
 
@@ -49,7 +51,10 @@ async (request) => {
     // Video posts still being processed are dropped too
     const pendingVideos = await db.ref("pendingVideoPosts").orderByChild("uid").equalTo(userId).get();
 
+    // Their replies on other people's posts (their own posts go with all their replies)
+    const ownPosts = new Set(Object.keys(userPostsSnapshot.val() || {}));
     const updates = {
+      ...(await accountRepliesRemoval(userId, ownPosts)),
       // Signed out on every device
       ...(await userSessionPaths(userId)),
       [`users/${userId}`]: null,
@@ -88,6 +93,8 @@ async (request) => {
       updates[`unlocks/${postId}`] = null;
       updates[`vibes/${postId}`] = null;
       updates[`postVibeChecks/${postId}`] = null;
+      updates[`replies/${postId}`] = null;
+      updates[`replyLikes/${postId}`] = null;
     });
     pendingVideos.forEach((pending) => {
       updates[`pendingVideoPosts/${pending.key}`] = null;
@@ -319,6 +326,14 @@ exports.processNotification = onTaskDispatched({
       message: vibe ?
         `Someone marked your post as ${vibe}.` :
         "Someone vibe-checked your post.",
+    },
+    reply: {
+      title: "New reply",
+      message: "Someone replied to your Vibe.",
+    },
+    answer: {
+      title: "New reply",
+      message: "Someone answered your reply.",
     },
     echoMatch: {
       title: "New Echo match",

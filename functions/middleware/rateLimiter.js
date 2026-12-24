@@ -119,7 +119,10 @@ const postLimiter = createLimiter({name: "post", max: 3, perUser: true});
 // Daily cap on routes that call Gemini (30 per 24 hours)
 const dailyAiLimiter = createLimiter({name: "dailyai", max: 30, perUser: true, windowMs: 24 * 60 * 60 * 1000});
 
-// Cheap actions: vibe match, vibe check
+// Replies on Vibes
+const replyLimiter = createLimiter({name: "reply", max: 6, perUser: true});
+
+// Cheap actions: vibe match, vibe check, liking a reply
 const vibeLimiter = createLimiter({name: "vibe", max: 30, perUser: true});
 
 // Chat: sending text messages
@@ -153,6 +156,7 @@ module.exports = {
   globalLimiter,
   postLimiter,
   dailyAiLimiter,
+  replyLimiter,
   vibeLimiter,
   chatSendLimiter,
   attachmentLimiter,

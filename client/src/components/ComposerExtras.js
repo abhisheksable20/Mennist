@@ -97,6 +97,19 @@ export function MediaPicker({ photos, setPhotos, video, setVideo, onError }) {
     );
 }
 
+// Replies on or off. It can be changed later on the post itself.
+export function RepliesPicker({ off, setOff }) {
+    return (
+        <div className="composer-field">
+            <span className="composer-label">Anonymous replies</span>
+            <div className="composer-seg" role="group" aria-label="Replies on or off">
+                <button type="button" aria-pressed={!off} onClick={() => setOff(false)}>On<small>Anyone can reply</small></button>
+                <button type="button" aria-pressed={off} onClick={() => setOff(true)}>Off<small>Just share it</small></button>
+            </div>
+        </div>
+    );
+}
+
 // Free or paid. Paid posts need a Ritzz streak (the wallet says how long).
 export function PricePicker({ price, setPrice, paidPosts }) {
     if (!paidPosts) return null;

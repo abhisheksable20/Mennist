@@ -30,6 +30,8 @@ const CLOSE = CloseIcon;
 const TYPES = {
     vibe: { title: "New vibe", tone: "purple", icon: HEART, text: "Someone vibed with your post." },
     vibeCheck: { title: "Vibe check", tone: "purple", icon: HEART, text: "Someone vibe-checked your post." },
+    reply: { title: "New reply", tone: "green", icon: ChatIcon, text: "Someone replied to your Vibe." },
+    answer: { title: "New reply", tone: "green", icon: ChatIcon, text: "Someone answered your reply." },
     message: { title: "New message", tone: "blue", icon: CHAT, text: "Sent you a message." },
     attachment: { title: "New attachment", tone: "blue", icon: CLIP, text: "Sent you an attachment." },
     coinTransfer: { title: "Coins received", tone: "gold", icon: COIN, text: "Someone sent you Sakesnake Coins." },
@@ -52,6 +54,8 @@ const routeFor = (n) => {
     switch (n.type) {
         case "vibe":
         case "vibeCheck":
+        case "reply":
+        case "answer":
         case "videoReady":
             return `/post/${n.postId}`;
         case "videoFailed":

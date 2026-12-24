@@ -4,31 +4,12 @@ const {authUser, isLoggedIn, issueSession, chatIdFor, forgetSession} = require("
 const {verifyChallenge} = require("../auth/keyLogin");
 const {postFetching: fetchPosts, parseEndAt, toCardPost} = require("../dataProcessing/postsProcessing");
 const {signupLimiter, loginLimiter, globalLimiter, sensitiveLimiter, publicReadLimiter} = require("../middleware/rateLimiter");
-const {DEFAULT_AVATAR, validateAvatar, avatarTier} = require("../validators/avatarValidator");
+const {validateAvatar} = require("../validators/avatarValidator");
+const {withPremiumInfo, avatarOf} = require("../dataProcessing/avatars");
 const jwt = require("jsonwebtoken");
 const {getFunctions} = require("firebase-admin/functions");
 const crypto = require("crypto");
 const {ensureWallet, getUnlocks, acceptInvite} = require("../coins/coinService");
-
-// Stable per-user seed for the Mythic avatar look (never reveals the user id)
-const mythicSeed = (userId) => crypto
-    .createHmac("sha256", process.env.JWT_SECRET_KEY)
-    .update(`mythic:${userId}`)
-    .digest("hex")
-    .slice(0, 16);
-
-// Add tier, and the Mythic seed/edition, to an avatar that is being sent out
-const withPremiumInfo = async (userId, result) => {
-  const avatar = {...result.avatar};
-  avatar.tier = avatarTier(result.premiumItems);
-  if (avatar.set === "mythic") {
-    avatar.mythicSeed = mythicSeed(userId);
-    const edition = (await db.ref(`coins/${userId}/mythicEdition`).get()).val();
-    avatar.mythicEdition = edition || null;
-  }
-  return avatar;
-};
-
 
 const router = express.Router();
 const db = admin.database();
@@ -96,23 +77,7 @@ router.get("/avatar/:chatId", publicReadLimiter, async (req, res) => {
   }
 
   try {
-    const snapshot = await db.ref(`users/${userId}/userDetail/avatar`).get();
-    if (!snapshot.exists()) {
-      return res.status(200).json({
-        success: true,
-        avatar: {...DEFAULT_AVATAR},
-      });
-    }
-
-    const result = validateAvatar(snapshot.val());
-
-    // Return defaults if previously stored data is invalid.
-    return res.status(200).json({
-      success: true,
-      avatar: result.valid ?
-        await withPremiumInfo(userId, result) :
-        {...DEFAULT_AVATAR},
-    });
+    return res.status(200).json({success: true, avatar: await avatarOf(userId)});
   } catch (avatarFetchErr) {
     console.error("Get avatar error:", avatarFetchErr);
     return res.status(500).json({
@@ -270,6 +235,8 @@ router.delete("/posts/:postId", isLoggedIn, globalLimiter, async (req, res) => {
       [`unlocks/${postId}`]: null,
       [`vibes/${postId}`]: null,
       [`postVibeChecks/${postId}`]: null,
+      [`replies/${postId}`]: null,
+      [`replyLikes/${postId}`]: null,
     };
 
     await db.ref().update(updates);

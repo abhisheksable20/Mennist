@@ -1,0 +1,87 @@
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import axios from "axios";
+import Replies from "../components/Replies/Replies";
+
+jest.mock("axios", () => ({ get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn() }));
+jest.mock("react-router-dom", () => ({ useNavigate: () => jest.fn(), Link: ({ children }) => <a href="/">{children}</a> }), { virtual: true });
+let mockMe = "me";
+jest.mock("../internalDatabase/db", () => ({ db: { keys: { get: async () => (mockMe ? { chatId: mockMe } : undefined) } } }));
+
+const reply = (id, extra) => ({ id, chatId: `c-${id}`, text: `text ${id}`, at: 1, likes: 2, liked: false, mine: false, poster: false, hidden: false, ...extra });
+const page = (...replies) => ({ data: { replies, avatars: {}, next: null } });
+const show = (props) => render(
+  <Replies postId="p" ownerChatId="writer" count={1} alert={jest.fn()} onReport={jest.fn()} {...props} />);
+
+beforeEach(() => {
+  mockMe = "me";
+  localStorage.clear();
+  jest.clearAllMocks();
+  axios.get.mockImplementation(async (url) => url.includes("/avatar/") ? { data: { avatar: {} } } : page());
+  global.IntersectionObserver = class { constructor(cb) { this.cb = cb; } observe() { this.cb([{ isIntersecting: true }]); } disconnect() {} };
+});
+const listCalls = () => axios.get.mock.calls.filter(([url]) => url.endsWith("/replies"));
+
+test("no replies: nothing is requested", async () => {
+  show({ count: 0 });
+  await screen.findByText(/No replies yet/);
+  expect(listCalls()).toHaveLength(0);
+});
+
+test("visitors are asked to create a Veil, without a request", async () => {
+  mockMe = null;
+  show();
+  await screen.findByText("Create your Veil");
+  expect(listCalls()).toHaveLength(0);
+});
+
+test("turned off: hidden for readers, and the writer can turn them on", async () => {
+  const { unmount } = show({ off: true });
+  await screen.findByText("Replies are turned off for this Vibe.");
+  expect(screen.queryByLabelText("Your reply")).toBeNull();
+  unmount();
+  mockMe = "writer";
+  axios.put.mockResolvedValue({ data: { off: false } });
+  show({ off: true });
+  fireEvent.click(await screen.findByText("Turn on replies"));
+  await screen.findByLabelText("Your reply");
+  expect(listCalls()).toHaveLength(1);
+});
+
+test("likes at once, one request for a double tap, and undone if it fails", async () => {
+  axios.get.mockResolvedValue(page(reply("a", { answers: [] })));
+  axios.put.mockRejectedValue({ response: { status: 500 } });
+  show();
+  const like = await screen.findByLabelText("Relate to this reply");
+  fireEvent.click(like);
+  expect(like).toHaveTextContent("3");
+  fireEvent.click(like);
+  expect(axios.put).toHaveBeenCalledTimes(1);
+  await waitFor(() => expect(like).toHaveTextContent("2"));
+});
+
+test("answers after the second open on tap; answering an answer stays in the thread", async () => {
+  axios.get.mockResolvedValue(page(reply("a", { answers: [reply("b"), reply("c"), reply("d")] })));
+  axios.post.mockResolvedValue({ data: reply("e", { mine: true }) });
+  show();
+  await screen.findByText("text c");
+  expect(screen.queryByText("text d")).toBeNull();
+  fireEvent.click(screen.getAllByText("Reply")[1]);
+  const box = screen.getAllByLabelText("Your reply")[1];
+  fireEvent.change(box, { target: { value: " hello " } });
+  fireEvent.submit(box.closest("form"));
+  await screen.findByText("text e");
+  expect(axios.post).toHaveBeenCalledWith(expect.stringMatching(/posts\/p\/replies$/), { text: "hello", parent: "a", to: "b" });
+  expect(screen.getByText("text d")).toBeInTheDocument();
+});
+
+test("a Veil can be hidden and shown again; reported replies start hidden", async () => {
+  axios.get.mockResolvedValue(page(reply("a", { answers: [] }), reply("r", { hidden: true, answers: [] })));
+  show();
+  await screen.findByText("text a");
+  expect(screen.queryByText("text r")).toBeNull();
+  fireEvent.click(screen.getByLabelText("More options for this reply"));
+  fireEvent.click(screen.getByText("Hide replies from this Veil"));
+  expect(screen.queryByText("text a")).toBeNull();
+  fireEvent.click(screen.getAllByText("Show")[0]);
+  expect(screen.getByText("text a")).toBeInTheDocument();
+});
