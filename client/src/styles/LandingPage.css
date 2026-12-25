@@ -84,3 +84,45 @@
   color: #16A34A;
   text-decoration: underline;
 }
+
+/* Example posts under the sign-up buttons */
+.landing-examples {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 16px 64px;
+}
+
+.landing-examples h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.landing-examples p {
+  margin: 0;
+  color: #A3A3A3;
+  font-family: "Open Sans", sans-serif;
+  font-size: 14px;
+}
+
+.landing-examples-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+  text-align: left;
+}
+
+.landing-example {
+  padding: 16px;
+  border: 1px solid #2E2E2E;
+  border-radius: 14px;
+  background: #171717;
+}
+
+.landing-example h3 {
+  margin: 12px 0 6px;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.35;
+}

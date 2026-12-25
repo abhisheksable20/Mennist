@@ -27,6 +27,7 @@ import { fetchChatInfo } from "./Coins/coinApi";
 import ChatOptionsMenu from "./ChatOptionsMenu";
 import BlockUserModal from "./BlockUserModal";
 import DeleteChatComponent from "./DeleteChatComponent";
+import useStickToBottom from "./utils/useStickToBottom";
 import { blockUser, keepBlockedName, unblockUser } from "../utils/blockUser";
 import { AlertIcon, CloseIcon, InfoIcon } from "./icons";
 
@@ -38,6 +39,7 @@ const LIVE_CHECK_MS = 15 * 1000;
 
 function ConversationPage(props) {
   const { chatId } = useParams();
+  const { ref: pageRef, follow } = useStickToBottom(chatId);
   const [showSendCoins, setShowSendCoins] = useState(false);
   const [showBlock, setShowBlock] = useState(false);
   // You blocked this person: no input, only Unblock / Delete
@@ -307,6 +309,7 @@ function ConversationPage(props) {
     if (!selectedFile || !userData.current)
       return;
 
+    follow();
     sendAttachment(selectedFile, userData.current.recieverPublicKey)
       .then(afterFirstMessage)
       .catch((attachmentError) => {
@@ -495,6 +498,7 @@ function ConversationPage(props) {
         return;
       }
 
+      follow();
       await sendChat(userData.current.recieverPublicKey);
       sent = true;
       afterFirstMessage();
@@ -527,7 +531,7 @@ function ConversationPage(props) {
       {!chatFlag && (<ChatFeatureAlert />)}
       {!isReceiverAvail && (<RecieverChatFlagAlert />)}
       <DeleteChatComponent deleteBtnRef={deleteBtnRef} selectedChatId={chatId} setSelectedChatId={afterChatDeleted} />
-      <div className={`conversation-page ${blocked ? "is-blocked" : ""}`}>
+      <div ref={pageRef} className={`conversation-page ${blocked ? "is-blocked" : ""}`}>
         <div className='content-wrapper'>
           {/* Conversation Header */}
           <div className="conversation-header mb-4">

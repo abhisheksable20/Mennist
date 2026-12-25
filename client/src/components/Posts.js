@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import NoContent from './NoContent';
 import PostHeaders from './utils/PostHeaders';
 import PostingCard from './PostingCard';
+import { db } from '../internalDatabase/db';
 
 function Posts(props) {
     const { posts, hasNext, getAllPosts, resetPostFetching, loading } = useContext(PostContext);
@@ -23,6 +24,13 @@ function Posts(props) {
     const hasRestoredScroll = useRef(false);
     const isFirstRender = useRef(true);
 
+    // Not signed in. Only someone who had an account here is told their session ended.
+    const toSetup = async () => {
+        const keys = await db.keys.get("user-keypair").catch(() => null);
+        if (keys?.chatId) props.alert("Your session ended. Tap Get Started to sign back in.", "primary");
+        navigate("/setup-user", { replace: true });
+    }
+
     const loadMore = async () => {
         try {
             await getAllPosts();
@@ -30,8 +38,7 @@ function Posts(props) {
         catch (apiError) {
             // Check wheather the session is expired
             if (apiError.response && apiError.response.status === 401) {
-                props.alert("Session expired", "alert");
-                navigate("/setup-user");
+                toSetup();
                 return;
             }
 
@@ -90,8 +97,7 @@ function Posts(props) {
             }
             catch (resetErr) {
                 if (resetErr.response?.status === 401) {
-                    props.alert("Session expired", "alert");
-                    navigate("/setup-user", { replace: true });
+                    toSetup();
                     return;
                 }
 
