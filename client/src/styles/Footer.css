@@ -1,5 +1,6 @@
 .site-footer {
     margin-top: 64px;
+    padding-bottom: var(--bottom-bar);
     background: #0A0A0A;
     border-top: 1px solid #1F1F1F;
     color: #A3A3A3;
@@ -106,9 +107,6 @@
 }
 
 .site-footer-top .ui-icon { transform: rotate(90deg); }
-
-/* Room for the bar fixed at the bottom of Home and of a post */
-body:has(.floating-action-bar, .floating-bar) .site-footer { padding-bottom: 72px; }
 
 @media (max-width: 768px) {
     .site-footer { margin-top: 40px; }

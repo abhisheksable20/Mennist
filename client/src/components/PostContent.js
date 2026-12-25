@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, useContext } from 'react'
+import { lazy, Suspense, useEffect, useState, useRef, useContext } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import "../styles/Avatar.css"
@@ -36,6 +36,9 @@ import { postActions } from '../dataProcessing/postsActions'
 import { loadAvatar } from './Avatar/avatarService'
 import { LockIcon } from "./icons";
 
+// Only visitors need it, so members never download it
+const JoinPanel = lazy(() => import('./JoinPanel'));
+
 function PostContent(props) {
     const { id } = useParams();
     const { similarPosts, fetchSimilarPosts } = useContext(PostContext)
@@ -66,6 +69,11 @@ function PostContent(props) {
     // Free posts carry the video link; paid ones only once unlocked
     const video = unlocked ? unlocked.video : postData.video && postData.video.url ? postData.video : null;
 
+    // chatId of this browser's account, null for a visitor, undefined until known
+    const [me, setMe] = useState(undefined);
+    const [joining, setJoining] = useState(null); // {to, action}: what they wanted to do, done once they join
+    const [joins, setJoins] = useState(0);
+
     const reportBtnRef = useRef(null);
     const [reportedReply, setReportedReply] = useState(null); // {id, parent}, or null when reporting the post
 
@@ -82,12 +90,6 @@ function PostContent(props) {
             }));
         }
         catch (fetchError) {
-            if (fetchError.response?.status === 401) {
-                props.alert("Please start a new session.", "alert");
-                navigate("/setup-user");
-                return;
-            }
-
             props.alert("Something went wrong!", "alert");
 
         } finally {
@@ -143,11 +145,27 @@ function PostContent(props) {
             }
         })();
         return () => { live = false; };
-    }, [postData.id, postData.price, id, paidTry]);
+    }, [postData.id, postData.price, id, paidTry, joins]);
 
-    const signedOut = () => {
-        props.alert("Please start a new session.", "alert");
-        navigate("/setup-user");
+    useEffect(() => {
+        db.keys.get("user-keypair").then((k) => setMe(k?.chatId || null), () => setMe(null));
+    }, []);
+
+    // Run an action that needs an account, or ask to join first
+    const asMember = async (to, action) => {
+        const keys = await db.keys.get("user-keypair").catch(() => null);
+        if (keys?.chatId) action(keys.chatId);
+        else setJoining({ to, action });
+    };
+
+    const onJoined = (chatId) => {
+        const { action } = joining;
+        setJoining(null);
+        setMe(chatId);
+        setJoins((n) => n + 1); // replies and paid content load again, now as a member
+        coins.refreshWallet();
+        navigate(`/post/${id}`, { replace: true }); // same page; the navbar sees the new account
+        if (action) action(chatId);
     };
 
     useEffect(() => {
@@ -227,15 +245,15 @@ function PostContent(props) {
     }
 
     // Handle post vibe check button
-    const postVibeCheckBtn = async (postVibe, justUnlocked = false) => {
+    const postVibeCheckBtn = (vibe) => asMember("react", () => sendVibeCheck(vibe));
+
+    const sendVibeCheck = async (postVibe, justUnlocked = false) => {
         // Not unlocked yet: offer to unlock it
         if (!justUnlocked && isVibeLocked(postVibe) && !postVibeAlreadyChecked()) {
             setVibeToUnlock(postVibe);
             return;
         }
         try {
-            await getCurrentUserChatId();
-
             if (hasPostVibeCheck(id, postVibe) || !postData.chatId) {
                 return;
             }
@@ -251,15 +269,13 @@ function PostContent(props) {
             await axios.post(`${process.env.REACT_APP_API_URL}/vibeCheck`, vibeCheckBody);
         }
         catch (error) {
-            if (error.response?.status === 402) {
-                // The server says this vibe isn't unlocked: undo and offer to unlock it
-                clearPostVibeCheck(id);
-                setPostVibe(null);
-                setVibeToUnlock(postVibe);
-                return;
-            }
-            props.alert("Please start a new session.", "alert")
-            navigate("/setup-user");
+            // Not saved: undo it
+            clearPostVibeCheck(id);
+            setPostVibe(null);
+            const status = error.response?.status;
+            if (status === 402) setVibeToUnlock(postVibe); // the server says it isn't unlocked
+            else if (status === 401) setJoining({ to: "react", action: () => sendVibeCheck(postVibe) });
+            else props.alert("Something went wrong!", "alert");
         }
     }
 
@@ -278,7 +294,7 @@ function PostContent(props) {
     const onVibeUnlocked = (unlocked, vibe) => {
         setVibeToUnlock(null);
         props.alert(unlocked.length > 1 ? "All vibes unlocked." : "Vibe unlocked.", "success");
-        postVibeCheckBtn(vibe, true);
+        sendVibeCheck(vibe, true);
     }
 
     // Check wheather the post vibe check is already selected
@@ -299,7 +315,9 @@ function PostContent(props) {
     }
 
     // Handle Vibe Btn 
-    const vibeBtn = async () => {
+    const vibeBtn = () => asMember("like", sendVibe);
+
+    const sendVibe = async () => {
         try {
             if (isAlreadyVibed()) {
                 props.alert("Your vibe is already matched!", "success");
@@ -316,10 +334,7 @@ function PostContent(props) {
             setVibeToLocalStorage();
         }
         catch (error) {
-            if (error.response?.status === 401) {
-                props.alert("Please start a new session.", "alert");
-                navigate("/setup-user");
-            }
+            if (error.response?.status === 401) setJoining({ to: "like", action: sendVibe });
 
             if (error.response && error.response.status === 403) {
                 setVibeToLocalStorage();
@@ -334,56 +349,47 @@ function PostContent(props) {
     }
 
     // save the posts to local storage
-    const savePostBtn = async () => {
-        try {
-            await getCurrentUserChatId();
-
-            if (!postData.chatId) {
-                props.alert("Nothing to save.", "alert");
-                return;
-            }
-
-            const savedPosts = JSON.parse(localStorage.getItem("savedPosts")) || [];
-
-            const alreadySavedIndex = savedPosts.findIndex((post) => post.id === id);
-
-            if (alreadySavedIndex !== -1) {
-                savedPosts.splice(alreadySavedIndex, 1);
-
-                localStorage.setItem(
-                    "savedPosts",
-                    JSON.stringify(savedPosts)
-                );
-
-                setIsSaved(false);
-                props.alert("Post removed from saved.", "alert");
-                return;
-            }
-
-            if (savedPosts.length >= MAX_SAVING_CAPACITY) {
-                props.alert("Only 20 posts can be saved", "alert");
-                return;
-            }
-
-            const postToSave = {
-                id: id,
-                title: postData.title,
-                content: postData.content.length > 100 ? postData.content.substring(0, 100) + "..." : postData.content,
-                timestamp: postData.timestamp
-            }
-            savedPosts.push(postToSave);
-
-            localStorage.setItem("savedPosts", JSON.stringify(savedPosts));
-            setIsSaved(true);
-            props.alert("Post saved successfully!", "success");
-            postActions("saved", postData.id);
-        }
-        catch (error) {
-            props.alert("Please start a new session.", "alert");
-            navigate("/setup-user");
+    const savePostBtn = () => asMember("save", () => {
+        if (!postData.chatId) {
+            props.alert("Nothing to save.", "alert");
+            return;
         }
 
-    }
+        const savedPosts = JSON.parse(localStorage.getItem("savedPosts")) || [];
+
+        const alreadySavedIndex = savedPosts.findIndex((post) => post.id === id);
+
+        if (alreadySavedIndex !== -1) {
+            savedPosts.splice(alreadySavedIndex, 1);
+
+            localStorage.setItem(
+                "savedPosts",
+                JSON.stringify(savedPosts)
+            );
+
+            setIsSaved(false);
+            props.alert("Post removed from saved.", "alert");
+            return;
+        }
+
+        if (savedPosts.length >= MAX_SAVING_CAPACITY) {
+            props.alert("Only 20 posts can be saved", "alert");
+            return;
+        }
+
+        const postToSave = {
+            id: id,
+            title: postData.title,
+            content: postData.content.length > 100 ? postData.content.substring(0, 100) + "..." : postData.content,
+            timestamp: postData.timestamp
+        }
+        savedPosts.push(postToSave);
+
+        localStorage.setItem("savedPosts", JSON.stringify(savedPosts));
+        setIsSaved(true);
+        props.alert("Post saved successfully!", "success");
+        postActions("saved", postData.id);
+    });
 
     const isPostSaved = () => {
         const savedPosts = JSON.parse(localStorage.getItem("savedPosts")) || [];
@@ -421,25 +427,16 @@ function PostContent(props) {
     }
 
     // Start the chat session with this user
-    const startChatSesssion = async () => {
-        try {
-            const userChatId = await getCurrentUserChatId();
-
-            if (postData.chatId) {
-                if (postData.chatId === userChatId) {
-                    navigate('/my-chats');
-                    return;
-                }
-
-                postActions("chat", postData.id)
-                navigate(`/user-chat/${postData.chatId}`)
-            }
+    const startChatSesssion = () => asMember("chat", (chatId) => {
+        if (!postData.chatId) return;
+        if (postData.chatId === chatId) {
+            navigate('/my-chats');
+            return;
         }
-        catch (error) {
-            props.alert("Please start a new session.", "alert");
-            navigate("/setup-user");
-        }
-    }
+
+        postActions("chat", postData.id)
+        navigate(`/user-chat/${postData.chatId}`)
+    });
 
     // Share the mennist vibe posts
     const sharePost = async () => {
@@ -466,16 +463,7 @@ Share your own vibe on Mennist.`;
 
     }
 
-    // Check wheather the user exits or not in client side
-    const getCurrentUserChatId = async () => {
-        const userKeyPair = await db.keys.get("user-keypair");
-
-        if (!userKeyPair?.chatId) {
-            throw new Error("User chatId not found in Dexie DB");
-        }
-
-        return userKeyPair.chatId;
-    }
+    const askUnlock = () => setJoining({ to: "unlock", action: () => setShowUnlock(true) });
 
     const openReport = (reply) => {
         setReportedReply(reply);
@@ -581,7 +569,7 @@ Share your own vibe on Mennist.`;
                                 )}
                                 <p>Read the rest{postData.video ? " and watch the video" : postData.photos ? ` and see ${postData.photos === 1 ? "the photo" : `all ${postData.photos} photos`}` : ""}.</p>
                                 <button type="button" className="coin-btn coin-btn-primary post-unlock-btn"
-                                    onClick={() => coins && coins.wallet ? setShowUnlock(true) : signedOut()}>
+                                    onClick={() => coins && coins.wallet ? setShowUnlock(true) : askUnlock()}>
                                     <CoinIcon size={16} /> Unlock for {postData.price}
                                 </button>
                                 {postData.unlocks > 0 && <small className="text-body-secondary">{postData.unlocks} unlocked this</small>}
@@ -590,7 +578,7 @@ Share your own vibe on Mennist.`;
                     </div>
                     {showUnlock && (
                         <PostUnlockModal postId={id} price={postData.price} onClose={() => setShowUnlock(false)}
-                            onSignedOut={signedOut}
+                            onSignedOut={() => { setShowUnlock(false); askUnlock(); }}
                             onUnlocked={(saved) => { setPaid(saved); setShowUnlock(false); }} />
                     )}
                     {/* Post vibe check section */}
@@ -672,8 +660,8 @@ Share your own vibe on Mennist.`;
                     </div>
                     {/* A paid post's replies could give its story away, so they open with it */}
                     {postData.chatId && (!postData.price || unlocked?.content) && (
-                        <Replies key={id} postId={id} ownerChatId={postData.chatId} count={postData.replyCount} off={!!postData.repliesOff}
-                            alert={props.alert} onReport={openReport} />
+                        <Replies key={`${id}-${joins}`} postId={id} ownerChatId={postData.chatId} count={postData.replyCount} off={!!postData.repliesOff}
+                            alert={props.alert} onReport={openReport} onJoin={() => setJoining({ to: "reply" })} />
                     )}
                     {/* Divider */}
                     <div className="post-divider mt-5"></div>
@@ -693,41 +681,32 @@ Share your own vibe on Mennist.`;
                 </div>
                 {/* Show more posts section */}
                 <ShowSimilarPosts similarPosts={similarPosts} isLoading={isSimilarPostsLoading} />
-                {/* Post footer section */}
-                <div className='d-flex justify-content-between mt-auto'>
-                    <div className="floating-bar">
-                        <div className="floating-content d-flex align-items-center justify-content-between">
-
-                            {/* Vibe Btn */}
-                            <div className="d-flex align-items-center gap-2 icon-svg" onClick={vibeBtn}>
-                                <img src={isVibed ? fullLikeSVG : vibeHeartSVG} width="24px" height='24px' alt='Vibe Button' />
-                                {totalVibes === 0 ? "" : <span>{totalVibes}</span>}
-                            </div>
-
-                            <div className="vertical-divider"></div>
-
-                            {/* Chat Btn */}
-                            <div className="d-flex align-items-center gap-2 icon-svg" onClick={startChatSesssion}>
-                                <img src={chatSVG} width="24px" height='24px' alt='Start Chat' />
-                            </div>
-
-                            <div className="vertical-divider"></div>
-
-                            {/* Save Post Btn */}
-                            <div className="d-flex align-items-center gap-2 icon-svg" onClick={savePostBtn}>
-                                <img src={isSaved ? removeSave : saveSVG} width="24px" height='24px' alt='Save Post' />
-                            </div>
-
-                            <div className="vertical-divider"></div>
-
-                            {/* Share Post Btn */}
-                            <div className="d-flex align-items-center gap-2 icon-svg" onClick={sharePost}>
-                                <img src={shareSVG} width="24px" height='24px' alt='Share Post' />
-                            </div>
-
-                        </div>
+                {/* Bar at the bottom: actions for members, Join for visitors */}
+                {me && (
+                    <div className="post-actions">
+                        <button type="button" onClick={vibeBtn} aria-pressed={isVibed} aria-label={`Like, ${totalVibes} so far`}>
+                            <img src={isVibed ? fullLikeSVG : vibeHeartSVG} alt="" />
+                            {totalVibes || "Like"}
+                        </button>
+                        <button type="button" onClick={startChatSesssion}><img src={chatSVG} alt="" />Chat</button>
+                        <button type="button" onClick={savePostBtn} aria-pressed={isSaved}>
+                            <img src={isSaved ? removeSave : saveSVG} alt="" />
+                            {isSaved ? "Saved" : "Save"}
+                        </button>
+                        <button type="button" onClick={sharePost}><img src={shareSVG} alt="" />Share</button>
                     </div>
-                </div>
+                )}
+                {me === null && (
+                    <div className="post-actions is-join">
+                        <p><strong>Feel the same?</strong>Join to like, reply or chat.</p>
+                        <button type="button" onClick={() => setJoining({ to: "any" })}>Join anonymously</button>
+                    </div>
+                )}
+                {joining && (
+                    <Suspense fallback={null}>
+                        <JoinPanel to={joining.to} returning={!!me} alert={props.alert} onJoined={onJoined} onClose={() => setJoining(null)} />
+                    </Suspense>
+                )}
             </div>
         </>
     )

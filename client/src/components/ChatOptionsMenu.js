@@ -1,10 +1,9 @@
 import { useRef, useState } from "react";
 import useDismiss from "./utils/useDismiss";
-import CoinIcon from "./Coins/CoinIcon";
 import { BlockIcon, MoreHorizontalIcon, TrashIcon, UnblockIcon } from "./icons";
 
-// "⋯" menu in the chat header. "Send coins" is in here only on phones (desktop shows its own button).
-function ChatOptionsMenu({ blocked, onSendCoins, onDelete, onBlock, onUnblock }) {
+// "⋯" menu in the chat header
+function ChatOptionsMenu({ blocked, onDelete, onBlock, onUnblock }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
   useDismiss(wrapRef, open, () => setOpen(false));
@@ -23,11 +22,6 @@ function ChatOptionsMenu({ blocked, onSendCoins, onDelete, onBlock, onUnblock })
 
       {open && (
         <div className="chat-options-menu" role="menu">
-          {!blocked && (
-            <button type="button" role="menuitem" className="chat-options-item chat-options-coins" onClick={pick(onSendCoins)}>
-              <CoinIcon size={18} /> Send coins
-            </button>
-          )}
           <button type="button" role="menuitem" className="chat-options-item" onClick={pick(onDelete)}>
             <TrashIcon />
             Delete chat

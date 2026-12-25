@@ -43,7 +43,7 @@ function Layout(props) {
   // A crash inside a page keeps the navbar, so people can still leave the page
   return (
     <>
-      <Navbar alert={props.alert} />
+      <Navbar />
       <ErrorBoundary resetKey={location.pathname}>
         <Outlet />
       </ErrorBoundary>
@@ -84,7 +84,7 @@ function App() {
     <PostState>
       <EchoState>
         <ChatsState>
-          <div className="position-fixed bottom-0 end-0 p-3" style={{ zIndex: 99999 }}>
+          <div className="position-fixed end-0 p-3" style={{ zIndex: 99999, bottom: "var(--bottom-bar)" }}>
             {
               alerts.map((alert) => {
                 return <ToastComponent key={alert.id} toastRef={toastRef} alert={alert} />

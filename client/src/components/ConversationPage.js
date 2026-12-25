@@ -27,9 +27,10 @@ import { fetchChatInfo } from "./Coins/coinApi";
 import ChatOptionsMenu from "./ChatOptionsMenu";
 import BlockUserModal from "./BlockUserModal";
 import DeleteChatComponent from "./DeleteChatComponent";
+import useGoBack from "./utils/useGoBack";
 import useStickToBottom from "./utils/useStickToBottom";
 import { blockUser, keepBlockedName, unblockUser } from "../utils/blockUser";
-import { AlertIcon, CloseIcon, InfoIcon } from "./icons";
+import { AlertIcon, ChevronLeftIcon, CloseIcon, InfoIcon } from "./icons";
 
 // When each chat partner's public key was last checked (this tab only)
 const keyCheckedAt = new Map();
@@ -39,6 +40,7 @@ const LIVE_CHECK_MS = 15 * 1000;
 
 function ConversationPage(props) {
   const { chatId } = useParams();
+  const goBack = useGoBack("/my-chats");
   const { ref: pageRef, follow } = useStickToBottom(chatId);
   const [showSendCoins, setShowSendCoins] = useState(false);
   const [showBlock, setShowBlock] = useState(false);
@@ -532,40 +534,31 @@ function ConversationPage(props) {
       {!isReceiverAvail && (<RecieverChatFlagAlert />)}
       <DeleteChatComponent deleteBtnRef={deleteBtnRef} selectedChatId={chatId} setSelectedChatId={afterChatDeleted} />
       <div ref={pageRef} className={`conversation-page ${blocked ? "is-blocked" : ""}`}>
-        <div className='content-wrapper'>
-          {/* Conversation Header */}
-          <div className="conversation-header mb-4">
-            <div className="conversation-avatar-col">
-              <div className="mennist-avatar-preview">
-                {userAvatar ? <Avatar avatar={userAvatar} size={64} className="conversation-avatar" /> : ""}
-              </div>
-              {blocked
-                ? <span className="tier-badge conversation-tier-badge blocked-badge">Blocked</span>
-                : userAvatar && <TierBadge tier={userAvatar.tier} edition={userAvatar.mythicEdition} className="conversation-tier-badge" />}
+        <header className="conversation-header">
+          <button type="button" className="back-btn" aria-label="Back" onClick={goBack}><ChevronLeftIcon size={24} /></button>
+          <div className="conversation-avatar">{userAvatar && <Avatar avatar={userAvatar} size={40} />}</div>
+          <div className="conversation-user-info">
+            <div>
+              <h1>{username}</h1>
+              {!blocked && userAvatar && <TierBadge tier={userAvatar.tier} edition={userAvatar.mythicEdition} className="is-small" />}
             </div>
-            <div className="conversation-user-info">
-              <h2 className="card-text mb-2">
-                {username}
-              </h2>
-              <h6 className="text-body-secondary mb-3">
-                Hope it's the opposite of your gender.
-              </h6>
-            </div>
-            <div className="conversation-actions">
-              {!blocked && (
-                <button type="button" className="coin-btn coin-btn-ghost conversation-send-coins" onClick={() => setShowSendCoins(true)}>
-                  <CoinIcon size={16} />
-                  <span>Send coins</span>
-                </button>
-              )}
-              <ChatOptionsMenu
-                blocked={blocked}
-                onSendCoins={() => setShowSendCoins(true)}
-                onDelete={openDeleteChat}
-                onBlock={() => setShowBlock(true)}
-                onUnblock={handleUnblock} />
-            </div>
+            {blocked ? <span className="is-blocked">Blocked</span> : <span>End-to-end encrypted</span>}
           </div>
+          <div className="conversation-actions">
+            {!blocked && (
+              <button type="button" className="coin-btn coin-btn-ghost conversation-send-coins" aria-label="Send coins" onClick={() => setShowSendCoins(true)}>
+                <CoinIcon size={18} />
+                <span>Send coins</span>
+              </button>
+            )}
+            <ChatOptionsMenu
+              blocked={blocked}
+              onDelete={openDeleteChat}
+              onBlock={() => setShowBlock(true)}
+              onUnblock={handleUnblock} />
+          </div>
+        </header>
+        <div className='content-wrapper'>
           {showBlock && (
             <BlockUserModal name={username} onConfirm={handleBlock} onClose={() => setShowBlock(false)} />
           )}

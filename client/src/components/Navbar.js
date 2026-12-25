@@ -1,4 +1,5 @@
-import SubmitButton from './SubmitButton'
+import AppNav from './AppNav'
+import useGoBack from './utils/useGoBack'
 import NotificationCenter from './utils/NotificationCenter';
 import NavCoins from './Coins/NavCoins';
 import MenuCoinsCard from './Coins/MenuCoinsCard';
@@ -6,11 +7,12 @@ import CoinsContext from '../context/coins/CoinsContext';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useState, useEffect, useContext } from 'react';
 import { db } from '../internalDatabase/db';
-import { LockIcon } from "./icons";
+import { ChevronLeftIcon, LockIcon } from "./icons";
 
-function Navbar(props) {
+function Navbar() {
     const navigate = useNavigate();
     const location = useLocation();
+    const goBack = useGoBack('/');
 
     const [moreOpen, setMoreOpen] = useState(false);
     // Visitors without an account in this browser get no post or notification buttons
@@ -22,8 +24,9 @@ function Navbar(props) {
 
     useEffect(() => {
         setMoreOpen(false);
+        // location.key also changes when someone joins without leaving the page
         db.keys.get("user-keypair").then((k) => setHasAccount(!!k?.chatId)).catch(() => {});
-    }, [location.pathname]);
+    }, [location.key]);
 
     const isSubmitPage = location.pathname === '/submit-secret';
 
@@ -35,6 +38,12 @@ function Navbar(props) {
         <nav className="navbar">
             <div className="container-fluid">
 
+                {hasAccount && location.pathname.startsWith('/post/') && (
+                    <button type="button" className="back-btn" aria-label="Back" onClick={goBack}>
+                        <ChevronLeftIcon size={24} />
+                    </button>
+                )}
+
                 <span
                     className="navbar-brand navbar-title mb-0 h1 px-2 py-3"
                     onClick={navigateToHome}
@@ -42,6 +51,8 @@ function Navbar(props) {
                     Mennist{""}
                     <span className="beta-badge">BETA</span>
                 </span>
+
+                {!isMinimalPage && hasAccount && <AppNav />}
 
                 {!isMinimalPage && hasAccount && (
                     <div className="navbar-actions">
@@ -67,7 +78,7 @@ function Navbar(props) {
                                     <MenuCoinsCard />
                                 </div>
                                 {!isSubmitPage && (
-                                    <SubmitButton alert={props.alert} menu />
+                                    <Link to="/submit-secret" className="btn submit-button navbar-new-post">+ Post</Link>
                                 )}
 
                                 <Link to="/veil?tab=privacy" className="navbar-privacy-link" onClick={() => setMoreOpen(false)}>

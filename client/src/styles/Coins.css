@@ -707,7 +707,7 @@
 .cut-steps li.is-current { color: var(--coin-fg); font-weight: 600; }
 .cut-steps li.is-current .cut-steps-bar { background: var(--coin-gold); }
 
-.conversation-actions { margin-left: auto; align-self: center; display: flex; align-items: center; gap: 8px; }
+.conversation-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 
 /* ---------- Vibe unlock ---------- */
 .vibe-unlock { display: flex; flex-direction: column; gap: 14px; }
@@ -748,8 +748,6 @@
     .shop-mythic { flex-direction: column; align-items: flex-start; }
     .wallet-balance-amount .pixel-number { font-size: 42px; }
     .nav-coin-chip { padding: 0 8px; min-height: 32px; }
-    /* Phones: "Send coins" moves into the ⋯ menu */
-    .conversation-send-coins { display: none; }
 }
 
 /* ---------- Coins received: navbar dot and corner card ---------- */
@@ -768,7 +766,7 @@
 .incoming-coins {
     position: fixed;
     right: max(16px, env(safe-area-inset-right, 0px));
-    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(16px + var(--bottom-bar));
     z-index: 1500;
     width: min(360px, calc(100vw - 32px));
     display: flex;
@@ -789,7 +787,7 @@
 .incoming-coins .transfer-request.is-compact { margin-top: 6px; }
 
 @media (max-width: 600px) {
-    .incoming-coins { left: 16px; right: 16px; width: auto; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+    .incoming-coins { left: 16px; right: 16px; width: auto; }
 }
 
 /* ---------- Coin transfers inside a chat ---------- */
@@ -952,10 +950,14 @@
         font-family: var(--font-head);
         font-size: 14px !important;
         font-weight: 600;
-        line-height: 1;
+        line-height: 40px;
         white-space: nowrap;
     }
 
+}
+/* Post is in the bar at the bottom on phones (AppNav.css) */
+@media (max-width: 860px) {
+    .navbar .navbar-new-post { display: none; }
 }
 
 /* ---------- Share your Ritzz ---------- */

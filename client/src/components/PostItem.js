@@ -55,7 +55,8 @@ function PostItem({ post }) {
           </div>
 
           <h5 className="card-title mb-0">
-            <Link to={`/post/${id}`}>{title}</Link>
+            {/* The card opens the post too: without this, Back needs two taps */}
+            <Link to={`/post/${id}`} onClick={(e) => e.stopPropagation()}>{title}</Link>
           </h5>
           {/* Paid: a tiny blurred preview. Free: the first photo or the video's poster, loaded when scrolled to. */}
           <div className="post-body-row">

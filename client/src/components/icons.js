@@ -1,4 +1,5 @@
 // Mennist's own icons (src/assets), as components that take the text colour (see .ui-icon in App.css)
+import { ReactComponent as Add } from "../assets/add_svg_icon.svg";
 import { ReactComponent as Alert } from "../assets/alert_svg.svg";
 import { ReactComponent as ArrowRight } from "../assets/right_arrow_svg.svg";
 import { ReactComponent as Attachment } from "../assets/attachment_svg.svg";
@@ -19,6 +20,7 @@ import { ReactComponent as FileSvg } from "../assets/file_svg.svg";
 import { ReactComponent as Flame } from "../assets/flame_svg.svg";
 import { ReactComponent as Gift } from "../assets/gift_svg.svg";
 import { ReactComponent as Heart } from "../assets/vibe_heart_full.svg";
+import { ReactComponent as Home } from "../assets/home_svg.svg";
 import { ReactComponent as ImageSvg } from "../assets/image_svg.svg";
 import { ReactComponent as Info } from "../assets/info_svg.svg";
 import { ReactComponent as Key } from "../assets/key_svg.svg";
@@ -50,6 +52,7 @@ const make = (Svg) => function Icon({ size = 18, className = "", ...rest }) {
   return <Svg className={`ui-icon ${className}`.trim()} width={size} height={size} focusable="false" {...a11y} {...rest} />;
 };
 
+export const AddIcon = make(Add);
 export const AlertIcon = make(Alert);
 export const ArrowRightIcon = make(ArrowRight);
 export const AttachmentIcon = make(Attachment);
@@ -70,6 +73,7 @@ export const FileIcon = make(FileSvg);
 export const FlameIcon = make(Flame);
 export const GiftIcon = make(Gift);
 export const HeartIcon = make(Heart);
+export const HomeIcon = make(Home);
 export const ImageIcon = make(ImageSvg);
 export const InfoIcon = make(Info);
 export const KeyIcon = make(Key);

@@ -32,8 +32,9 @@ const getOrCreateFingerprint = async () => {
   return fingerPrint;
 }
 
-// Make a new account, or log in to this browser's existing one
-export default function useSetupUser(alert) {
+// Make a new account, or log in to this browser's existing one.
+// Then opens the Veil page, or calls onDone(chatId) to stay on the page.
+export default function useSetupUser(alert, onDone) {
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
   const { loadPrivacy } = useContext(ChatsContext);
@@ -74,6 +75,7 @@ export default function useSetupUser(alert) {
       await loadPrivacy().catch(() => {});
 
       alert("You're now anonymous.", "success");
+      if (onDone) return onDone(data.chatId);
       setTimeout(() => {
         navigate("/veil");
       }, 1000);

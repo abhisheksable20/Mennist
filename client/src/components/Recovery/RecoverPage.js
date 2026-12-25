@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import FingerprintJS from "@fingerprintjs/fingerprintjs";
 import CoinsContext from "../../context/coins/CoinsContext";
 import ChatsContext from "../../context/chats/chatsContext";
@@ -26,6 +26,7 @@ const getFingerprint = async () => {
 // Enter a recovery key on a new device, then save the new key it gives back
 export default function RecoverPage(props) {
   const navigate = useNavigate();
+  const from = useLocation().state?.from; // the shared post they came from
   const coins = useContext(CoinsContext);
   const { loadPrivacy } = useContext(ChatsContext);
   const fileRef = useRef(null);
@@ -116,7 +117,7 @@ export default function RecoverPage(props) {
     }
     if (coins) coins.refreshWallet();
     if (props.alert) props.alert("Welcome back.", "success");
-    navigate("/");
+    navigate(from || "/", { replace: true });
   };
 
   if (newKey) {
@@ -160,7 +161,7 @@ export default function RecoverPage(props) {
   return (
     <main className="recover-page">
       <form className="recover-panel" onSubmit={submit}>
-        <Link to="/setup-user" className="recover-back">
+        <Link to={from || "/setup-user"} className="recover-back">
           <ChevronLeftIcon />
           Back
         </Link>

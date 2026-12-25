@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { db } from "../../internalDatabase/db";
 import CoinModal from "../Coins/CoinModal";
@@ -27,7 +27,7 @@ const readHiddenVeils = () => {
   Replies under a Vibe. Loaded only when scrolled near, and not at all when there are none.
   count and off come with the post, so they cost no request.
 */
-export default function Replies({ postId, ownerChatId, count = 0, off = false, alert, onReport }) {
+export default function Replies({ postId, ownerChatId, count = 0, off = false, alert, onReport, onJoin }) {
   const base = `${process.env.REACT_APP_API_URL}/posts/${postId}/replies`;
   const navigate = useNavigate();
   const [me, setMe] = useState(undefined); // chatId, or null for a visitor without an account
@@ -89,8 +89,7 @@ export default function Replies({ postId, ownerChatId, count = 0, off = false, a
 
   const failed = (err) => {
     if (err.response?.status === 401) {
-      alert("Please start a new session.", "alert");
-      navigate("/setup-user");
+      onJoin();
       return;
     }
     alert(err.response?.status === 400 ? "Something went wrong!" : err.response?.data?.message || "Something went wrong!", "alert");
@@ -230,7 +229,7 @@ export default function Replies({ postId, ownerChatId, count = 0, off = false, a
         <p className="replies-empty">{isOwner ? "Replies are off. Nobody can see or add them until you turn them on." : "Replies are turned off for this Vibe."}</p>
       )}
       {!isOff && me === null && (
-        <p className="replies-empty"><Link to="/setup-user">Create your Veil</Link> to read replies and add your own. No name or email needed.</p>
+        <p className="replies-empty"><button type="button" onClick={onJoin}>Create your Veil</button> to read replies and add your own. No name or email needed.</p>
       )}
       {!isOff && me && (
         <>
