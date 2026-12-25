@@ -67,7 +67,7 @@
 
 .not-found-content a {
     display: inline-block;
-    background: #22c55e;
+    background: var(--green-button);
     color: #fafafa;
     padding: 12px 22px;
     border-radius: 8px;
@@ -78,7 +78,7 @@
 }
 
 .not-found-content a:hover {
-    background: #16a34a;
+    background: var(--green-button-hover);
 }
 
 /* Mobile responsive */

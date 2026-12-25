@@ -111,7 +111,7 @@ function PostContent(props) {
     // Calculate the read time
     const calculateReadTime = (content) => {
         const words = totalWords(content);
-        const minutes = Math.floor(words / 200);
+        const minutes = Math.max(1, Math.floor(words / 200));
         return minutes;
     };
 
@@ -490,213 +490,207 @@ Share your own vibe on Mennist.`;
     return (
         <>
             <div className='container mt-5'>
-                {/* Post header section */}
-                <div className="post-header">
-                    <div className="post-header-main">
-                        <div className="post-header-meta">
-                            <p className="card-text my-1">
-                                <span className="text-body-secondary">
-                                    {convertTimestampToReadable(postData.timestamp)}
-                                </span>
+                <div className="post-column">
+                    {/* Post header section */}
+                    <div className="post-header">
+                        <div className="post-header-main">
+                            <div className="post-header-meta">
+                                <p className="card-text my-1">
+                                    <span className="text-body-secondary">
+                                        {convertTimestampToReadable(postData.timestamp)}
+                                    </span>
 
-                                <span className="text-body-secondary mx-3">
-                                    {"\u00B7"}
-                                </span>
+                                    <span className="text-body-secondary mx-2">
+                                        {"\u00B7"}
+                                    </span>
 
-                                <span className="text-body-secondary">
-                                    {`${calculateReadTime(body)} min read`}
-                                </span>
-                            </p>
+                                    <span className="text-body-secondary">
+                                        {`${calculateReadTime(body)} min read`}
+                                    </span>
+                                </p>
+                            </div>
+
+                            <h1 className="post-title">
+                                {postData.title}
+                            </h1>
                         </div>
 
-                        {/* Green dash */}
-                        <div className="card-accent mt-4" />
-
-                        <h2 className="post-title mt-4">
-                            {postData.title}
-                        </h2>
-                    </div>
-
-                    {/* Avatar at the far right */}
-                    <div className="post-header-avatar">
-                        <div className="mennist-avatar-preview">
-                            {userAvatar ? <Avatar avatar={userAvatar} size={64} /> : ""}
+                        {/* Avatar at the far right */}
+                        <div className="post-header-avatar">
+                            <div className="mennist-avatar-preview">
+                                {userAvatar ? <Avatar avatar={userAvatar} size={64} /> : ""}
+                            </div>
+                            {userAvatar && <TierBadge tier={userAvatar.tier} edition={userAvatar.mythicEdition} className="post-tier-badge" />}
                         </div>
-                        {userAvatar && <TierBadge tier={userAvatar.tier} edition={userAvatar.mythicEdition} className="post-tier-badge" />}
                     </div>
-                </div>
-                <div className="post-divider"></div>
+                    <div className="post-divider"></div>
 
-                {/* Adult content warning */}
-                {postData.isAdult && (
-                    <div className="adult-content-wrapper">
-                        <div className="adult-content-warning">
-                            <img src={alertSVG} alt="Warning" width={24} height={24} />
-                            <div>
-                                <strong>Adult content</strong>
-                                <p>This post is marked 18+. Read at your discretion.</p>
+                    {/* Adult content warning */}
+                    {postData.isAdult && (
+                        <div className="adult-content-wrapper">
+                            <div className="adult-content-warning">
+                                <img src={alertSVG} alt="Warning" width={24} height={24} />
+                                <div>
+                                    <strong>Adult content</strong>
+                                    <p>This post is marked 18+. Read at your discretion.</p>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                )}
+                    )}
 
-                {/* Post body section */}
-                <div className='my-4'>
-                    <p className='post-content fs-5'>{body}</p>
+                    {/* Post body section */}
+                    <div className='my-4'>
+                        <p className='post-content'>{body}</p>
 
-                    {photoUrls.length > 0 && (
-                        <div className={`post-photos is-${photoUrls.length}`}>
-                            {photoUrls.map((url, i) => (
-                                <button key={url} type="button" onClick={() => setViewing(i)} aria-label={`Open photo ${i + 1}`}>
-                                    <img src={url} alt={`${i + 1} of ${photoUrls.length}`} loading="lazy" decoding="async" />
+                        {photoUrls.length > 0 && (
+                            <div className={`post-photos is-${photoUrls.length}`}>
+                                {photoUrls.map((url, i) => (
+                                    <button key={url} type="button" onClick={() => setViewing(i)} aria-label={`Open photo ${i + 1}`}>
+                                        <img src={url} alt={`${i + 1} of ${photoUrls.length}`} loading="lazy" decoding="async" />
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                        {video && (
+                            // Nothing downloads until play is pressed; the poster is a small WebP
+                            <video className="post-video" src={video.url} poster={video.poster} controls playsInline
+                                preload="none" style={{ aspectRatio: `${video.w} / ${video.h}` }} />
+                        )}
+                        {viewing !== null && (
+                            <PhotoViewer urls={photoUrls} index={viewing} setIndex={setViewing} onClose={() => setViewing(null)} />
+                        )}
+
+                        {paid === "error" && (
+                            <div className="post-paywall">
+                                <p>Couldn't load the rest of this post.</p>
+                                <button type="button" className="coin-btn coin-btn-ghost post-unlock-btn"
+                                    onClick={() => { setPaid(null); setPaidTry((n) => n + 1); }}>
+                                    Try again
                                 </button>
-                            ))}
+                            </div>
+                        )}
+                        {paid === "locked" && (
+                            <div className="post-paywall">
+                                {postData.blur && (
+                                    <div className="post-cover is-locked">
+                                        <img src={postData.blur} alt="" />
+                                        <span className="post-cover-count">
+                                            {postData.video ? `Video · ${formatSeconds(postData.video.seconds)}` : `${postData.photos} ${postData.photos === 1 ? "photo" : "photos"}`}
+                                        </span>
+                                    </div>
+                                )}
+                                <p>Read the rest{postData.video ? " and watch the video" : postData.photos ? ` and see ${postData.photos === 1 ? "the photo" : `all ${postData.photos} photos`}` : ""}.</p>
+                                <button type="button" className="coin-btn coin-btn-primary post-unlock-btn"
+                                    onClick={() => coins && coins.wallet ? setShowUnlock(true) : signedOut()}>
+                                    <CoinIcon size={16} /> Unlock for {postData.price}
+                                </button>
+                                {postData.unlocks > 0 && <small className="text-body-secondary">{postData.unlocks} unlocked this</small>}
+                            </div>
+                        )}
+                    </div>
+                    {showUnlock && (
+                        <PostUnlockModal postId={id} price={postData.price} onClose={() => setShowUnlock(false)}
+                            onSignedOut={signedOut}
+                            onUnlocked={(saved) => { setPaid(saved); setShowUnlock(false); }} />
+                    )}
+                    {/* Post vibe check section */}
+                    <div className="vibe-check">
+                        <div className="vibe-check-title">
+                            Vibe check
                         </div>
-                    )}
-                    {video && (
-                        // Nothing downloads until play is pressed; the poster is a small WebP
-                        <video className="post-video" src={video.url} poster={video.poster} controls playsInline
-                            preload="none" style={{ aspectRatio: `${video.w} / ${video.h}` }} />
-                    )}
-                    {viewing !== null && (
-                        <PhotoViewer urls={photoUrls} index={viewing} setIndex={setViewing} onClose={() => setViewing(null)} />
-                    )}
 
-                    {paid === "error" && (
-                        <div className="post-paywall">
-                            <p>Couldn't load the rest of this post.</p>
-                            <button type="button" className="coin-btn coin-btn-ghost post-unlock-btn"
-                                onClick={() => { setPaid(null); setPaidTry((n) => n + 1); }}>
-                                Try again
+                        <div className="vibe-options">
+
+                            <button
+                                className={`vibe-option ${postVibe === "funny" ? "active" : ""} ${isVibeLocked("funny") ? "is-locked" : ""}`}
+                                onClick={() => postVibeCheckBtn("funny")}>
+                                <img src={funnySVG} alt="Funny_Icon" />
+                                {" "}
+                                Funny
+                                <small>{getPostVibeCount("funny")}</small>
+                                {isVibeLocked("funny") && <VibeLock />}
+                            </button>
+
+                            <button
+                                className={`vibe-option ${postVibe === "relatable" ? "active" : ""} ${isVibeLocked("relatable") ? "is-locked" : ""}`}
+                                onClick={() => postVibeCheckBtn("relatable")}>
+                                <img src={relatableSVG} alt="Relatable_Icon" />
+                                {" "}
+                                Relatable
+                                <small>{getPostVibeCount("relatable")}</small>
+                                {isVibeLocked("relatable") && <VibeLock />}
+                            </button>
+
+                            <button
+                                className={`vibe-option ${postVibe === "emotional" ? "active" : ""} ${isVibeLocked("emotional") ? "is-locked" : ""}`}
+                                onClick={() => postVibeCheckBtn("emotional")}>
+                                <img src={emotionalSVG} alt="Emotional_Icon" />
+                                {" "}
+                                Emotional
+                                <small>{getPostVibeCount("emotional")}</small>
+                                {isVibeLocked("emotional") && <VibeLock />}
+                            </button>
+
+                            <button
+                                className={`vibe-option ${postVibe === "wholesome" ? "active" : ""} ${isVibeLocked("wholesome") ? "is-locked" : ""}`}
+                                onClick={() => postVibeCheckBtn("wholesome")}>
+                                <img src={wholesomeSVG} alt="Wholesome_Icon" />
+                                {" "}
+                                Wholesome
+                                <small>{getPostVibeCount("wholesome")}</small>
+                                {isVibeLocked("wholesome") && <VibeLock />}
+                            </button>
+
+                            <button
+                                className={`vibe-option vibe-option-alert ${postVibe === "sad" ? "active" : ""} ${isVibeLocked("sad") ? "is-locked" : ""}`}
+                                onClick={() => postVibeCheckBtn("sad")}>
+                                <img src={sadSVG} alt="Sad_Icon" />
+                                {" "}
+                                Sad
+                                <small>{getPostVibeCount("sad")}</small>
+                                {isVibeLocked("sad") && <VibeLock />}
+                            </button>
+                            <button
+                                className={`vibe-option vibe-option-alert ${postVibe === "toxic" ? "active" : ""} ${isVibeLocked("toxic") ? "is-locked" : ""}`}
+                                onClick={() => postVibeCheckBtn("toxic")}>
+                                <img src={toxicSVG} alt="Toxic_Icon" />
+                                {" "}
+                                Toxic
+                                <small>{getPostVibeCount("toxic")}</small>
+                                {isVibeLocked("toxic") && <VibeLock />}
+                            </button>
+                            <button
+                                className={`vibe-option vibe-option-alert ${postVibe === "racist" ? "active" : ""} ${isVibeLocked("racist") ? "is-locked" : ""}`}
+                                onClick={() => postVibeCheckBtn("racist")}>
+                                <img src={racistSVG} alt="Racist_Icon" />
+                                {" "}
+                                Racist
+                                <small>{getPostVibeCount("racist")}</small>
+                                {isVibeLocked("racist") && <VibeLock />}
                             </button>
                         </div>
-                    )}
-                    {paid === "locked" && (
-                        <div className="post-paywall">
-                            {postData.blur && (
-                                <div className="post-cover is-locked">
-                                    <img src={postData.blur} alt="" />
-                                    <span className="post-cover-count">
-                                        {postData.video ? `Video · ${formatSeconds(postData.video.seconds)}` : `${postData.photos} ${postData.photos === 1 ? "photo" : "photos"}`}
-                                    </span>
-                                </div>
-                            )}
-                            <p>Read the rest{postData.video ? " and watch the video" : postData.photos ? ` and see ${postData.photos === 1 ? "the photo" : `all ${postData.photos} photos`}` : ""}.</p>
-                            <button type="button" className="coin-btn coin-btn-primary post-unlock-btn"
-                                onClick={() => coins && coins.wallet ? setShowUnlock(true) : signedOut()}>
-                                <CoinIcon size={16} /> Unlock for {postData.price}
-                            </button>
-                            {postData.unlocks > 0 && <small className="text-body-secondary">{postData.unlocks} unlocked this</small>}
-                        </div>
-                    )}
-                </div>
-                {showUnlock && (
-                    <PostUnlockModal postId={id} price={postData.price} onClose={() => setShowUnlock(false)}
-                        onSignedOut={signedOut}
-                        onUnlocked={(saved) => { setPaid(saved); setShowUnlock(false); }} />
-                )}
-                {/* Post vibe check section */}
-                <div className="vibe-check">
-                    <div className="vibe-check-title">
-                        VIBE CHECK
                     </div>
-
-                    <div className="vibe-options">
-
-                        <button
-                            className={`vibe-option ${postVibe === "funny" ? "active" : ""} ${isVibeLocked("funny") ? "is-locked" : ""}`}
-                            onClick={() => postVibeCheckBtn("funny")}>
-                            <img src={funnySVG} alt="Funny_Icon" />
-                            {" "}
-                            Funny
-                            <small>{getPostVibeCount("funny")}</small>
-                            {isVibeLocked("funny") && <VibeLock />}
-                        </button>
-
-                        <button
-                            className={`vibe-option ${postVibe === "relatable" ? "active" : ""} ${isVibeLocked("relatable") ? "is-locked" : ""}`}
-                            onClick={() => postVibeCheckBtn("relatable")}>
-                            <img src={relatableSVG} alt="Relatable_Icon" />
-                            {" "}
-                            Relatable
-                            <small>{getPostVibeCount("relatable")}</small>
-                            {isVibeLocked("relatable") && <VibeLock />}
-                        </button>
-
-                        <button
-                            className={`vibe-option ${postVibe === "emotional" ? "active" : ""} ${isVibeLocked("emotional") ? "is-locked" : ""}`}
-                            onClick={() => postVibeCheckBtn("emotional")}>
-                            <img src={emotionalSVG} alt="Emotional_Icon" />
-                            {" "}
-                            Emotional
-                            <small>{getPostVibeCount("emotional")}</small>
-                            {isVibeLocked("emotional") && <VibeLock />}
-                        </button>
-
-                        <button
-                            className={`vibe-option ${postVibe === "wholesome" ? "active" : ""} ${isVibeLocked("wholesome") ? "is-locked" : ""}`}
-                            onClick={() => postVibeCheckBtn("wholesome")}>
-                            <img src={wholesomeSVG} alt="Wholesome_Icon" />
-                            {" "}
-                            Wholesome
-                            <small>{getPostVibeCount("wholesome")}</small>
-                            {isVibeLocked("wholesome") && <VibeLock />}
-                        </button>
-
-                        <button
-                            className={`vibe-option vibe-option-alert ${postVibe === "sad" ? "active" : ""} ${isVibeLocked("sad") ? "is-locked" : ""}`}
-                            onClick={() => postVibeCheckBtn("sad")}>
-                            <img src={sadSVG} alt="Sad_Icon" />
-                            {" "}
-                            Sad
-                            <small>{getPostVibeCount("sad")}</small>
-                            {isVibeLocked("sad") && <VibeLock />}
-                        </button>
-                        <button
-                            className={`vibe-option vibe-option-alert ${postVibe === "toxic" ? "active" : ""} ${isVibeLocked("toxic") ? "is-locked" : ""}`}
-                            onClick={() => postVibeCheckBtn("toxic")}>
-                            <img src={toxicSVG} alt="Toxic_Icon" />
-                            {" "}
-                            Toxic
-                            <small>{getPostVibeCount("toxic")}</small>
-                            {isVibeLocked("toxic") && <VibeLock />}
-                        </button>
-                        <button
-                            className={`vibe-option vibe-option-alert ${postVibe === "racist" ? "active" : ""} ${isVibeLocked("racist") ? "is-locked" : ""}`}
-                            onClick={() => postVibeCheckBtn("racist")}>
-                            <img src={racistSVG} alt="Racist_Icon" />
-                            {" "}
-                            Racist
-                            <small>{getPostVibeCount("racist")}</small>
-                            {isVibeLocked("racist") && <VibeLock />}
-                        </button>
-                    </div>
-                </div>
-                {/* A paid post's replies could give its story away, so they open with it */}
-                {postData.chatId && (!postData.price || unlocked?.content) && (
-                    <Replies key={id} postId={id} ownerChatId={postData.chatId} count={postData.replyCount} off={!!postData.repliesOff}
-                        alert={props.alert} onReport={openReport} />
-                )}
-                {/* Divider */}
-                <div className="post-divider mt-5"></div>
-                {/* Report Post section */}
-                <div className='d-flex justify-content-between align-items-center mt-4'>
-                    <p className='text-body-secondary'>Report this post</p>
-                    <button type="button" className="btn report-btn d-flex align-items-center justify-content-center gap-2" onClick={() => openReport(null)}>
-                        <img src={reportPost} alt="Report Posts Icon" width="24px" height="24px" />
-                        {" "}
-                        Report
+                    {/* A paid post's replies could give its story away, so they open with it */}
+                    {postData.chatId && (!postData.price || unlocked?.content) && (
+                        <Replies key={id} postId={id} ownerChatId={postData.chatId} count={postData.replyCount} off={!!postData.repliesOff}
+                            alert={props.alert} onReport={openReport} />
+                    )}
+                    {/* Divider */}
+                    <div className="post-divider mt-5"></div>
+                    <button type="button" className="report-btn" onClick={() => openReport(null)}>
+                        <img src={reportPost} alt="" width="18" height="18" />
+                        Report this post
                     </button>
+                    {vibeToUnlock && (
+                        <VibeUnlockModal
+                            vibe={vibeToUnlock}
+                            owned={ownedVibes || []}
+                            onClose={() => setVibeToUnlock(null)}
+                            onUnlocked={onVibeUnlocked}
+                        />
+                    )}
+                    <ReportPostComponent reportBtnRef={reportBtnRef} postId={id} chatId={postData.chatId} reply={reportedReply} alert={props.alert} />
                 </div>
-                {vibeToUnlock && (
-                    <VibeUnlockModal
-                        vibe={vibeToUnlock}
-                        owned={ownedVibes || []}
-                        onClose={() => setVibeToUnlock(null)}
-                        onUnlocked={onVibeUnlocked}
-                    />
-                )}
-                <ReportPostComponent reportBtnRef={reportBtnRef} postId={id} chatId={postData.chatId} reply={reportedReply} alert={props.alert} />
                 {/* Show more posts section */}
                 <ShowSimilarPosts similarPosts={similarPosts} isLoading={isSimilarPostsLoading} />
                 {/* Post footer section */}

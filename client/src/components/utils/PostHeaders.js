@@ -37,15 +37,11 @@ function PostHeaders(props) {
     return (
         <div className="posts-heading">
             <div className="posts-heading-content">
-                <h6 className="special-text">{splText}</h6>
+                <p className="posts-heading-label">{splText}</p>
 
-                <h2 className="card-text">
-                    {heading}
-                </h2>
+                <h1>{heading}</h1>
 
-                <h6 className="text-body-secondary mb-4">
-                    {subHeading}
-                </h6>
+                <p>{subHeading}</p>
             </div>
 
             <div className="posts-heading-avatar">

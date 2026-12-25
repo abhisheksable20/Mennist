@@ -13,7 +13,7 @@
 .home-chat-btn {
     font-family: 'Poppins', sans-serif;
     color: #FAFAFA;
-    background: #22C55E;
+    background: var(--green-button);
     bottom: 40px;
     right: 40px;
     border-radius: 50px;
@@ -24,7 +24,7 @@
 
 .home-chat-btn:hover {
     color: #FAFAFA;
-    background: #16A34A;
+    background: var(--green-button-hover);
 }
 
 /* ---------- Chat list ---------- */
@@ -787,7 +787,7 @@
     height: 42px;
     border: none;
     border-radius: 50%;
-    background: #22C55E;
+    background: var(--green-button);
     color: black;
     display: flex;
     align-items: center;
@@ -797,7 +797,7 @@
 }
 
 .send-btn:disabled {
-    background-color: #16A34A;
+    background-color: var(--green-button);
     color: #FAFAFA;
 }
 
@@ -809,7 +809,7 @@
 }
 
 .send-btn:hover {
-    background-color: #16A34A;
+    background-color: var(--green-button-hover);
     transform: scale(1.05);
 }
 

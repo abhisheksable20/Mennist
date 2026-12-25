@@ -88,7 +88,7 @@ function BlockedUsersPage(props) {
     <>
       {people === null && <ChatLoading />}
       <div className="container my-5">
-        <PostHeaders splText={"PRIVATE CHATS"} heading={"Blocked users"} subHeading={"People you block can't message you, send you coins or start a new chat. They aren't told."} />
+        <PostHeaders splText={"Private chats"} heading={"Blocked users"} subHeading={"People you block can't message you, send you coins or start a new chat. They aren't told."} />
 
         {people && people.length === 0 && <p className="blocked-empty">You haven't blocked anyone.</p>}
         {people && people.length > 0 && (

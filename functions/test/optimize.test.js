@@ -139,6 +139,7 @@ const coins = require(ROOT + "/coins/coinService");
   assert.strictEqual((await db.ref(`echoMatches/C/${job.d.echoId}/matches`).get()).val().length, 2);
   r = await call("GET", "/echoes/" + job.d.echoId, null, "C"); assert.strictEqual(r.body.status, "completed");
   r = await call("GET", "/echoes", null, "C"); assert.strictEqual(r.body.echoesData.length, 1);
+  assert.strictEqual(r.body.echoesData[0].matchCount, 2, "the card shows how many matched");
   r = await call("GET", "/echoes/echo/a%2Fb", null, "C"); assert.strictEqual(r.status, 400);
   console.log("ok echo feed + matching");
 

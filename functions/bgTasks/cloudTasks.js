@@ -22,6 +22,8 @@ const markEchoCompleted = async (userId, echoId, matches) => {
   await db.ref().update({
     [`echoMatches/${userId}/${echoId}`]: {status: "completed", completedAt: Date.now(), matches},
     [`echoes/${userId}/${echoId}/status`]: "completed",
+    // Shown on the echo's card, so the list needs no extra reads
+    [`echoes/${userId}/${echoId}/matchCount`]: matches.length,
   });
 };
 

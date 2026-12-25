@@ -43,7 +43,7 @@ function EchoesComponent(props) {
 
     return (
         <div className="container my-5 posts-container">
-            <PostHeaders splText={"LATEST ECHOES"} heading={"Share Your Echo, Secretly!"} subHeading={"Your dreams, your stories."}/>
+            <PostHeaders splText={"Latest Echoes"} heading={"Share Your Echo, Secretly!"} subHeading={"Your dreams, your stories."}/>
 
             {/* Echo Items */}
             {loading && echoes.length === 0 ? (
@@ -55,7 +55,7 @@ function EchoesComponent(props) {
                     text="Leave an echo and you might find someone thinking the same thing."
                 />
             ) : (
-                <div className="row gx-4 gx-sm-5 gy-5">
+                <div className="row g-3 g-sm-4">
                     {echoes.map(echo => (
                         <EchoPostItem key={echo.id} echo={echo} />
                     ))}

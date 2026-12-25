@@ -8,8 +8,6 @@ function PostContentSkeleton() {
                 <div className="post-loading-header-main">
                     <div className="post-skeleton post-skeleton-meta" />
 
-                    <div className="post-skeleton post-skeleton-accent" />
-
                     <div className="post-skeleton post-skeleton-title" />
                     <div className="post-skeleton post-skeleton-title-short" />
                 </div>

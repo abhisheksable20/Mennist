@@ -1,6 +1,6 @@
 
 .post-loading {
-    max-width: 900px;
+    max-width: 704px; /* the 680px post column plus the container's padding */
     padding-bottom: 100px;
     color: #FAFAFA;
 }
@@ -41,14 +41,7 @@
 .post-skeleton-meta {
     width: 190px;
     height: 15px;
-    margin-bottom: 28px;
-}
-
-.post-skeleton-accent {
-    width: 30px;
-    height: 3px;
-    margin-bottom: 28px;
-    background: #245C35;
+    margin-bottom: 16px;
 }
 
 .post-skeleton-title {
@@ -74,17 +67,12 @@
 .post-loading-divider {
     width: 100%;
     height: 1px;
-    margin-top: 50px;
-    background: linear-gradient(
-        to right,
-        transparent,
-        #454545,
-        transparent
-    );
+    margin-top: 24px;
+    background: #262626;
 }
 
 .post-loading-content {
-    margin: 48px 0;
+    margin: 24px 0;
 }
 
 .post-skeleton-line {
@@ -105,9 +93,10 @@
 }
 
 .post-loading-vibes {
-    padding: 24px 16px;
-    background: #171717;
-    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid #262626;
+    background: #141414;
+    border-radius: 16px;
 }
 
 .post-skeleton-vibe-heading {

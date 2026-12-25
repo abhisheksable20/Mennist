@@ -121,13 +121,13 @@ function Posts(props) {
     return (
         <div className="container my-5 posts-container">
 
-            <PostHeaders splText={"LATEST VIBES"} heading={"Share Your Vibe, Secretly!"} subHeading={"Speak freely, stay anonymous."} />
+            <PostHeaders splText={"Latest Vibes"} heading={"Share Your Vibe, Secretly!"} subHeading={"Speak freely, stay anonymous."} />
 
             <PostingCard />
 
             {/* Nav Pills */}
             <div className='mb-4'>
-                <ul className="nav nav-pills gap-3">
+                <ul className="nav nav-pills gap-2 gap-sm-3">
                     <li className="nav-item">
                         <button
                             className={`nav-link feed-tab rounded-pill px-4 ${activeBtn === 0 ? "active" : ""}`}
@@ -149,7 +149,7 @@ function Posts(props) {
             {
                 loading && posts.length === 0 ? (<Spinner />) :
                     (
-                        <div className="row gx-4 gx-sm-5 gy-5">
+                        <div className="row g-3 g-sm-4">
                             {!loading && posts.length === 0 ? (
                                 <NoContent svgType={1} title={"TOO QUIET IN HERE"} text={"Tell the story nobody knows about."} />
                             ) : (

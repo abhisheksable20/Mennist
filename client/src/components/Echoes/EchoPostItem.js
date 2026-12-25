@@ -1,41 +1,29 @@
-import { useNavigate } from 'react-router-dom';
+import '../../styles/Echo.css'
+import { Link } from 'react-router-dom';
 import { convertTimestampToReadable } from '../../dataProcessing/dataProcessing';
+import { echoStatus } from '../../utils/echoStatus';
+import { ChevronRightIcon } from '../icons';
 
-function EchoPostItem(props) {
-    const navigate = useNavigate();
-    const { timestamp, echo, status, id } = props.echo
+function EchoPostItem({ echo: { id, timestamp, echo, status, matchCount } }) {
+    const { tone, label, hint } = echoStatus(status, matchCount);
 
     return (
         <div className="col-12 col-md-6 col-lg-4">
-            <div className="card h-100">
-                <div
-                    className="card-body d-flex flex-column"
-                    onClick={() => navigate(`/echoes/${id}`)}>
-                    {/* Green dash */}
-                    <div className="card-accent mt-2" />
+            <Link className="card post-card echo-card h-100" to={`/echoes/${id}`}>
+                <div className="card-body d-flex flex-column">
+                    <div className="d-flex justify-content-between align-items-center mb-2">
+                        <span className={`echo-status ${tone}`}>{label}</span>
+                        <small className="post-meta">{convertTimestampToReadable(timestamp)}</small>
+                    </div>
 
-                    {/* Content */}
-                    <p className="card-text" style={{ color: "#FAFAFA" }}>
-                        {echo.length > 100 ?
-                            echo.substring(0, 150) + "..." :
-                            echo
-                        }
-                    </p>
+                    <p className="card-text echo-excerpt">{echo}</p>
 
-                    {/* Footer */}
-                    <div className='d-flex justify-content-between mt-auto'>
-                        {/* Display date when the post was uploaded */}
-                        <p className="card-text my-1"><small className="text-body-secondary">{convertTimestampToReadable(timestamp)}</small></p>
-                        <p className="card-text my-1"><small style={{
-                            color: status === "completed"
-                                ? "#22C55E"
-                                : status === "failed"
-                                    ? "#D0342C"
-                                    : "#A3A3A3"
-                        }}>{status.charAt(0).toUpperCase() + status.slice(1)}</small></p>
+                    <div className="post-footer mt-auto">
+                        {hint}
+                        <ChevronRightIcon size={16} className="ms-auto" />
                     </div>
                 </div>
-            </div>
+            </Link>
         </div>
     )
 }

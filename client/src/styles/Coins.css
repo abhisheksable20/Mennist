@@ -166,8 +166,8 @@
 .coin-btn:focus-visible { outline: 2px solid var(--coin-fg); outline-offset: 2px; }
 .coin-btn:disabled { opacity: .5; cursor: not-allowed; }
 
-.coin-btn-primary { background: var(--coin-green); color: #FFFFFF; }
-.coin-btn-primary:hover:not(:disabled) { background: var(--coin-green-hover); color: #FFFFFF; }
+.coin-btn-primary { background: var(--green-button); color: #FFFFFF; }
+.coin-btn-primary:hover:not(:disabled) { background: var(--green-button-hover); color: #FFFFFF; }
 
 .coin-btn-ghost { background: var(--coin-raised); border-color: var(--coin-hover); color: var(--coin-fg); }
 .coin-btn-ghost:hover:not(:disabled) { border-color: #4A4A4A; color: var(--coin-fg); }
@@ -729,7 +729,7 @@
 .vibe-unlock-item.is-target { background: #10233A; border: 2px solid var(--tier-rare); font-weight: 600; }
 
 /* Locked vibes on a post */
-.vibe-option.is-locked { opacity: .75; border-style: dashed !important; }
+.vibe-option.is-locked { border-style: dashed !important; }
 .vibe-option .vibe-lock { margin-left: 6px; vertical-align: -1px; color: var(--coin-muted); }
 
 /* ---------- Veil editor: premium tab ---------- */

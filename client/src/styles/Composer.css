@@ -175,8 +175,8 @@
     min-height: 48px;
     padding: 0 22px;
     border-radius: 12px;
-    border: 1px solid #22C55E;
-    background: #22C55E;
+    border: 1px solid var(--green-button);
+    background: var(--green-button);
     color: #FFFFFF;
     display: flex;
     align-items: center;
@@ -189,7 +189,7 @@
     box-shadow: 0 6px 20px rgba(34, 197, 94, .25);
     transition: background-color .15s;
 }
-.composer-post:hover:not(:disabled) { background: #16A34A; border-color: #16A34A; }
+.composer-post:hover:not(:disabled) { background: var(--green-button-hover); border-color: var(--green-button-hover); }
 .composer-post:focus-visible { outline: 2px solid #FAFAFA; outline-offset: 2px; }
 .composer-post:disabled { background: #262626; border-color: #333333; color: #8A8A8A; box-shadow: none; cursor: not-allowed; }
 

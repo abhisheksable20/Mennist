@@ -42,9 +42,9 @@
 .reply-count { width: 62px; text-align: right; font-variant-numeric: tabular-nums; }
 .reply-send {
     display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border: 0; border-radius: 10px;
-    background: #22C55E; color: #052E16; font-size: 14px; font-weight: 600;
+    background: var(--green-button); color: #FFFFFF; font-size: 14px; font-weight: 600;
 }
-.reply-send:hover:not(:disabled) { background: #4ADE80; }
+.reply-send:hover:not(:disabled) { background: var(--green-button-hover); }
 .reply-send:disabled { background: #1F1F1F; color: #7A7A7A; }
 .reply-quote { margin: 4px 0 14px; padding: 12px; border-radius: 12px; background: #1F1F1F; font-size: 13px; color: #A3A3A3; }
 .reply-quote b { color: #EDEDED; }

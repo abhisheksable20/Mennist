@@ -10,6 +10,7 @@ import { db } from '../../internalDatabase/db'
 import "../../styles/Echo.css"
 import CoinsContext from '../../context/coins/CoinsContext';
 import CoinIcon from '../Coins/CoinIcon';
+import { echoStatus } from '../../utils/echoStatus';
 import RematchConfirmModal from '../Coins/RematchConfirmModal';
 import { coinError, rematchEcho } from '../Coins/coinApi';
 
@@ -167,6 +168,8 @@ function EchoContent(props) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [processing, id]);
 
+    const status = echoStatus(echoData.status, matchingEchoes.length || echoData.matchCount || 0);
+
     let rematchLabel = null;
     if (isMatching) {
         rematchLabel = "Matching...";
@@ -195,15 +198,7 @@ function EchoContent(props) {
                     <p className="card-text my-1">
                         <span className='text-body-secondary'>{convertTimestampToReadable(echoData.timestamp)}</span>
                         <span className="text-body-secondary mx-3">{`\u00B7`}</span>
-                        <span style={{
-                            color: echoData.status === "completed"
-                                ? "#22C55E"
-                                : echoData.status === "failed"
-                                    ? "#D0342C"
-                                    : "#A3A3A3"
-                        }}>
-                            {echoData.status.charAt(0).toUpperCase() + echoData.status.slice(1)}
-                        </span>
+                        <span className={`echo-status ${status.tone}`}>{status.label}</span>
                     </p>
 
                     <div className="echo-rematch">
@@ -224,15 +219,12 @@ function EchoContent(props) {
                     </div>
                 </div>
 
-                {/* Green dash */}
-                <div className="card-accent mt-4" />
-
                 {/* Divider */}
                 <div className="post-divider"></div>
 
                 {/* Post body section */}
                 <div className='my-5'>
-                    <p className='post-content fs-5'>{echoData.echo}</p>
+                    <p className='post-content'>{echoData.echo}</p>
                 </div>
 
                 {/* Divider */}
