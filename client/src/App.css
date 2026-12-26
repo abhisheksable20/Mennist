@@ -479,6 +479,17 @@ body {
   margin: 0 auto;
 }
 
+.similar-posts-section { margin: 48px 0 200px; }
+
+/* From tablets up: as wide as the post, two cards in a row, a left-over card takes the full row */
+@media (min-width: 768px) {
+  .similar-posts-section { max-width: 680px; margin: 48px auto 0; }
+  .similar-posts-section h4 { margin-bottom: 16px !important; font-size: 20px; }
+  .similar-posts-section .row { --bs-gutter-x: 16px; --bs-gutter-y: 16px; }
+  .similar-posts-section .row > * { width: 50%; }
+  .similar-posts-section .row > :last-child:nth-child(odd) { width: 100%; }
+}
+
 .post-column .post-title {
   margin: 10px 0 0;
   font-size: 32px;

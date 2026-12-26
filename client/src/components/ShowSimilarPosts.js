@@ -4,7 +4,7 @@ import PostItem from './PostItem'
 function ShowSimilarPosts(props) {
     const { similarPosts, isLoading } = props;
     return (
-        <div className="mt-5 similar-posts-section" style={{ marginBottom: '200px' }}>
+        <div className="similar-posts-section">
             {isLoading ? (
                 <>
                     <h4 className="post-title mb-4">Similar Posts</h4>
