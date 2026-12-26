@@ -135,8 +135,8 @@ function ReportPostComponent(props) {
               </div>
             </div>
             <div className="d-flex modal-footer">
-              <button ref={closeReportRef} type="button" className="btn w-50" data-bs-dismiss="modal" style={{ background: "#FAFAFA", color: "#0D0D0D" }}>Close</button>
-              <button type="button" className="btn w-50" style={{ background: "#D0342C", color: "#FAFAFA" }} onClick={reportPost} disabled={isDisable}>Submit Report</button>
+              <button ref={closeReportRef} type="button" className="btn w-50" data-bs-dismiss="modal" style={{ background: "var(--text)", color: "var(--bg)" }}>Close</button>
+              <button type="button" className="btn w-50" style={{ background: "var(--red)", color: "var(--text)" }} onClick={reportPost} disabled={isDisable}>Submit Report</button>
             </div>
           </div>
         </div>

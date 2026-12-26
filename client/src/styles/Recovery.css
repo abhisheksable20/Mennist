@@ -24,11 +24,11 @@
     gap: 8px;
     min-height: 48px;
     padding: 0 22px;
-    border-radius: 14px;
-    background: #171717;
-    border: 1px solid #2E2E2E;
-    color: #FAFAFA;
-    font-family: 'Poppins', sans-serif;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font-head);
     font-weight: 600;
     font-size: 15px;
     text-decoration: none;
@@ -37,8 +37,8 @@
 
 .recover-link-btn:hover,
 .recover-link-btn:focus-visible {
-    color: #FAFAFA;
-    border-color: #22C55E;
+    color: var(--text);
+    border-color: var(--green);
 }
 
 /* ---------- Key box (setup + after recovery) ---------- */
@@ -64,16 +64,16 @@
     align-items: center;
     gap: 8px;
     padding: 20px 10px;
-    background: var(--coin-bg);
-    border: 1px solid var(--coin-border);
-    border-radius: 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
 }
 
 .recovery-key-label {
     font-size: 11px;
     font-weight: 600;
     letter-spacing: 1px;
-    color: var(--coin-muted);
+    color: var(--text-muted);
 }
 
 .recovery-key-value {
@@ -82,7 +82,7 @@
     font-weight: 700;
     font-size: clamp(13px, 3.9vw, 19px);
     letter-spacing: .5px;
-    color: var(--coin-fg);
+    color: var(--text);
     text-align: center;
     white-space: nowrap;
     user-select: all;
@@ -106,9 +106,9 @@
     gap: 10px;
     padding: 12px 14px;
     border-radius: 12px;
-    background: #2A2208;
-    border: 1px solid #4A3A12;
-    color: var(--coin-gold);
+    background: var(--gold-bg);
+    border: 1px solid var(--gold-border);
+    color: var(--gold);
     font-size: 13px;
     line-height: 1.5;
 }
@@ -123,14 +123,14 @@
     align-items: center;
     gap: 10px;
     font-size: 14px;
-    color: var(--coin-fg-2);
+    color: var(--text-soft);
     cursor: pointer;
 }
 
 .recovery-check input {
     width: 20px;
     height: 20px;
-    accent-color: var(--coin-green);
+    accent-color: var(--green);
 }
 
 /* ---------- Confirm two groups ---------- */
@@ -142,11 +142,11 @@
     font-family: ui-monospace, Menlo, Consolas, monospace;
     font-weight: 700;
     font-size: 15px;
-    color: var(--coin-muted);
+    color: var(--text-muted);
 }
 
 .recovery-mask .is-asked {
-    color: var(--coin-green);
+    color: var(--green);
 }
 
 .recovery-groups {
@@ -165,7 +165,7 @@
 .recover-field label {
     font-size: 13px;
     font-weight: 600;
-    color: var(--coin-fg-2);
+    color: var(--text-soft);
 }
 
 .recovery-input {
@@ -174,9 +174,9 @@
     box-sizing: border-box;
     padding: 0 14px;
     border-radius: 12px;
-    background: var(--coin-surface);
-    border: 1px solid var(--coin-hover);
-    color: var(--coin-fg);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
     font-family: ui-monospace, Menlo, Consolas, monospace;
     font-weight: 700;
     font-size: 20px;
@@ -187,11 +187,11 @@
 }
 
 .recovery-input:focus {
-    border-color: var(--coin-fg-2);
+    border-color: var(--text-soft);
 }
 
 .recovery-input.is-ok {
-    border-color: var(--coin-green);
+    border-color: var(--green);
 }
 
 .recovery-done-icon {
@@ -202,9 +202,9 @@
     align-items: center;
     justify-content: center;
     border-radius: 20px;
-    background: var(--coin-green-bg);
-    border: 1px solid #1F5A35;
-    color: var(--coin-green);
+    background: var(--green-bg);
+    border: 1px solid var(--green-border);
+    color: var(--green);
 }
 
 .recovery-reward {
@@ -213,9 +213,9 @@
     align-items: center;
     gap: 8px;
     padding: 10px 16px;
-    border-radius: 14px;
-    background: #2A2208;
-    border: 1px solid #4A3A12;
+    border-radius: 12px;
+    background: var(--gold-bg);
+    border: 1px solid var(--gold-border);
     font-size: 14px;
 }
 
@@ -223,7 +223,7 @@
     font-family: var(--font-pixel);
     font-weight: 400;
     font-size: 18px;
-    color: var(--coin-gold);
+    color: var(--gold);
 }
 
 /* ---------- /recover page ---------- */
@@ -233,8 +233,8 @@
     display: flex;
     justify-content: center;
     padding: 32px 16px 48px;
-    background: var(--coin-bg);
-    color: var(--coin-fg);
+    background: var(--bg);
+    color: var(--text);
     font-family: var(--font-body);
 }
 
@@ -258,15 +258,15 @@
     min-height: 44px;
     padding: 0 14px 0 10px;
     border-radius: 10px;
-    border: 1px solid var(--coin-border);
-    color: var(--coin-fg);
+    border: 1px solid var(--border);
+    color: var(--text);
     text-decoration: none;
     font-size: 14px;
 }
 
 .recover-back:hover {
-    color: var(--coin-fg);
-    border-color: var(--coin-hover);
+    color: var(--text);
+    border-color: var(--border-strong);
 }
 
 .recover-title {
@@ -291,7 +291,7 @@
 }
 
 .recover-key-input::placeholder {
-    color: #6B6B6B;
+    color: var(--text-dim);
 }
 
 .recovery-new-key,
@@ -304,13 +304,13 @@
 }
 
 .recovery-new-key {
-    background: var(--coin-green-bg);
-    border: 1px solid #1F5A35;
+    background: var(--green-bg);
+    border: 1px solid var(--green-border);
 }
 
 .recovery-restored {
-    background: var(--coin-surface);
-    border: 1px solid var(--coin-border);
+    background: var(--surface);
+    border: 1px solid var(--border);
 }
 
 .recovery-new-key h2,
@@ -325,7 +325,7 @@
 .recovery-restored > p {
     font-size: 13px;
     line-height: 1.5;
-    color: var(--coin-fg-2);
+    color: var(--text-soft);
 }
 
 .recovery-restored-chips {
@@ -339,8 +339,8 @@
 .recovery-restored-chips span {
     padding: 4px 10px;
     border-radius: 999px;
-    background: var(--coin-raised);
+    background: var(--raised);
 }
 
-.recovery-restored-chips .is-coins { color: var(--coin-gold); }
-.recovery-restored-chips .is-streak { color: var(--coin-orange); }
+.recovery-restored-chips .is-coins { color: var(--gold); }
+.recovery-restored-chips .is-streak { color: var(--orange); }

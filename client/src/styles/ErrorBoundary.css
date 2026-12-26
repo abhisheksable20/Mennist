@@ -4,7 +4,7 @@
     align-items: center;
     justify-content: center;
     padding: 32px 16px;
-    font-family: "Open Sans", sans-serif;
+    font-family: var(--font-body);
 }
 
 .error-card {
@@ -16,10 +16,10 @@
     gap: 10px;
     padding: 28px 24px;
     text-align: center;
-    background: #171717;
-    border: 1px solid #2E2E2E;
-    border-radius: 18px;
-    color: #FAFAFA;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    color: var(--text);
 }
 
 .error-icon {
@@ -29,14 +29,14 @@
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    background: #262626;
-    color: #A3A3A3;
+    background: var(--raised);
+    color: var(--text-muted);
 }
 
 .error-card h1 {
     margin: 4px 0 0;
-    font-family: "Poppins", sans-serif;
-    font-size: 19px;
+    font-family: var(--font-head);
+    font-size: 18px;
     font-weight: 600;
 }
 
@@ -44,7 +44,7 @@
     margin: 0;
     font-size: 14px;
     line-height: 1.5;
-    color: #A3A3A3;
+    color: var(--text-muted);
 }
 
 .error-actions {
@@ -60,10 +60,10 @@
     align-items: center;
     justify-content: center;
     border-radius: 12px;
-    border: 1px solid #2E2E2E;
-    background: #0D0D0D;
-    color: #FAFAFA;
-    font-family: "Poppins", sans-serif;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-head);
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;
@@ -71,17 +71,17 @@
 }
 
 .error-btn:hover {
-    color: #FAFAFA;
-    border-color: #404040;
+    color: var(--text);
+    border-color: var(--border-strong);
 }
 
 .error-btn.is-primary {
     background: var(--green-button);
     border-color: var(--green-button);
-    color: #FFFFFF;
+    color: var(--text);
 }
 
 .error-btn.is-primary:hover {
-    color: #FFFFFF;
+    color: var(--text);
     background: var(--green-button-hover);
 }

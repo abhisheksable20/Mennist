@@ -1,0 +1,52 @@
+/* Mennist's colours and fonts. Change one here and it changes everywhere.
+   Sizes used across the app (checked by __tests__/theme.test.js):
+   text   11 12 13 14 15 16 18 20 24 28 32 40 48 64, and 17 for reading a post on a phone
+   corner 8 10 12 16 20, 28 for the message box, 999px for pills */
+:root {
+  /* Surfaces, darkest first */
+  --bg: #0D0D0D;
+  --surface: #171717;
+  --card: #1F1F1F;
+  --raised: #262626;
+  --border: #2E2E2E;
+  --border-strong: #3A3A3A;
+
+  /* Text, brightest first */
+  --text: #FAFAFA;
+  --text-soft: #D4D4D4;
+  --text-muted: #A3A3A3;
+  --text-dim: #8F8F8F;
+
+  --green: #22C55E;
+  --green-light: #4ADE80;
+  --green-button: #15803D; /* white text on these is easy to read (5:1) */
+  --green-button-hover: #166534;
+  --green-bg: #10231A;
+  --green-border: #1F5A35;
+  --green-ink: #052E16; /* text on bright green */
+
+  --red: #D0342C;
+  --red-hover: #B52B24;
+  --red-light: #F87171;
+  --red-soft: #FCA5A5;
+  --red-bg: #2A1515;
+  --red-border: #4A2323;
+
+  --gold: #F4C542;
+  --gold-hover: #E8B92F;
+  --gold-bg: #2A2208;
+  --gold-border: #4A3A12;
+  --gold-ink: #1C1503; /* text on gold */
+  --orange: #FF7A1A;
+  --orange-light: #FF9A4D;
+  --ice: #9BE7FF;
+
+  --tier-rare: #6CC4FF;
+  --tier-epic: #C49BFF;
+  --tier-legendary: var(--gold);
+  --tier-mythic: #FF6B85;
+
+  --font-head: "Poppins", sans-serif;
+  --font-body: "Open Sans", sans-serif;
+  --font-pixel: "Silkscreen", "Courier New", monospace; /* coin amounts, streaks, small accents */
+}

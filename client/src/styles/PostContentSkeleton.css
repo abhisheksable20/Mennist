@@ -2,7 +2,7 @@
 .post-loading {
     max-width: 704px; /* the 680px post column plus the container's padding */
     padding-bottom: 100px;
-    color: #FAFAFA;
+    color: var(--text);
 }
 
 .post-loading-header {
@@ -20,8 +20,8 @@
 .post-skeleton {
     position: relative;
     overflow: hidden;
-    background: #222;
-    border-radius: 7px;
+    background: var(--card);
+    border-radius: 8px;
 }
 
 .post-skeleton::after {
@@ -59,16 +59,16 @@
     flex: 0 0 80px;
     width: 80px;
     height: 80px;
-    border: 1px solid #303030;
+    border: 1px solid var(--border);
     border-radius: 12px;
-    background: #171717;
+    background: var(--surface);
 }
 
 .post-loading-divider {
     width: 100%;
     height: 1px;
     margin-top: 24px;
-    background: #262626;
+    background: var(--raised);
 }
 
 .post-loading-content {
@@ -94,8 +94,8 @@
 
 .post-loading-vibes {
     padding: 20px;
-    border: 1px solid #262626;
-    background: #141414;
+    border: 1px solid var(--raised);
+    background: var(--surface);
     border-radius: 16px;
 }
 
@@ -114,14 +114,14 @@
 .post-skeleton-vibe {
     width: 100px;
     height: 36px;
-    border: 1px solid #303030;
+    border: 1px solid var(--border);
     border-radius: 999px;
 }
 
 .post-loading-message {
     margin-top: 24px;
-    color: #A3A3A3;
-    font-family: "Open Sans", sans-serif;
+    color: var(--text-muted);
+    font-family: var(--font-body);
     font-size: 13px;
     text-align: center;
 }

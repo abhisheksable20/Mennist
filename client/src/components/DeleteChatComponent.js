@@ -55,8 +55,8 @@ function DeleteChatComponent(props) {
                 </small>
               </div>
               <div className="d-flex modal-footer">
-                <button ref={closeBtnRef} type="button" className="btn w-50" data-bs-dismiss="modal" style={{ background: "#FAFAFA", color: "#0D0D0D" }}>Close</button>
-                <button type="button" className="btn w-50 delete-btn" style={{ background: "#D0342C", color: "#FAFAFA" }} onClick={handleDeleteChat} disabled={isBtnDisabled}>{deleteMsg}</button>
+                <button ref={closeBtnRef} type="button" className="btn w-50" data-bs-dismiss="modal" style={{ background: "var(--text)", color: "var(--bg)" }}>Close</button>
+                <button type="button" className="btn w-50 delete-btn" style={{ background: "var(--red)", color: "var(--text)" }} onClick={handleDeleteChat} disabled={isBtnDisabled}>{deleteMsg}</button>
               </div>
             </div>
           </div>

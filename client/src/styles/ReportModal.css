@@ -1,8 +1,8 @@
 .modal-content {
-    background-color: #171717;
-    color: #FAFAFA;
+    background-color: var(--surface);
+    color: var(--text);
     border-color: rgba(255, 255, 255, 0.2);
-    font-family: "Open Sans", sans-serif;
+    font-family: var(--font-body);
 }
 
 .modal-header {
@@ -41,44 +41,44 @@
 }
 
 .delete-btn {
-    background-color: #D0342C;
-    color: #FAFAFA;
+    background-color: var(--red);
+    color: var(--text);
 }
 
 .delete-btn:disabled {
-    background-color: #e89a96 !important;
-    color: #ffffff !important;
+    background-color: var(--red-soft) !important;
+    color: var(--text) !important;
     opacity: 1;
     /* prevents Bootstrap from fading it */
     cursor: not-allowed;
 }
 
 .form-check-input {
-    background-color: #171717;
+    background-color: var(--surface);
     border-color: rgba(255, 255, 255, 0.2);
 }
 
 .form-check-input:checked {
-    background-color: #D0342C;
-    border-color: #D0342C;
+    background-color: var(--red);
+    border-color: var(--red);
 }
 
 .form-check-input:focus {
-    border-color: #B52B24;
+    border-color: var(--red-hover);
     box-shadow: 0 0 0 0.25rem rgba(208, 52, 44, 0.25);
 }
 
 .form-check-label {
-    color: #D4D4D4;
+    color: var(--text-soft);
     transition: color 0.2s ease;
 }
 
 .form-check-input:checked+.form-check-label {
-    color: #FAFAFA;
+    color: var(--text);
 }
 
 .report-msg {
-    color: #D4D4D4;
+    color: var(--text-soft);
 }
 
 .chat-image {
@@ -90,30 +90,30 @@
 }
 
 .red-btn {
-    color: #FAFAFA;
-    font-family: 'Poppins', sans-serif;
+    color: var(--text);
+    font-family: var(--font-head);
     font-weight: normal;
-    background: #D0342C;
+    background: var(--red);
 }
 
 .report-contact {
     margin: 12px 0 4px 0;
     padding: 12px 14px;
-    border: 1px solid #2f2f2f;
+    border: 1px solid var(--border);
     border-radius: 8px;
-    background: #191919;
+    background: var(--surface);
     font-size: 13px;
     line-height: 1.5;
 }
 
 .report-contact span {
     display: block;
-    color: #9a9a9a;
+    color: var(--text-dim);
     margin-bottom: 3px;
 }
 
 .report-contact a {
-    color: #4da3ff;
+    color: #4DA3FF;
     text-decoration: none;
     font-weight: 500;
 }

@@ -650,7 +650,7 @@ function ConversationPage(props) {
             {/* Attach a file button */}
             <button
               className="send-btn"
-              style={{ backgroundColor: "#262626" }}
+              style={{ backgroundColor: "var(--raised)" }}
               disabled={isChecking || startBlocked || !isReceiverAvail}
               onClick={() => {
                 document.getElementById("fileInput").click()
