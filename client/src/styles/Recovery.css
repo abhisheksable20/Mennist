@@ -1,45 +1,7 @@
 /* =====================================================================
-   Account recovery: Veil card, setup popup, /recover page, landing link.
+   Account recovery: Veil card, setup popup, /recover page.
    Uses the colour tokens from Coins.css.
    ===================================================================== */
-
-/* ---------- Landing page link ---------- */
-.landing-actions {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-}
-
-.landing-actions .create-acc,
-.recover-link-btn {
-    min-width: 250px;
-    justify-content: center;
-}
-
-.recover-link-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 48px;
-    padding: 0 22px;
-    border-radius: 12px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text);
-    font-family: var(--font-head);
-    font-weight: 600;
-    font-size: 15px;
-    text-decoration: none;
-    transition: border-color .2s ease;
-}
-
-.recover-link-btn:hover,
-.recover-link-btn:focus-visible {
-    color: var(--text);
-    border-color: var(--green);
-}
 
 /* ---------- Key box (setup + after recovery) ---------- */
 .recovery-flow {

@@ -27,7 +27,7 @@ function Posts(props) {
     // Not signed in. Only someone who had an account here is told their session ended.
     const toSetup = async () => {
         const keys = await db.keys.get("user-keypair").catch(() => null);
-        if (keys?.chatId) props.alert("Your session ended. Tap Get Started to sign back in.", "primary");
+        if (keys?.chatId) props.alert("Your session ended. Tap Get started to sign back in.", "primary");
         navigate("/setup-user", { replace: true });
     }
 
