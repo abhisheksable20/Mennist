@@ -1,5 +1,5 @@
 /* The Talos: made-up characters. Their tag, their page, Today's Echo and the owner's approval page. */
-.talos-profile, .talos-echo, .talos-echoes-title, .talos-approval { color: var(--text); }
+.talos-profile, .talos-echo, .talos-echoes-title, .talos-approval { color: var(--text); font-family: var(--font-body); }
 
 .talos-by {
   display: inline-flex;
@@ -12,6 +12,7 @@
 }
 
 .talos-by b { display: block; }
+.talos-by .talos-tag { display: block; width: fit-content; margin-top: 4px; }
 .talos-by:hover b { text-decoration: underline; }
 .talos-by small { color: var(--text-muted); font-size: 13px; font-weight: 400; }
 
