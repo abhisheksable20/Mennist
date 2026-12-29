@@ -38,6 +38,38 @@
 .mav-holo { animation: mav-holo 4s linear infinite; }
 .mav-holo2 { animation: mav-holo2 4s linear infinite; }
 .mav-eyeshift { animation: mav-eyeshift 3s steps(1) infinite; }
+/* Scenes and outfits (Avatar/scenes.js) set their own duration and offset on each part */
+@keyframes mav-ray { 0%,100% { opacity: .05; } 50% { opacity: .18; } }
+@keyframes mav-rain { from { transform: translateY(-34px); } to { transform: translateY(34px); } }
+@keyframes mav-lightning { 0%,90%,100% { opacity: 0; } 93% { opacity: .16; } 96% { opacity: .04; } }
+@keyframes mav-burst { 0% { transform: translate(var(--x), var(--y)); opacity: 0; } 8% { opacity: 1; } 55% { transform: none; opacity: 1; } 80%,100% { transform: translateY(1px); opacity: 0; } }
+@keyframes mav-slide { to { transform: translateX(var(--w)); } }
+@keyframes mav-swim { from { transform: translateX(var(--from)); } to { transform: translateX(var(--to)); } }
+@keyframes mav-rise { from { transform: translateY(34px); } to { transform: translateY(-34px); } }
+@keyframes mav-petal { from { transform: translate(2px, -34px); } 50% { transform: translate(-2px, 0); } to { transform: translate(2px, 34px); } }
+@keyframes mav-sway { 50% { transform: translateX(1px); } }
+@keyframes mav-aurora { 0%,100% { transform: none; opacity: .5; } 50% { transform: translateY(2px); opacity: 1; } }
+@keyframes mav-road { from { transform: translateY(var(--up)); } to { transform: translateY(var(--down)); } }
+@keyframes mav-shoot { 0% { transform: translate(8px, -2px); } 35%,100% { transform: translate(-80px, 20px); } }
+@keyframes mav-neon { 0%,40%,46%,100% { opacity: 1; } 42%,44% { opacity: .35; } }
+@keyframes mav-twitch { 0%,86%,94%,100% { transform: none; } 88%,96% { transform: translateY(1px); } }
+@keyframes mav-shine { 0%,50% { transform: none; } 100% { transform: translateX(18px); } }
+.mav-ray { animation: mav-ray 5s linear infinite; }
+.mav-rain { animation: mav-rain 1s linear infinite; }
+.mav-lightning { animation: mav-lightning 7s linear infinite; }
+.mav-burst { animation: mav-burst 2.6s ease-out infinite; }
+.mav-slide { animation: mav-slide 16s linear infinite; }
+.mav-swim { animation: mav-swim 10s linear infinite; }
+.mav-rise { animation: mav-rise 5s linear infinite; }
+.mav-petal { animation: mav-petal 5s linear infinite; }
+.mav-sway { animation: mav-sway 2s steps(1) infinite; }
+.mav-aurora { animation: mav-aurora 4s ease-in-out infinite; }
+.mav-road { animation: mav-road 2.4s cubic-bezier(.6, 0, 1, .8) infinite; }
+.mav-shoot { animation: mav-shoot 5s linear infinite; }
+.mav-neon { animation: mav-neon 3s linear infinite; }
+.mav-twitch { animation: mav-twitch 3.4s steps(1) infinite; }
+.mav-shine { animation: mav-shine 4s steps(18) infinite; }
+.mennist-avatar.is-still * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
     .mennist-avatar * { animation: none !important; }
 }

@@ -86,8 +86,8 @@ Mennist is an anonymous social app: share what you can't say anywhere else, find
 - **Randomize** for an instant new look, and **Undo** to go back.
 - **Premium items** in four tiers:
   - **Rare:** Electric Blue, Toxic Green and Sunset Fade hair; Blood Moon, Galaxy and Snake eyes; Pixel Crown, Floating Halo, Devil Horns and VR Visor.
-  - **Epic:** Fire, Frost and Shadow auras; Blinking and Glitch eyes; Starry Night and Code Rain backgrounds; Gold, Holo and Snakeskin frames.
-  - **Legendary full sets:** The Sakesnake, Ghost, Glitch, Cosmic.
+  - **Epic:** Fire, Frost and Shadow auras; Blinking and Glitch eyes; Starry Night, Code Rain, Monsoon Night, Diwali Sky, Last Local, Deep Sea, Northern Lights and Retro Sunset moving backgrounds; Gold, Holo and Snakeskin frames.
+  - **Legendary full sets:** The Sakesnake, Ghost, Glitch, Cosmic, Stargazer, Shadow Ninja, Magma and Neon Cat.
   - **Mythic:** a one-of-one avatar generated from your own account. Only 100 can ever exist, and you need a 30-day Ritzz to buy one.
 
 ## 8. Ritzz: your daily streak

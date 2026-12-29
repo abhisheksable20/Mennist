@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import Avatar from "./Avatar";
+import Avatar, { hasScene } from "./Avatar";
 import AvatarLoading from "./AvatarLoading";
 import { AVATAR_CATEGORIES, AVATAR_OPTIONS, DEFAULT_AVATAR, HAIR_COLORS } from "./avatarOptions";
 import { loadAvatar, saveAvatar } from "./avatarService";
@@ -46,6 +46,9 @@ const COLOR_LABEL = Object.fromEntries(HAIR_COLORS.map((c) => [c.color, c.label]
 // Fields that make up the look (what Undo, Randomize and "unsaved" care about)
 const FIELDS = [...AVATAR_CATEGORIES.map((c) => c.id), "hairColor", ...PREMIUM_SLOTS.map((s) => s.id)];
 const PART_LABEL = { ...Object.fromEntries(CATEGORIES.map((c) => [c.id, c.label])), hairColor: "Hair colour", set: "Full set", aura: "Aura", background: "Background", frame: "Frame", hairFx: "Hair colour" };
+
+// The preview box is square on desktop and a wide strip (232px high) on phones: see Veil.css
+const stageWidth = () => window.innerWidth > 900 ? 32 : 2 * Math.ceil((window.innerWidth - 32) / 232 * 16);
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const changedParts = (a, b) => [...new Set(FIELDS.filter((f) => (a[f] ?? null) !== (b[f] ?? null)).map((f) => PART_LABEL[f]))];
@@ -160,6 +163,7 @@ export default function AvatarEditor({ chatId, alert, sessionExpired }) {
     ["Accessory", LABEL[avatar.accessories] || itemName("accessories") || "Premium"],
     ["Facial hair", LABEL[avatar.facialHair]],
   ];
+  const inScene = hasScene(avatar);
   const savingText = saving ? "Saving…" : "Save changes";
 
   return (
@@ -181,8 +185,8 @@ export default function AvatarEditor({ chatId, alert, sessionExpired }) {
       <div className="veil-panel veil-work">
         <aside className="veil-preview" aria-label="Preview">
           <div className="veil-preview-top"><span className="veil-label">Preview</span>{liveTier && <TierBadge tier={liveTier} edition={avatar.mythicEdition} />}</div>
-          <div className="veil-stage">
-            <Avatar avatar={avatar} size={192} title="Your Veil" />
+          <div className={inScene ? "veil-stage is-scene" : "veil-stage"}>
+            <Avatar avatar={avatar} size={192} title="Your Veil" sceneWidth={inScene ? stageWidth() : undefined} />
           </div>
           <div className="veil-preview-name">
             <strong>{LABEL[avatar.style] || "Your Veil"}</strong>

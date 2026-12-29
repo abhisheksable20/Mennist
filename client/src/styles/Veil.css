@@ -476,6 +476,10 @@
     height: auto;
 }
 
+/* A Veil in a moving scene: the scene fills the box */
+.veil-stage.is-scene { overflow: hidden; }
+.veil-stage.is-scene svg { width: 100%; height: 100%; max-width: none; }
+
 .veil-preview-name {
     display: flex;
     flex-direction: column;
@@ -698,6 +702,7 @@
     }
 
     .veil-preview-top .veil-label { visibility: hidden; }
+    .veil-preview-top .tier-badge { background: var(--bg); } /* stays readable over a scene */
 
     .veil-stage {
         aspect-ratio: auto;
@@ -716,6 +721,9 @@
         left: 14px;
         bottom: 12px;
     }
+
+    /* The person is as tall as the box here, so the name goes under it */
+    .veil-stage.is-scene + .veil-preview-name { position: static; margin-top: 10px; }
 
     .veil-preview-name strong { font-size: 14px; }
     .veil-preview-name span { font-size: 12px; }

@@ -1,6 +1,7 @@
 import { memo, useId } from "react";
 import { AVATAR_OPTIONS, DEFAULT_AVATAR } from "./avatarOptions";
 import { mythicLook } from "./mythic";
+import { isScene, outfitSvg, sceneSvg } from "./scenes";
 import "../../styles/AvatarAnimations.css";
 
 /*
@@ -73,6 +74,10 @@ const SETS = {
   sakesnake: { bg: "jungle", skinPattern: ["scales"], shadow: "#24542F", hair: "#1E4D2B", eyes: "eyes-snake", shirt: "#122A1A", snake: true },
   ghost: { bg: "ghost", skin: "#DDE6F5", shadow: "#B4C2DE", hair: "#F5F7FF", eyes: "hollow", shirt: "#9AA6C4", effect: "ghost" },
   glitch: { bg: "glitchbg", eyes: "eyes-glitch", shirt: "#1E1E2A", effect: "glitch" },
+  stargazer: { bg: "space", shirt: "#E8ECF4", outfit: "stargazer" },
+  ninja: { bg: "redmoon", hair: "#15151C", shirt: "#1B1B26", outfit: "ninja" },
+  magma: { bg: "lava", skin: "#3A211D", shadow: "#26130F", hair: "#FF7A1A", eyes: "none", shirt: "#26130F", outfit: "magma" },
+  neoncat: { bg: "neonlane", hair: "#6C5CE7", eyes: "none", shirt: "#221C44", outfit: "neoncat" },
   cosmic: { bg: "cosmos", skinPattern: ["cosmic"], shadow: "#241460", hair: "#E0D4FF", eyes: "eyes-galaxy", shirt: "#1C1660", faceStars: true },
 };
 
@@ -103,6 +108,7 @@ function computeLook(a) {
     snake: false,
     effect: null,
     faceStars: false,
+    outfit: null,
   };
 
   const fx = HAIR_FX[a.hairFx];
@@ -129,7 +135,14 @@ function computeLook(a) {
   return look;
 }
 
-function Avatar({ avatar, size = 96, className = "", title = "Avatar" }) {
+// Moving scenes play only on big Veils; in feeds, replies and chats they stand still
+const MOVES_FROM = 96;
+
+// Can this Veil's scene fill a wide box? (A frame has to stay around the Veil itself.)
+export const hasScene = (avatar) => !avatar.frame && isScene(computeLook({ ...DEFAULT_AVATAR, ...avatar }).bg);
+
+// sceneWidth: how wide the scene is drawn (the Veil itself is 32), with the person in the middle
+function Avatar({ avatar, size = 96, className = "", title = "Avatar", sceneWidth }) {
   const rawId = useId();
   const uid = "av" + rawId.replace(/[^a-zA-Z0-9_-]/g, "");
   const a = { ...DEFAULT_AVATAR, ...(avatar || {}) };
@@ -204,6 +217,11 @@ function Avatar({ avatar, size = 96, className = "", title = "Avatar" }) {
     return parts;
   };
 
+  const scene = isScene(look.bg);
+  const still = (scene || look.outfit) && size < MOVES_FROM ? "is-still" : "";
+  const width = (scene && sceneWidth) || 32;
+  const left = (32 - width) / 2;
+
   let body;
   if (look.effect === "ghost") {
     body = <g className="mav-ghost">{drawBody()}</g>;
@@ -226,19 +244,24 @@ function Avatar({ avatar, size = 96, className = "", title = "Avatar" }) {
 
   return (
     <svg
-      className={`mennist-avatar ${className}`.trim()}
+      className={`mennist-avatar ${still} ${className}`.trim()}
       width={size}
       height={size}
-      viewBox="0 0 32 32"
+      viewBox={`${left} 0 ${width} 32`}
+      preserveAspectRatio={sceneWidth ? "xMidYMax slice" : undefined}
       role="img"
       aria-label={title}
       style={{ imageRendering: "pixelated", shapeRendering: "crispEdges" }}
     >
       <title>{title}</title>
       {defs.length > 0 && <defs>{defs}</defs>}
-      {look.bg && drawBackground(look.bg, look.bgColors, uid)}
+      {scene
+        ? <g transform={left ? `translate(${left} 0)` : undefined} dangerouslySetInnerHTML={sceneSvg(look.bg, width)} />
+        : look.bg && drawBackground(look.bg, look.bgColors, uid)}
       {look.aura && drawAura(look.aura, look.auraColors)}
-      {body}
+      {look.outfit
+        ? <g className={look.outfit === "stargazer" ? "mav-bob" : undefined}>{body}<g dangerouslySetInnerHTML={outfitSvg(look.outfit)} /></g>
+        : body}
       {look.frame && drawFrame(look.frame, uid)}
     </svg>
   );
@@ -311,6 +334,7 @@ function drawEyes(kind, color, R, mono) {
           : <><rect x="11" y="14" width="2" height="2" className="mav-eyeshift" /><rect x="20" y="14" width="2" height="2" className="mav-eyeshift" /></>}
       </>
     );
+    case "none": return null; // the outfit has its own
     case "hollow": return <>{R([[10, 13, 3, 3], [19, 13, 3, 3]], "#171728")}{R([[11, 14, 1, 1], [20, 14, 1, 1]], "#8FA3FF")}</>;
     case "custom": return (
       <>
