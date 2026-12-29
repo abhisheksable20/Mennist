@@ -6,6 +6,8 @@
 module.exports = {
   // The Gemini model that writes their posts. Change it here to switch.
   MODEL: "gemini-3.8-flash",
+  // Posts are written automatically only on this project. On dev, the button on /talos writes them.
+  AUTO_PROJECT: "mennist-4dda7",
   // When tomorrow's posts are written (India time)
   WRITE_AT: "0 19 * * *",
   PAGE: 10, // posts per request on a character's page

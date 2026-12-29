@@ -80,6 +80,12 @@ require.cache[genaiPath].exports = fakeGenai;
   await service.writeTomorrow(); assert.strictEqual(asked.length, 2);
   assert.deepStrictEqual(asked[1].config.responseSchema.items.properties.id.enum, [vibers[1]]);
   assert.strictEqual(await service.writeTomorrow(), 0); assert.strictEqual(asked.length, 2);
+  // The evening run asks Gemini on production only
+  const {writeTalosPosts} = require(ROOT + "/bgTasks/talosTasks");
+  await db.ref(`talos/drafts/${day}/${echoer}`).remove();
+  answer = () => [good(echoer)];
+  process.env.GCLOUD_PROJECT = "drumkit-5b886"; await writeTalosPosts.run({}); assert.strictEqual(asked.length, 2);
+  process.env.GCLOUD_PROJECT = "mennist-4dda7"; await writeTalosPosts.run({}); assert.strictEqual(asked.length, 3);
   console.log("ok writing");
 
   // Publishing needs approval

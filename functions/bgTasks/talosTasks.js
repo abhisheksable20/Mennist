@@ -1,6 +1,6 @@
 const {onSchedule} = require("firebase-functions/v2/scheduler");
 const {onTaskDispatched} = require("firebase-functions/tasks");
-const {WRITE_AT} = require("../config/talos");
+const {WRITE_AT, AUTO_PROJECT} = require("../config/talos");
 const {writeTomorrow, publish} = require("../talos/talosService");
 
 // Every evening: write tomorrow's Talos posts for the owner to approve
@@ -11,6 +11,7 @@ exports.writeTalosPosts = onSchedule({
   timeoutSeconds: 180,
   retryCount: 2,
 }, async () => {
+  if (process.env.GCLOUD_PROJECT !== AUTO_PROJECT) return;
   console.log(`Wrote ${await writeTomorrow()} Talos drafts`);
 });
 
