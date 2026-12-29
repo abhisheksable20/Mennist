@@ -5,6 +5,7 @@ import CoinsContext from "../../context/coins/CoinsContext";
 import RecoveryKeyBox from "./RecoveryKeyBox";
 import { AlertIcon, ShieldCheckIcon } from "../icons";
 import { confirmRecoveryKey, createRecoveryKey, keyGroup } from "./recoveryApi";
+import "../../styles/Recovery.css";
 
 // Two different groups (1-6) for the user to type back
 const pickGroups = () => {

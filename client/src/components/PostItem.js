@@ -79,6 +79,8 @@ function PostItem({ post }) {
           </div>
           {price && unlocks > 0 && <small className="post-meta">{unlocks} unlocked</small>}
 
+          {/* Saved posts have no stats, but a Talos post always shows its tag */}
+          {isTalos && !stats && <div className="post-footer mt-auto"><TalosBy who={talos} /></div>}
           {stats && (
             <div className="post-footer mt-auto">
               {isTalos ? <TalosBy who={talos} /> : (

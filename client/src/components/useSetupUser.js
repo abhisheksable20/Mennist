@@ -34,7 +34,8 @@ const getOrCreateFingerprint = async () => {
 
 // Make a new account, or log in to this browser's existing one.
 // Then opens the Veil page, or calls onDone(chatId) to stay on the page.
-export default function useSetupUser(alert, onDone) {
+// onReplaced: the account was moved to another device, so this browser has none now.
+export default function useSetupUser(alert, onDone, onReplaced) {
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
   const { loadPrivacy } = useContext(ChatsContext);
@@ -88,6 +89,7 @@ export default function useSetupUser(alert, onDone) {
       if (setupErr.response && setupErr.response.status === 403 && setupErr.response.data?.code === "KEY_REPLACED") {
         // Moved to another device: drop this browser's old copy
         await deleteUserInternalData(true).catch(() => {});
+        if (onReplaced) onReplaced();
         alert("Your account was moved to another device. Its data on this browser was removed. Tap Get started for a new account, or use your recovery key.", "alert");
         return;
       }

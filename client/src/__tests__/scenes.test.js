@@ -12,6 +12,17 @@ test("every avatar item in the shop changes the Veil", () => {
   expect(items.filter((i) => draw({ [i.slot]: i.value }, 112) === plain).map((i) => i.name)).toEqual([]);
 });
 
+test("Veils draw on browsers without Object.hasOwn", () => {
+  const { hasOwn } = Object;
+  delete Object.hasOwn;
+  try {
+    expect(hasScene({ background: "sea" })).toBe(true);
+    expect(hasScene({})).toBe(false);
+  } finally {
+    Object.defineProperty(Object, "hasOwn", { value: hasOwn, writable: true, configurable: true });
+  }
+});
+
 test("moving scenes stand still on small Veils and use only defined animations", () => {
   const css = fs.readFileSync(path.join(__dirname, "../styles/AvatarAnimations.css"), "utf8");
   const scenes = items.filter((i) => hasScene({ [i.slot]: i.value }));

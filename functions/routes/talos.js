@@ -40,12 +40,22 @@ router.get("/posts/:who", publicReadLimiter, handle(async (req) => {
 
 // talos/owner is the chatId of the one account that approves posts, set by hand in the Firebase console
 const isOwner = async (req, res, next) => {
-  const owner = (await db.ref("talos/owner").get()).val();
+  let owner;
+  try {
+    owner = (await db.ref("talos/owner").get()).val();
+  } catch (ownerErr) {
+    console.error("Talos owner read failed:", ownerErr);
+    return res.status(500).send({message: "Something went wrong!"});
+  }
   if (owner && String(owner).trim() === req.user.chatId) return next();
   return res.status(403).send({code: owner ? "NOT_OWNER" : "NO_OWNER", message: "Only the owner can open this page."});
 };
 
-const allDrafts = async () => ({today: dayKey(), days: (await db.ref("talos/drafts").get()).val() || {}});
+// From today on: older ones stay in the database until the next writing
+const allDrafts = async () => {
+  const today = dayKey();
+  return {today, days: (await db.ref("talos/drafts").orderByKey().startAt(today).get()).val() || {}};
+};
 
 router.get("/drafts", isLoggedIn, globalLimiter, isOwner, handle(allDrafts));
 

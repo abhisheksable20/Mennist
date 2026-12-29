@@ -12,7 +12,7 @@ module.exports = {
   WRITE_AT: "0 19 * * *",
   PAGE: 10, // posts per request on a character's page
   REMEMBER: 20, // earlier openings sent to Gemini, so it doesn't repeat itself
-  ECHO_SHOWN_MS: 24 * 60 * 60 * 1000, // how long Today's Echo stays up
+  ECHO_SHOWN_MS: 41 * 60 * 60 * 1000, // how long Today's Echo stays up: the next one can be 40 hours away
   MAX_VIBE: 700,
   MAX_ECHO: 280,
   // hour: when they post, India time. The order also decides whose turn the daily Echo is.

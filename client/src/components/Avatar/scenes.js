@@ -186,6 +186,6 @@ const once = (key, draw) => {
   return made.get(key);
 };
 
-export const isScene = (kind) => Object.hasOwn(SCENES, kind || "");
+export const isScene = (kind) => Object.prototype.hasOwnProperty.call(SCENES, kind || "");
 export const sceneSvg = (kind, width) => once(`${kind}/${width}`, () => SCENES[kind](width));
 export const outfitSvg = (kind) => once(kind, OUTFITS[kind]);

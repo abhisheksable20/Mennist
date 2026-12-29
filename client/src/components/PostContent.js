@@ -386,7 +386,8 @@ function PostContent(props) {
             id: id,
             title: postData.title,
             content: postData.content.length > 100 ? postData.content.substring(0, 100) + "..." : postData.content,
-            timestamp: postData.timestamp
+            timestamp: postData.timestamp,
+            ...(talos && { talos: postData.talos }) // keeps its TALOS tag in the Saved tab
         }
         savedPosts.push(postToSave);
 
@@ -718,7 +719,7 @@ Share your own vibe on Mennist.`;
                 )}
                 {joining && (
                     <Suspense fallback={null}>
-                        <JoinPanel to={joining.to} returning={!!me} alert={props.alert} onJoined={onJoined} onClose={() => setJoining(null)} />
+                        <JoinPanel to={joining.to} returning={!!me} alert={props.alert} onJoined={onJoined} onReplaced={() => setMe(null)} onClose={() => setJoining(null)} />
                     </Suspense>
                 )}
             </div>

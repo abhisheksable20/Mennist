@@ -62,6 +62,15 @@ require.cache[genaiPath].exports = fakeGenai;
   for (const [m, p, b] of [["GET", "/talos/drafts"], ["POST", "/talos/drafts", {}], ["PUT", "/talos/drafts/2026-12-30/raat", {status: "approved"}]]) {
     r = await call(m, p, b, "A"); assert.deepStrictEqual([r.status, r.body.code], [403, "NOT_OWNER"]);
   }
+  // A database error is answered, not left hanging
+  const ref = db.ref;
+  db.ref = (p) => p === "talos/owner" ? {get: async () => {
+    throw new Error("database down");
+  }} : ref.call(db, p);
+  r = await call("GET", "/talos/drafts", null, "OWN"); db.ref = ref; assert.strictEqual(r.status, 500);
+  // Yesterday's leftovers aren't listed
+  await db.ref(`talos/drafts/${service.dayKey(-1)}/raat`).set({text: "old", status: "new"});
+  r = await call("GET", "/talos/drafts", null, "OWN"); assert.deepStrictEqual(r.body.days, {});
   console.log("ok owner only");
 
   // Writing: one request, unusable posts are left out, old days go
@@ -142,8 +151,10 @@ require.cache[genaiPath].exports = fakeGenai;
   r = await call("GET", "/echoes?first=1", null, "A"); assert.strictEqual(r.body.today.who, echoer);
   assert.ok(!(await call("GET", "/echoes", null, "A")).body.today);
   assert.strictEqual(await val("echoFeed"), null); assert.strictEqual(await val("echoes"), null);
-  await db.ref("talos/echo/timestamp").set(Date.now() - 25 * 3600e3);
-  assert.ok(!(await call("GET", "/echoes?first=1", null, "A")).body.today, "gone after a day");
+  await db.ref("talos/echo/timestamp").set(Date.now() - 40 * 3600e3);
+  assert.ok((await call("GET", "/echoes?first=1", null, "A")).body.today, "up until the next one");
+  await db.ref("talos/echo/timestamp").set(Date.now() - 42 * 3600e3);
+  assert.ok(!(await call("GET", "/echoes?first=1", null, "A")).body.today, "gone once the next one is overdue");
   console.log("ok Echo");
   console.log("ALL PASSED"); process.exit(0);
 })().catch((e) => {

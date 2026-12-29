@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { copyText, downloadKeyFile } from "./recoveryApi";
 import { CopyIcon, DownloadIcon } from "../icons";
+import "../../styles/Recovery.css";
 
 // The recovery key with Copy and Download buttons
 export default function RecoveryKeyBox({ recoveryKey }) {

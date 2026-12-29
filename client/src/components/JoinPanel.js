@@ -14,9 +14,9 @@ const WORDS = {
 };
 
 // Asks a visitor to join without leaving the post. `returning`: this browser has an account whose session ended.
-export default function JoinPanel({ to, returning, alert, onJoined, onClose }) {
+export default function JoinPanel({ to, returning, alert, onJoined, onReplaced, onClose }) {
   const { pathname } = useLocation();
-  const { setupUser, busy } = useSetupUser(alert, onJoined);
+  const { setupUser, busy } = useSetupUser(alert, onJoined, onReplaced);
   const [title, button] = returning ? ["Your session ended", "Continue"] : WORDS[to];
 
   return (
