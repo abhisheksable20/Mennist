@@ -1,4 +1,5 @@
 const admin = require("firebase-admin");
+const {ServerValue} = require("firebase-admin/database");
 const postRemoval = require("../dataProcessing/postRemoval");
 const db = admin.database();
 
@@ -41,7 +42,7 @@ const accountRepliesRemoval = async (uid, skip) => {
     counts[postId] = (counts[postId] || 0) - 1;
   });
   Object.keys(counts).forEach((postId) => {
-    updates[`posts/${postId}/replyCount`] = admin.database.ServerValue.increment(counts[postId]);
+    updates[`posts/${postId}/replyCount`] = ServerValue.increment(counts[postId]);
   });
   return {updates, postIds: Object.keys(counts)};
 };

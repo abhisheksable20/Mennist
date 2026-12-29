@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const admin = require("firebase-admin");
+const {ServerValue} = require("firebase-admin/database");
 const jwt = require("jsonwebtoken");
 const {validate} = require("express-validation");
 const {getFunctions} = require("firebase-admin/functions");
@@ -13,7 +14,7 @@ const {replyPath, clearDeletedPost} = require("../replies/removeReply");
 const cfg = require("../config/replies");
 
 const db = admin.database();
-const increment = admin.database.ServerValue.increment;
+const increment = ServerValue.increment;
 const notificationQueue = getFunctions().taskQueue("processNotification");
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 

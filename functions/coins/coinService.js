@@ -19,6 +19,7 @@
 // =====================================================================
 
 const admin = require("firebase-admin");
+const {ServerValue} = require("firebase-admin/database");
 const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const {getFunctions} = require("firebase-admin/functions");
@@ -689,7 +690,7 @@ const unlockPost = async (uid, postId) => {
       throw new CoinError(404, "POST_NOT_FOUND", "This post was deleted.");
     }
 
-    const inc = admin.database.ServerValue.increment;
+    const inc = ServerValue.increment;
     const updates = {
       [`unlocks/${postId}/${uid}`]: now,
       [`coinLedger/${uid}/${db.ref().push().key}`]: {timestamp: now, type: "post_unlock", amount: -price, postId, fromBonus, fromEarned},
@@ -1710,7 +1711,7 @@ const trackInvite = async ({uid, key, days, reward}) => {
   }
   await Promise.all([
     friendRef.update({days, reward: out.granted, rewardedAt: now}),
-    db.ref(`invites/${uid}/earned`).set(admin.database.ServerValue.increment(out.granted)),
+    db.ref(`invites/${uid}/earned`).set(ServerValue.increment(out.granted)),
     addLedger(uid, [{type: "invite_reward", amount: out.granted, balance: "bonus"}]),
     notify({eventId: `inviteReward_${key}`, userId: uid, type: "inviteReward", amount: out.granted}),
   ]);

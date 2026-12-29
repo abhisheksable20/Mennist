@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const admin = require("firebase-admin");
+const {ServerValue} = require("firebase-admin/database");
 const jwt = require("jsonwebtoken");
 const {isLoggedIn} = require("../middleware/authenticUser");
 const crypto = require("crypto");
@@ -468,7 +469,7 @@ router.put("/vibes/:postId", isLoggedIn, vibeLimiter, async (req, res) => {
     // Mark the vibe and count it in one write (the server adds 1, no transaction needed)
     await db.ref().update({
       [`vibes/${postId}/userId/${user}`]: true,
-      [`vibes/${postId}/count`]: admin.database.ServerValue.increment(1),
+      [`vibes/${postId}/count`]: ServerValue.increment(1),
     });
 
     // eventId, userId, actorId, type, postId, echoId, chatId, vibe

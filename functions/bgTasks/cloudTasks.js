@@ -1,4 +1,5 @@
 const admin = require("firebase-admin");
+const {ServerValue} = require("firebase-admin/database");
 const {onTaskDispatched} = require("firebase-functions/tasks");
 const {findEchoMatches} = require("../dataProcessing/geminiProcessing");
 const jwt = require("jsonwebtoken");
@@ -144,7 +145,7 @@ async (request) => {
     // Record it and count it in one write
     await db.ref().update({
       [`postVibeChecks/${postId}/${actorId}`]: postVibe,
-      [`posts/${postId}/vibeCheck/${postVibe}`]: admin.database.ServerValue.increment(1),
+      [`posts/${postId}/vibeCheck/${postVibe}`]: ServerValue.increment(1),
     });
 
     const userId = jwt.verify(ownerSnap.val(), process.env.JWT_SECRET_KEY);
