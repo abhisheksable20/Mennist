@@ -25,9 +25,9 @@ const readHiddenVeils = () => {
 
 /*
   Replies under a Vibe. Loaded only when scrolled near, and not at all when there are none.
-  count and off come with the post, so they cost no request.
+  count and off come with the post, so they cost no request. talos: the name of the made-up character who posted it.
 */
-export default function Replies({ postId, ownerChatId, count = 0, off = false, alert, onReport, onJoin }) {
+export default function Replies({ postId, ownerChatId, count = 0, off = false, talos, alert, onReport, onJoin }) {
   const base = `${process.env.REACT_APP_API_URL}/posts/${postId}/replies`;
   const navigate = useNavigate();
   const [me, setMe] = useState(undefined); // chatId, or null for a visitor without an account
@@ -224,6 +224,7 @@ export default function Replies({ postId, ownerChatId, count = 0, off = false, a
           </div>
         )}
       </div>
+      {talos && <p className="replies-note">Replies are from members. {talos} doesn't reply or chat.</p>}
 
       {isOff && (
         <p className="replies-empty">{isOwner ? "Replies are off. Nobody can see or add them until you turn them on." : "Replies are turned off for this Vibe."}</p>

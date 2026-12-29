@@ -2,7 +2,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { convertTimestampToReadable } from '../dataProcessing/dataProcessing';
 import CoinIcon from './Coins/CoinIcon';
 import { formatSeconds } from '../utils/postVideo';
-import { ChatIcon, EyeIcon } from "./icons";
+import { ChatIcon, EyeIcon, ReplyIcon } from "./icons";
+import TalosBy from './Talos/TalosBy';
+import { TALOS } from '../config/talos';
 
 // Keys match the lowercase categories the server stores
 const CATEGORY_COLORS = {
@@ -34,7 +36,8 @@ const Stat = ({ label, value, icon }) => (
 
 function PostItem({ post }) {
   const navigate = useNavigate();
-  const { id, title, content, timestamp, isAdult = false, category, stats, price, photos, video, cover, unlocks } = post || {};
+  const { id, title, content, timestamp, isAdult = false, category, stats, price, photos, video, cover, unlocks, talos } = post || {};
+  const isTalos = !!TALOS[talos];
   const categoryName = category || "other";
   const color = CATEGORY_COLORS[categoryName.toLowerCase()] || CATEGORY_COLORS.other;
 
@@ -78,14 +81,17 @@ function PostItem({ post }) {
 
           {stats && (
             <div className="post-footer mt-auto">
-              <small className="post-meta">
-                {stats.topVibe ? `Mostly ${stats.topVibe}` : "No vibe checks yet"}
-              </small>
+              {isTalos ? <TalosBy who={talos} /> : (
+                <small className="post-meta">
+                  {stats.topVibe ? `Mostly ${stats.topVibe}` : "No vibe checks yet"}
+                </small>
+              )}
               <div className="d-flex gap-3 ms-auto">
                 <Stat label="views" value={stats.views}
                   icon={<EyeIcon />} />
-                <Stat label="chats" value={stats.chats}
-                  icon={<ChatIcon />} />
+                {isTalos
+                  ? <Stat label="replies" value={stats.replies} icon={<ReplyIcon />} />
+                  : <Stat label="chats" value={stats.chats} icon={<ChatIcon />} />}
               </div>
             </div>
           )}

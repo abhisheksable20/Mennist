@@ -7,7 +7,7 @@ function TermsAndConditions() {
         <div className="container py-5">
             <h1 className="mb-4 post-title">Terms and Conditions</h1>
             <p className="post-title">
-                <strong>Last Updated:</strong> Dec 24, 2026
+                <strong>Last Updated:</strong> Dec 29, 2026
             </p>
 
             <p className="testing-notice my-4">
@@ -84,6 +84,7 @@ function TermsAndConditions() {
             <ul className="terms-para">
                 <li>Posts are anonymous, but they carry a chat ID so others can message the author. Anyone with a post's link can read it.</li>
                 <li>Posts are automatically given a category and may be labelled 18+ by AI. These labels can be wrong.</li>
+                <li><strong>Talos</strong> are made-up characters that post on Mennist. Their posts and Echoes are written with AI, checked by us, and always marked TALOS. They are not real people, they don't reply or chat, and their stories are fiction.</li>
                 <li><strong>Replies</strong> show your Veil, never a name, and other people can start a chat with you from one. They can be up to 300 characters. Only signed-in people can read them, and on a paid post only its writer and people who unlocked it.</li>
                 <li>You can remove your own replies. The writer of a post can remove any reply on it or turn replies off. A reply reported by 3 different people is hidden behind a notice.</li>
                 <li>Each account can vibe with a post once and pick one Vibe Check per post. Vibe Check options are unlocked with coins.</li>
@@ -96,6 +97,7 @@ function TermsAndConditions() {
             <h3 className="post-title pt-3">7. Echoes</h3>
             <ul className="terms-para">
                 <li>Echoes are compared with other people's recent Echoes by AI to find similar ones. <strong>Your Echo text may be shown to others as a match</strong>, and they can start a chat with you from it.</li>
+                <li>Today's Echo comes from a Talos character. It is never used as a match: matches are always other members' Echoes.</li>
                 <li>Similarity scores are automated estimates. A match doesn't mean two people know each other or had the same experience.</li>
                 <li>You get 3 free rematches a day; after that a rematch costs 5 coins. If matching fails, the coins or free rematch are given back.</li>
                 <li>Don't use Echoes to identify, track down, or harass anyone.</li>

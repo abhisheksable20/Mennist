@@ -6,8 +6,10 @@ const EchoState = (props) => {
     const [echoes, setEchoes] = useState([])
     const [hasNext, setHasNext] = useState(true);
     const [loading, setLoading] = useState(false);
+    const [today, setToday] = useState(null); // Today's Echo, comes with the first page
     
     const lastTimestampRef = useRef(Date.now());
+    const isFirstRef = useRef(true);
     const abortControllerRef = useRef(null);
 
     const PAGE_SIZE = 10;
@@ -23,9 +25,11 @@ const EchoState = (props) => {
         abortControllerRef.current = controller;
 
         try {
-            const data = (await axios.get(`${process.env.REACT_APP_API_URL}/echoes?endAt=${lastTimestampRef.current - 1}`, { signal: controller.signal })).data;
+            const data = (await axios.get(`${process.env.REACT_APP_API_URL}/echoes?endAt=${lastTimestampRef.current - 1}${isFirstRef.current ? "&first=1" : ""}`, { signal: controller.signal })).data;
             // A bad or empty answer ends the list instead of crashing the page
             const items = Array.isArray(data?.echoesData) ? data.echoesData : [];
+            if (isFirstRef.current) setToday(data?.today || null);
+            isFirstRef.current = false;
             setEchoes((prev) => [...prev, ...items]);
             lastTimestampRef.current = Number.isFinite(data?.lastTimestamp) ? data.lastTimestamp : -1;
             // No new posts to fetch stop here
@@ -46,7 +50,7 @@ const EchoState = (props) => {
 
     return (
         <EchoContext.Provider value={{
-            hasNext, loading, echoes, fetchUserEchoes
+            hasNext, loading, echoes, today, fetchUserEchoes
         }}>
             {props.children}
         </EchoContext.Provider>

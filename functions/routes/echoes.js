@@ -7,6 +7,7 @@ const {echoValidation} = require("../validators/postValidator");
 const {globalLimiter, postLimiter, dailyAiLimiter} = require("../middleware/rateLimiter");
 const {getFunctions} = require("firebase-admin/functions");
 const {userEchoesFetching, parseEndAt} = require("../dataProcessing/postsProcessing");
+const {todaysEcho} = require("../talos/talosService");
 const {startEchoRematch, CoinError} = require("../coins/coinService");
 
 const echoMatchingQueue = getFunctions().taskQueue("matchEchoes");
@@ -22,7 +23,12 @@ router.get("/", isLoggedIn, globalLimiter, async (req, res) => {
   const userId = req.user.uid;
   try {
     const ref = db.ref(`echoes/${userId}`);
-    const data = await userEchoesFetching(ref, endAt, retrieveLimit);
+    // The first page also brings Today's Echo, so the page needs no second request
+    const [data, today] = await Promise.all([
+      userEchoesFetching(ref, endAt, retrieveLimit),
+      req.query.first ? todaysEcho() : null,
+    ]);
+    if (today) data.today = today;
 
     return res.status(200).send(data);
   } catch (fetchEchoErr) {

@@ -128,6 +128,9 @@ const buildApp = () => {
   // Sakesnake Coins: wallet, streak, shop and transfers
   app.use("/api/coins", require("./routes/coins"));
 
+  // The Talos: their pages, and the owner's approval page
+  app.use("/api/talos", require("./routes/talos"));
+
   // Handle validation error
   app.use((err, req, res, next) => {
     if (err instanceof ValidationError) {
@@ -162,6 +165,12 @@ const {expireCoinTransfers, coinStreakReminders} = require("./bgTasks/coinTasks"
 
 exports.expireCoinTransfers = expireCoinTransfers;
 exports.coinStreakReminders = coinStreakReminders;
+
+// Talos posts: written every evening, published once approved
+const {writeTalosPosts, publishTalos} = require("./bgTasks/talosTasks");
+
+exports.writeTalosPosts = writeTalosPosts;
+exports.publishTalos = publishTalos;
 
 // Compresses photos uploaded for posts
 exports.processPostPhoto = require("./bgTasks/postPhotos").processPostPhoto;

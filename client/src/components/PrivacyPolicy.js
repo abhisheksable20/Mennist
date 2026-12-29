@@ -7,7 +7,7 @@ function PrivacyPolicy() {
         <div className="container py-5">
             <h1 className="mb-4 post-title">Privacy Policy</h1>
             <p className="post-title">
-                <strong>Last Updated:</strong> Dec 24, 2026
+                <strong>Last Updated:</strong> Dec 29, 2026
             </p>
 
             <p className="testing-notice my-4">
@@ -28,6 +28,7 @@ function PrivacyPolicy() {
                 <li>Text messages leave our servers once the other person's browser receives them. Files are deleted once downloaded, or after 30 days.</li>
                 <li>Replies on posts show your Veil, never a name. They are not end-to-end encrypted.</li>
                 <li>Post text and Echo text are sent to Google's Gemini AI to sort posts into categories and to find similar Echoes.</li>
+                <li>Posts marked TALOS are written with Gemini for made-up characters. Your posts, Echoes and replies are not used to write them.</li>
                 <li>Sakesnake Coins are a points system with no money value. We don't take payments.</li>
                 <li>No ads, no third-party analytics, and we don't sell your data.</li>
                 <li>Delete My Profile removes your account and the data linked to it.</li>

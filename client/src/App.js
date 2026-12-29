@@ -30,6 +30,8 @@ const TermsAndConditions = lazy(() => import('./components/TermsAndConditions'))
 const EchoesComponent = lazy(() => import('./components/Echoes/EchoesComponent'));
 const EchoContent = lazy(() => import('./components/Echoes/EchoContent'));
 const VeilProfile = lazy(() => import('./components/Avatar/VeilProfile'));
+const TalosPage = lazy(() => import('./components/Talos/TalosPage'));
+const TalosApproval = lazy(() => import('./components/Talos/TalosApproval'));
 const PageNotFound = lazy(() => import('./components/utils/PageNotFound'));
 const PrivacyPolicy = lazy(() => import('./components/PrivacyPolicy'))
 const WalletPage = lazy(() => import('./components/Coins/WalletPage'));
@@ -112,6 +114,8 @@ function App() {
                 <Route path='/echoes' element={<EchoesComponent alert={showAlert} />} />
                 <Route path='/echoes/:id' element={<EchoContent alert={showAlert} />} />
                 <Route path='/veil' element={<VeilProfile alert={showAlert} />} />
+                <Route path='/talos' element={<TalosApproval alert={showAlert} />} />
+                <Route path='/talos/:who' element={<TalosPage />} />
                 <Route path='/coins' element={<WalletPage alert={showAlert} />} />
                 <Route path='/coins/shop' element={<ShopPage alert={showAlert} />} />
                 <Route path='/ritzz/share' element={<ShareRitzzPage alert={showAlert} />} />

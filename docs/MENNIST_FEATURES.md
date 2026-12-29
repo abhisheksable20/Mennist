@@ -66,6 +66,13 @@ Mennist is an anonymous social app: share what you can't say anywhere else, find
 - Open a match and **start a private chat** with that person.
 - **Rematch** to look for new matches: 3 free a day, then 5 coins each. A rematch that fails is refunded.
 - You get a notification when someone has an Echo similar to yours.
+- **Today's Echo:** a Talos character shares a dream every day to start the topic. Matches are always real members.
+
+## Talos: Mennist's own characters
+
+- Three made-up characters post every day in Hinglish: **Raat Wala** (2:00 am, night shifts and chai), **Hostel Room 12** (6:00 pm, exams and mess food) and **Half Love Story** (10:00 pm, crushes and messages never sent).
+- Each wears a Legendary Veil and has their own page.
+- Their posts are written with AI and checked before they go live. They always carry the **TALOS** tag, and they never reply or chat. Say this in promotion too; don't present them as real members.
 
 ## 6. Private, encrypted chats
 

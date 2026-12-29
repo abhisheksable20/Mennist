@@ -546,7 +546,7 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-.post-actions img { width: 20px; height: 20px; }
+.post-actions img, .post-actions svg { width: 20px; height: 20px; }
 .post-actions button:hover { background: var(--raised); color: var(--text); }
 .post-actions button:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
 
@@ -580,7 +580,7 @@ body:has(.post-actions) { --bottom-bar: 96px; }
 
   .post-actions.is-join { padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); }
   .post-actions:not(.is-join) button { flex-direction: column; gap: 4px; min-height: 56px; font-size: 12px; }
-  .post-actions img { width: 24px; height: 24px; }
+  .post-actions img, .post-actions svg { width: 24px; height: 24px; }
   body:has(.post-actions) { --bottom-bar: calc(73px + env(safe-area-inset-bottom, 0px)); }
 }
 

@@ -23,6 +23,7 @@
 }
 .replies-switch:disabled { color: var(--text-muted); cursor: default; }
 .replies-switch:hover:not(:disabled) { border-color: var(--border-strong); color: var(--text); }
+.replies-note { margin: 8px 0 16px; font-size: 14px; color: var(--text-muted); }
 .replies-empty { margin: 0; padding: 20px 0; font-size: 14px; color: var(--text-muted); }
 .replies-empty button { padding: 0; border: 0; background: none; color: var(--green-light); font-weight: 600; text-decoration: underline; }
 

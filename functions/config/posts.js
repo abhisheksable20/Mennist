@@ -3,6 +3,9 @@
 // Photos on posts. Phones upload the original to postPhotos/{uid}/{postId}/raw-{i};
 // the server checks and compresses it into postPhotos/{uid}/{postId}/{i}, then deletes the original.
 module.exports = {
+  // The categories AI can give a post (stored in lowercase)
+  CATEGORIES: ["Love", "Friendship", "Family", "Education", "Career", "Finance", "Mental Health", "Technology", "Gaming",
+    "Entertainment", "Politics", "Health", "Confession", "Motivation", "Other"],
   MAX_TITLE: 70,
   MAX_TEXT: 2000,
   // Most photos on one post.

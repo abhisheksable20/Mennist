@@ -34,7 +34,9 @@ import Replies from './Replies/Replies'
 import { db } from '../internalDatabase/db'
 import { postActions } from '../dataProcessing/postsActions'
 import { loadAvatar } from './Avatar/avatarService'
-import { LockIcon } from "./icons";
+import { LockIcon, ReplyIcon } from "./icons";
+import TalosBy from './Talos/TalosBy'
+import { TALOS } from '../config/talos'
 
 // Only visitors need it, so members never download it
 const JoinPanel = lazy(() => import('./JoinPanel'));
@@ -73,6 +75,9 @@ function PostContent(props) {
     const [me, setMe] = useState(undefined);
     const [joining, setJoining] = useState(null); // {to, action}: what they wanted to do, done once they join
     const [joins, setJoins] = useState(0);
+
+    // Posted by a made-up character: labelled, and there's nobody to chat with
+    const talos = TALOS[postData.talos];
 
     const reportBtnRef = useRef(null);
     const [reportedReply, setReportedReply] = useState(null); // {id, parent}, or null when reporting the post
@@ -119,7 +124,7 @@ function PostContent(props) {
 
     useEffect(() => {
         document.title = postData.title;
-        getUserAvatar(postData.chatId)
+        if (!talos) getUserAvatar(postData.chatId)
         postActions("viewed", postData.id);
     }, [postData]);
 
@@ -501,15 +506,22 @@ Share your own vibe on Mennist.`;
                             <h1 className="post-title">
                                 {postData.title}
                             </h1>
+                            {talos && (
+                                <TalosBy who={postData.talos} size={48} className="is-card">
+                                    <small>Talos, not a real person</small>
+                                </TalosBy>
+                            )}
                         </div>
 
                         {/* Avatar at the far right */}
-                        <div className="post-header-avatar">
-                            <div className="mennist-avatar-preview">
-                                {userAvatar ? <Avatar avatar={userAvatar} size={64} /> : ""}
+                        {!talos && (
+                            <div className="post-header-avatar">
+                                <div className="mennist-avatar-preview">
+                                    {userAvatar ? <Avatar avatar={userAvatar} size={64} /> : ""}
+                                </div>
+                                {userAvatar && <TierBadge tier={userAvatar.tier} edition={userAvatar.mythicEdition} className="post-tier-badge" />}
                             </div>
-                            {userAvatar && <TierBadge tier={userAvatar.tier} edition={userAvatar.mythicEdition} className="post-tier-badge" />}
-                        </div>
+                        )}
                     </div>
                     <div className="post-divider"></div>
 
@@ -660,7 +672,7 @@ Share your own vibe on Mennist.`;
                     </div>
                     {/* A paid post's replies could give its story away, so they open with it */}
                     {postData.chatId && (!postData.price || unlocked?.content) && (
-                        <Replies key={`${id}-${joins}`} postId={id} ownerChatId={postData.chatId} count={postData.replyCount} off={!!postData.repliesOff}
+                        <Replies key={`${id}-${joins}`} postId={id} ownerChatId={postData.chatId} count={postData.replyCount} off={!!postData.repliesOff} talos={talos?.name}
                             alert={props.alert} onReport={openReport} onJoin={() => setJoining({ to: "reply" })} />
                     )}
                     {/* Divider */}
@@ -688,7 +700,9 @@ Share your own vibe on Mennist.`;
                             <img src={isVibed ? fullLikeSVG : vibeHeartSVG} alt="" />
                             {totalVibes || "Like"}
                         </button>
-                        <button type="button" onClick={startChatSesssion}><img src={chatSVG} alt="" />Chat</button>
+                        {talos
+                            ? <button type="button" onClick={() => document.querySelector(".replies textarea")?.focus()}><ReplyIcon size={20} />Reply</button>
+                            : <button type="button" onClick={startChatSesssion}><img src={chatSVG} alt="" />Chat</button>}
                         <button type="button" onClick={savePostBtn} aria-pressed={isSaved}>
                             <img src={isSaved ? removeSave : saveSVG} alt="" />
                             {isSaved ? "Saved" : "Save"}

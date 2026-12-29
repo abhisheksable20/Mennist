@@ -307,7 +307,8 @@ exports.processNotification = onTaskDispatched({
 }, async (request) => {
   const {eventId, userId, actorId, type, postId, echoId, chatId, vibe, amount, streak, transferId} = request.data;
 
-  if (!eventId || !userId) {
+  // Talos characters have no account to notify
+  if (!eventId || !userId || userId.startsWith("talos_")) {
     return;
   }
 

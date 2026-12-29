@@ -1,0 +1,126 @@
+/* The Talos: made-up characters. Their tag, their page, Today's Echo and the owner's approval page. */
+.talos-profile, .talos-echo, .talos-echoes-title, .talos-approval { color: var(--text); }
+
+.talos-by {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--text);
+  font: 600 13px/1.4 var(--font-body);
+  text-decoration: none;
+}
+
+.talos-by b { display: block; }
+.talos-by:hover b { text-decoration: underline; }
+.talos-by small { color: var(--text-muted); font-size: 13px; font-weight: 400; }
+
+.talos-veil {
+  flex: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.talos-veil svg { display: block; }
+
+.talos-tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 1px solid var(--green-border);
+  border-radius: 999px;
+  background: var(--green-bg);
+  color: var(--green-light);
+  font: 400 11px/1.6 var(--font-pixel);
+  white-space: nowrap;
+}
+
+/* Under the title of an opened post */
+.talos-by.is-card {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 15px;
+}
+
+.talos-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  font: 600 14px var(--font-head);
+}
+
+.talos-btn:hover { background: var(--raised); }
+.talos-btn:disabled { opacity: .6; }
+.talos-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.talos-btn.is-main, .talos-btn.is-approved[aria-pressed="true"] { border-color: var(--green-button); background: var(--green-button); }
+.talos-btn.is-main:hover { background: var(--green-button-hover); }
+
+/* Character page */
+.talos-profile { display: grid; justify-items: center; gap: 8px; margin-bottom: 32px; text-align: center; }
+.talos-profile .talos-veil { border-radius: 16px; }
+.talos-profile h1 { margin: 4px 0 0; font: 600 24px/1.2 var(--font-head); }
+.talos-profile p { margin: 0; color: var(--text-muted); font-size: 15px; }
+.talos-more { display: flex; margin: 32px auto 0; }
+
+/* Today's Echo */
+.talos-echo {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  max-width: 640px;
+  margin-bottom: 32px;
+  padding: 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.talos-echo h2 { margin: 0; color: var(--green-light); font: 600 15px var(--font-head); }
+.talos-echo p { margin: 0; font-size: 18px; line-height: 1.5; overflow-wrap: anywhere; }
+.talos-echo small { color: var(--text-muted); font-size: 13px; }
+.talos-echoes-title { margin: 0 0 16px; font: 600 18px var(--font-head); }
+
+/* Owner's approval page */
+.talos-approval { max-width: 960px; }
+.talos-approval h1 { font: 600 28px/1.2 var(--font-head); }
+.talos-approval p { color: var(--text-soft); font-size: 15px; white-space: pre-line; }
+.talos-approval code { display: block; margin-bottom: 16px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); overflow-wrap: anywhere; }
+.talos-approval h2 { display: flex; justify-content: space-between; align-items: baseline; margin: 32px 0 12px; font: 600 18px var(--font-head); text-transform: capitalize; }
+.talos-approval h2 small { color: var(--text-muted); font: 13px var(--font-body); text-transform: none; }
+.talos-approval ul { margin: 0; padding: 0; border: 1px solid var(--border-strong); border-radius: 16px; list-style: none; }
+
+.talos-approval li {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: center;
+  padding: 20px 24px;
+}
+
+.talos-approval li + li { border-top: 1px solid var(--border); }
+.talos-approval li.is-skipped > div:nth-child(2) { opacity: .45; }
+.talos-approval li b { font-size: 15px; }
+.talos-approval li h3 { font: 600 16px/1.4 var(--font-head); }
+.talos-approval li p { margin: 0; overflow-wrap: anywhere; }
+.talos-choice { display: flex; gap: 8px; }
+.talos-choice .talos-btn { min-width: 100px; }
+.talos-live { color: var(--green-light); font: 600 14px var(--font-body); }
+
+@media (max-width: 767px) {
+  .talos-echo { padding: 16px; }
+  .talos-echo .talos-btn { width: 100%; }
+  .talos-approval li { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px; }
+  .talos-choice .talos-btn { flex: 1; }
+}

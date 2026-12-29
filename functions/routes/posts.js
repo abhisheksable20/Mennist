@@ -33,9 +33,7 @@ const getBucket = () => admin.storage().bucket();
 
 const retrieveLimit = 10;
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
-// The categories Gemini can give a post (stored in lowercase)
-const CATEGORIES = new Set(["love", "friendship", "family", "education", "career", "finance", "mental health",
-  "technology", "gaming", "entertainment", "politics", "health", "confession", "motivation", "other"]);
+const CATEGORIES = new Set(photoCfg.CATEGORIES.map((c) => c.toLowerCase()));
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -423,23 +421,7 @@ ${content}
         properties: {
           category: {
             type: "STRING",
-            enum: [
-              "Love",
-              "Friendship",
-              "Family",
-              "Education",
-              "Career",
-              "Finance",
-              "Mental Health",
-              "Technology",
-              "Gaming",
-              "Entertainment",
-              "Politics",
-              "Health",
-              "Confession",
-              "Motivation",
-              "Other",
-            ],
+            enum: photoCfg.CATEGORIES,
           },
           nsfw: {type: "BOOLEAN"},
         },
