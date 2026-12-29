@@ -15,6 +15,8 @@ module.exports = {
   ECHO_SHOWN_MS: 41 * 60 * 60 * 1000, // how long Today's Echo stays up: the next one can be 40 hours away
   MAX_VIBE: 700,
   MAX_ECHO: 280,
+  // They post with this made-up account id, which has no inbox: nothing is ever sent to it
+  isTalosUid: (uid) => uid.startsWith("talos_"),
   // hour: when they post, India time. The order also decides whose turn the daily Echo is.
   CHARACTERS: {
     raat: {

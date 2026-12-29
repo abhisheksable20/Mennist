@@ -80,21 +80,22 @@ function PostItem({ post }) {
           {price && unlocks > 0 && <small className="post-meta">{unlocks} unlocked</small>}
 
           {/* Saved posts have no stats, but a Talos post always shows its tag */}
-          {isTalos && !stats && <div className="post-footer mt-auto"><TalosBy who={talos} /></div>}
-          {stats && (
+          {(stats || isTalos) && (
             <div className="post-footer mt-auto">
               {isTalos ? <TalosBy who={talos} /> : (
                 <small className="post-meta">
                   {stats.topVibe ? `Mostly ${stats.topVibe}` : "No vibe checks yet"}
                 </small>
               )}
-              <div className="d-flex gap-3 ms-auto">
-                <Stat label="views" value={stats.views}
-                  icon={<EyeIcon />} />
-                {isTalos
-                  ? <Stat label="replies" value={stats.replies} icon={<ReplyIcon />} />
-                  : <Stat label="chats" value={stats.chats} icon={<ChatIcon />} />}
-              </div>
+              {stats && (
+                <div className="d-flex gap-3 ms-auto">
+                  <Stat label="views" value={stats.views}
+                    icon={<EyeIcon />} />
+                  {isTalos
+                    ? <Stat label="replies" value={stats.replies} icon={<ReplyIcon />} />
+                    : <Stat label="chats" value={stats.chats} icon={<ChatIcon />} />}
+                </div>
+              )}
             </div>
           )}
         </div>

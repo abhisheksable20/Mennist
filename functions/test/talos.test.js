@@ -135,7 +135,10 @@ require.cache[genaiPath].exports = fakeGenai;
   console.log("ok feed and character page");
 
   // Members can like and reply, but there's nobody to chat with or notify
+  const before = queued.length;
   assert.strictEqual((await call("POST", `/posts/${id}/replies`, {text: "same"}, "A")).status, 200);
+  assert.strictEqual((await call("PUT", `/vibes/${id}`, null, "A")).status, 200);
+  assert.strictEqual(queued.length, before, "nothing is queued for a character");
   const key = "x".repeat(43) + "=";
   const c = await call("POST", "/chats/get-publicKey", {chatId: chat(`talos_${v1}`)}, "A"); assert.ok(c.status >= 400);
   const s = await call("POST", "/chats/send-chat", {chatId: chat(`talos_${v1}`), encryptedMsg: key, senderPublicKey: key, nounce: "x".repeat(32)}, "A");

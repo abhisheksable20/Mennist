@@ -78,7 +78,6 @@
 .error-btn.is-primary {
     background: var(--green-button);
     border-color: var(--green-button);
-    color: var(--text);
 }
 
 .error-btn.is-primary:hover {

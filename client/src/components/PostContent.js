@@ -9,6 +9,7 @@ import ShowSimilarPosts from './ShowSimilarPosts'
 import Avatar from './Avatar/Avatar'
 import CoinsContext from '../context/coins/CoinsContext'
 import VibeUnlockModal from './Coins/VibeUnlockModal'
+import { VIBES } from './Coins/vibeMeta'
 import PostUnlockModal from './Coins/PostUnlockModal'
 import PhotoViewer from './PhotoViewer'
 import { formatSeconds } from '../utils/postVideo'
@@ -20,14 +21,7 @@ import fullLikeSVG from '../assets/heart_fullsvg.svg'
 import vibeHeartSVG from "../assets/vibe_heart_full.svg"
 import saveSVG from '../assets/save_svg.svg'
 import removeSave from '../assets/remove_save_svg.svg'
-import funnySVG from '../assets/funny_svg.svg'
-import emotionalSVG from '../assets/emotional_svg.svg'
-import racistSVG from '../assets/racist_svg.svg'
 import alertSVG from "../assets/alert_svg.svg"
-import relatableSVG from '../assets/relatable_svg.svg'
-import sadSVG from '../assets/sad_svg.svg'
-import toxicSVG from '../assets/toxic_svg.svg'
-import wholesomeSVG from '../assets/wholesome_svg.svg'
 import reportPost from "../assets/report_svg.svg"
 import ReportPostComponent from './ReportPostComponent'
 import Replies from './Replies/Replies'
@@ -488,21 +482,19 @@ Share your own vibe on Mennist.`;
                     {/* Post header section */}
                     <div className="post-header">
                         <div className="post-header-main">
-                            <div className="post-header-meta">
-                                <p className="card-text my-1">
-                                    <span className="text-body-secondary">
-                                        {convertTimestampToReadable(postData.timestamp)}
-                                    </span>
+                            <p className="card-text my-1">
+                                <span className="text-body-secondary">
+                                    {convertTimestampToReadable(postData.timestamp)}
+                                </span>
 
-                                    <span className="text-body-secondary mx-2">
-                                        {"\u00B7"}
-                                    </span>
+                                <span className="text-body-secondary mx-2">
+                                    {"\u00B7"}
+                                </span>
 
-                                    <span className="text-body-secondary">
-                                        {`${calculateReadTime(body)} min read`}
-                                    </span>
-                                </p>
-                            </div>
+                                <span className="text-body-secondary">
+                                    {`${calculateReadTime(body)} min read`}
+                                </span>
+                            </p>
 
                             <h1 className="post-title">
                                 {postData.title}
@@ -601,74 +593,17 @@ Share your own vibe on Mennist.`;
                         </div>
 
                         <div className="vibe-options">
-
-                            <button
-                                className={`vibe-option ${postVibe === "funny" ? "active" : ""} ${isVibeLocked("funny") ? "is-locked" : ""}`}
-                                onClick={() => postVibeCheckBtn("funny")}>
-                                <img src={funnySVG} alt="Funny_Icon" />
-                                {" "}
-                                Funny
-                                <small>{getPostVibeCount("funny")}</small>
-                                {isVibeLocked("funny") && <VibeLock />}
-                            </button>
-
-                            <button
-                                className={`vibe-option ${postVibe === "relatable" ? "active" : ""} ${isVibeLocked("relatable") ? "is-locked" : ""}`}
-                                onClick={() => postVibeCheckBtn("relatable")}>
-                                <img src={relatableSVG} alt="Relatable_Icon" />
-                                {" "}
-                                Relatable
-                                <small>{getPostVibeCount("relatable")}</small>
-                                {isVibeLocked("relatable") && <VibeLock />}
-                            </button>
-
-                            <button
-                                className={`vibe-option ${postVibe === "emotional" ? "active" : ""} ${isVibeLocked("emotional") ? "is-locked" : ""}`}
-                                onClick={() => postVibeCheckBtn("emotional")}>
-                                <img src={emotionalSVG} alt="Emotional_Icon" />
-                                {" "}
-                                Emotional
-                                <small>{getPostVibeCount("emotional")}</small>
-                                {isVibeLocked("emotional") && <VibeLock />}
-                            </button>
-
-                            <button
-                                className={`vibe-option ${postVibe === "wholesome" ? "active" : ""} ${isVibeLocked("wholesome") ? "is-locked" : ""}`}
-                                onClick={() => postVibeCheckBtn("wholesome")}>
-                                <img src={wholesomeSVG} alt="Wholesome_Icon" />
-                                {" "}
-                                Wholesome
-                                <small>{getPostVibeCount("wholesome")}</small>
-                                {isVibeLocked("wholesome") && <VibeLock />}
-                            </button>
-
-                            <button
-                                className={`vibe-option vibe-option-alert ${postVibe === "sad" ? "active" : ""} ${isVibeLocked("sad") ? "is-locked" : ""}`}
-                                onClick={() => postVibeCheckBtn("sad")}>
-                                <img src={sadSVG} alt="Sad_Icon" />
-                                {" "}
-                                Sad
-                                <small>{getPostVibeCount("sad")}</small>
-                                {isVibeLocked("sad") && <VibeLock />}
-                            </button>
-                            <button
-                                className={`vibe-option vibe-option-alert ${postVibe === "toxic" ? "active" : ""} ${isVibeLocked("toxic") ? "is-locked" : ""}`}
-                                onClick={() => postVibeCheckBtn("toxic")}>
-                                <img src={toxicSVG} alt="Toxic_Icon" />
-                                {" "}
-                                Toxic
-                                <small>{getPostVibeCount("toxic")}</small>
-                                {isVibeLocked("toxic") && <VibeLock />}
-                            </button>
-                            <button
-                                className={`vibe-option vibe-option-alert ${postVibe === "racist" ? "active" : ""} ${isVibeLocked("racist") ? "is-locked" : ""}`}
-                                onClick={() => postVibeCheckBtn("racist")}>
-                                <img src={racistSVG} alt="Racist_Icon" />
-                                {" "}
-                                Racist
-                                <small>{getPostVibeCount("racist")}</small>
-                                {isVibeLocked("racist") && <VibeLock />}
-                            </button>
+                            {VIBES.map((v) => (
+                                <button key={v.id}
+                                    className={`vibe-option ${v.alert ? "vibe-option-alert" : ""} ${postVibe === v.id ? "active" : ""} ${isVibeLocked(v.id) ? "is-locked" : ""}`}
+                                    onClick={() => postVibeCheckBtn(v.id)}>
+                                    <img src={v.icon} alt={`${v.label}_Icon`} />
+                                    {" "}
+                                    {v.label}
+                                    <small>{getPostVibeCount(v.id)}</small>
+                                    {isVibeLocked(v.id) && <VibeLock />}
+                                </button>
+                            ))}
                         </div>
                     </div>
                     {/* A paid post's replies could give its story away, so they open with it */}

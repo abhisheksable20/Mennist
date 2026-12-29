@@ -40,7 +40,7 @@ const ShareRitzzPage = lazy(() => import('./components/Coins/ShareRitzzPage'));
 const InvitePage = lazy(() => import('./components/Coins/InvitePage'));
 const InviteWelcomePage = lazy(() => import('./components/Coins/InviteWelcomePage'));
 
-function Layout(props) {
+function Layout() {
   const location = useLocation();
   // A crash inside a page keeps the navbar, so people can still leave the page
   return (
@@ -102,7 +102,7 @@ function App() {
               <Route path='/recover' element={<RecoverPage alert={showAlert} />} />
               <Route path="*" element={<PageNotFound />} />
 
-              <Route element={<Layout alert={showAlert} />}>
+              <Route element={<Layout />}>
                 <Route path='/' element={<Home alert={showAlert} />} />
                 <Route path='/terms-and-conditions' element={<TermsAndConditions />} />
                 <Route path='/privacy-policy' element={<PrivacyPolicy />} />

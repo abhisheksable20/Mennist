@@ -16,6 +16,7 @@ const {recordDailyPost, ownsUnlock, unlockPost, paidView} = require("../coins/co
 const {ApiError, sendApiError} = require("../errors");
 const coinCfg = require("../config/coins");
 const photoCfg = require("../config/posts");
+const {isTalosUid} = require("../config/talos");
 const videoCfg = photoCfg.video;
 const storageUrl = require("../dataProcessing/storageUrl");
 const {photoDir, videoDir} = require("../dataProcessing/postMedia");
@@ -382,21 +383,7 @@ You are an AI content classifier.
 Return ONLY valid JSON.
 
 Categories:
-Love
-Friendship
-Family
-Education
-Career
-Finance
-Mental Health
-Technology
-Gaming
-Entertainment
-Politics
-Health
-Confession
-Motivation
-Other
+${photoCfg.CATEGORIES.join("\n")}
 
 Return JSON:
 
@@ -472,16 +459,15 @@ router.put("/vibes/:postId", isLoggedIn, vibeLimiter, async (req, res) => {
       [`vibes/${postId}/count`]: ServerValue.increment(1),
     });
 
-    // eventId, userId, actorId, type, postId, echoId, chatId, vibe
-    const notificationData = {
-      eventId: `vibe_${postId}_${user}`,
-      userId: reveiverUserId,
-      actorId: user,
-      type: "vibe",
-      postId,
-    };
-
-    await notificationQueue.enqueue(notificationData);
+    if (!isTalosUid(reveiverUserId)) {
+      await notificationQueue.enqueue({
+        eventId: `vibe_${postId}_${user}`,
+        userId: reveiverUserId,
+        actorId: user,
+        type: "vibe",
+        postId,
+      });
+    }
 
     return res.status(200).send("Vibe Matched!");
   } catch (relError) {

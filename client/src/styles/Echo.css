@@ -156,17 +156,6 @@
     font-size: 13px;
 }
 
-.matching-echo-arrow {
-    color: var(--text-muted);
-    font-size: 18px;
-    text-align: right;
-    cursor: pointer;
-}
-
-.matching-echo-arrow:hover {
-    color: var(--text);
-}
-
 
 
 /* =========================================
@@ -294,12 +283,6 @@
 }
 
 
-.echo-modal-clock {
-    font-size: 18px;
-    color: var(--text-dim);
-}
-
-
 /* Start conversation */
 
 .echo-modal-chat-button {
@@ -325,10 +308,6 @@
     box-shadow: 0 8px 25px rgba(34, 197, 94, 0.25);
 }
 
-
-.echo-modal-chat-icon {
-    font-size: 18px;
-}
 
 @media (max-width: 576px) {
     .echo-modal-body {
@@ -359,7 +338,6 @@
 
     .echo-modal-chat-button {
         height: 53px;
-        font-size: 16px;
     }
 }
 
@@ -419,10 +397,7 @@
 }
 
 .echo-excerpt {
-    display: -webkit-box;
     -webkit-line-clamp: 4;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
     line-height: 1.55;
     overflow-wrap: anywhere;
 }

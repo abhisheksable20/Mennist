@@ -72,8 +72,6 @@ body {
   display: none;
 }
 
-
-
 .navbar-more-content {
   display: flex;
   align-items: center;
@@ -244,25 +242,10 @@ body {
   margin: 0;
 }
 
-.posts-heading-avatar .mennist-avatar {
-  width: 128px;
-  height: 128px;
-  image-rendering: pixelated;
-}
-
 /* Handle custom spinner styles */
 .custom-spinner {
   color: var(--green);
 }
-
-
-
-
-
-
-
-
-
 
 /* Handle submit button */
 .submit-button {
@@ -444,27 +427,8 @@ body {
   stroke-linejoin: round;
 }
 
-.svg_icons:hover {
-  cursor: pointer;
-
-}
-
-
-
-
-
-
-
-
-
-
-
 .form-control:focus {
   box-shadow: none;
-}
-
-.form-label {
-  letter-spacing: 1px;
 }
 
 /* Handel Post Component Styles */

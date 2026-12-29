@@ -3,6 +3,7 @@ const {ServerValue} = require("firebase-admin/database");
 const {onTaskDispatched} = require("firebase-functions/tasks");
 const {findEchoMatches} = require("../dataProcessing/geminiProcessing");
 const jwt = require("jsonwebtoken");
+const {isTalosUid} = require("../config/talos");
 const {getFunctions} = require("firebase-admin/functions");
 const {settleRematch} = require("../coins/coinService");
 const {keyHash} = require("../auth/keyLogin");
@@ -149,6 +150,7 @@ async (request) => {
     });
 
     const userId = jwt.verify(ownerSnap.val(), process.env.JWT_SECRET_KEY);
+    if (isTalosUid(userId)) return;
 
     // eventId, userId, actorId, type, postId, echoId, chatId, vibe
     const notificationData = {
@@ -309,7 +311,7 @@ exports.processNotification = onTaskDispatched({
   const {eventId, userId, actorId, type, postId, echoId, chatId, vibe, amount, streak, transferId} = request.data;
 
   // Talos characters have no account to notify
-  if (!eventId || !userId || userId.startsWith("talos_")) {
+  if (!eventId || !userId || isTalosUid(userId)) {
     return;
   }
 

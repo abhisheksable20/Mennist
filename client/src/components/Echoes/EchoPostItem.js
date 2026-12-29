@@ -16,7 +16,7 @@ function EchoPostItem({ echo: { id, timestamp, echo, status, matchCount } }) {
                         <small className="post-meta">{convertTimestampToReadable(timestamp)}</small>
                     </div>
 
-                    <p className="card-text echo-excerpt">{echo}</p>
+                    <p className="card-text post-excerpt echo-excerpt">{echo}</p>
 
                     <div className="post-footer mt-auto">
                         {hint}

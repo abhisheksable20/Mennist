@@ -233,7 +233,7 @@
     line-height: 1;
     white-space: nowrap;
 }
-.tier-badge.is-small { font-size: 11px; padding: 3px 7px; }
+.tier-badge.is-small { padding: 3px 7px; }
 .tier-rare { color: var(--tier-rare); }
 .tier-epic { color: var(--tier-epic); }
 .tier-legendary { color: var(--tier-legendary); }
@@ -709,8 +709,6 @@
 .vibe-option.is-locked { border-style: dashed !important; }
 .vibe-option .vibe-lock { margin-left: 6px; vertical-align: -1px; color: var(--text-muted); }
 
-/* ---------- Veil editor: premium tab ---------- */
-
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
     .wallet-grid { grid-template-columns: minmax(0, 1fr); }
@@ -921,12 +919,9 @@
 
     .navbar .navbar-new-post {
         height: 40px;
-        min-height: 40px;
-        padding: 0 16px !important;
-        border-radius: 12px !important;
-        font-family: var(--font-head);
-        font-size: 14px !important;
-        font-weight: 600;
+        padding: 0 16px;
+        border-radius: 12px;
+        font-size: 14px;
         line-height: 40px;
         white-space: nowrap;
     }

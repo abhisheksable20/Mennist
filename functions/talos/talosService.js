@@ -42,6 +42,9 @@ const writeTomorrow = async () => {
   if (!wanted.length) return 0;
 
   const written = await writeWithGemini(wanted, recent);
+  const count = Object.keys(written).length;
+  if (!count) throw new Error("Gemini wrote no usable Talos posts");
+
   const updates = {};
   for (const {who, kind, at} of wanted) {
     const post = written[who];
@@ -50,9 +53,6 @@ const writeTomorrow = async () => {
     const opening = post.title || post.text.slice(0, MAX_TITLE);
     updates[`talos/recent/${who}`] = [...(recent[who] || []), opening].slice(-cfg.REMEMBER);
   }
-  const count = Object.keys(updates).length / 2;
-  if (!count) throw new Error("Gemini wrote no usable Talos posts");
-
   // Only today's and tomorrow's are kept
   const today = dayKey();
   Object.keys(drafts).filter((old) => old < today).forEach((old) => {

@@ -12,6 +12,7 @@ const {ApiError, sendApiError} = require("../errors");
 const {avatarOf} = require("../dataProcessing/avatars");
 const {replyPath, clearDeletedPost} = require("../replies/removeReply");
 const cfg = require("../config/replies");
+const {isTalosUid} = require("../config/talos");
 
 const db = admin.database();
 const increment = ServerValue.increment;
@@ -114,7 +115,7 @@ router.post("/posts/:postId/replies", isLoggedIn, replyLimiter, validate(replyVa
 
   // Who hears about it: the person answered, and whoever wrote the Vibe
   const owner = jwt.verify(post.chatId, process.env.JWT_SECRET_KEY);
-  const others = [...new Set([target && target.uid, owner])].filter((id) => id && id !== uid);
+  const others = [...new Set([target && target.uid, owner])].filter((id) => id && id !== uid && !isTalosUid(id));
   const blocks = await Promise.all(others.map((id) => db.ref(`blocks/${id}/${uid}`).get()));
   if (blocks.some((b) => b.exists())) throw new ApiError(403, "CANT_REPLY", "You can't reply here.");
 
