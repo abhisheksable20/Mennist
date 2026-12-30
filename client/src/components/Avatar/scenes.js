@@ -1,8 +1,9 @@
 /*
   Moving pixel backgrounds and full-avatar outfits from the coin shop.
   Scenes are 32 tall and any width; the person stands in the middle 32 columns.
-  Everything is drawn where it looks right standing still, because small Veils,
-  shared cards and "reduce motion" show it without animation.
+  Everything is drawn where it looks right standing still, because shared cards
+  and "reduce motion" show it without animation.
+  Lists show many Veils at once, so small things (drops, stars) move in a few layers, not one by one.
   Each drawing is built once as SVG text and reused. It never contains user input.
 */
 const rect = ([x, y, w, h], fill, more = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${more}/>`;
@@ -11,6 +12,8 @@ const blocks = (list, fill, more = "") => `<path fill="${fill}" ${more} d="${lis
 const move = (name, seconds, offset = 0, vars = "") => `class="mav-${name}" style="animation-duration:${seconds.toFixed(2)}s;animation-delay:-${offset.toFixed(2)}s;${vars}"`;
 const group = (more, ...parts) => `<g ${more}>${parts.join("")}</g>`;
 const times = (n, draw) => Array.from({ length: Math.floor(n) }, (_, i) => draw(i));
+// Deals the parts out over n groups that move together: motion(i) is group i's move()
+const layers = (parts, n, motion) => times(n, (i) => group(motion(i), ...parts.filter((_, k) => k % n === i))).join("");
 
 // The same numbers every time, so a scene never changes between visits
 const random = (seed) => {
@@ -29,18 +32,19 @@ const sky = (W, colors) => times(8, (i) => {
 }).join("");
 const stars = (W, n, color, seed, height = 20) => {
   const r = random(seed);
-  return times(n, () => rect([Math.floor(r() * W), Math.floor(r() * height), 1, 1], color, move("twinkle", 2 + r() * 2, r() * 4))).join("");
+  return layers(times(n, () => rect([Math.floor(r() * W), Math.floor(r() * height), 1, 1], color)), 4, (i) => move("twinkle", 2 + i * 0.6, i * 1.1));
 };
 // n things spread evenly over the width: draw(x, random)
-const across = (W, n, seed, draw) => {
+const spread = (W, n, seed, draw) => {
   const r = random(seed);
-  return times(n, (i) => draw(Math.floor(((i + r() * 0.8) * W) / Math.floor(n)), r)).join("");
+  return times(n, (i) => draw(Math.floor(((i + r() * 0.8) * W) / Math.floor(n)), r));
 };
+const across = (...args) => spread(...args).join("");
 const city = (W, seed, wall, light, low, high) => {
   const r = random(seed);
   const walls = [];
   const lit = [];
-  let blinking = "";
+  const blinking = [];
   for (let x = 0; x < W;) {
     const w = Math.min(W - x, 4 + Math.floor(r() * 4));
     const h = low + Math.floor(r() * (high - low));
@@ -48,13 +52,13 @@ const city = (W, seed, wall, light, low, high) => {
     for (let y = 33 - h; y < 31; y += 3) {
       for (let i = x + 1; i < x + w - 1; i += 2) {
         if (r() > 0.55) continue;
-        if (r() < 0.2) blinking += rect([i, y, 1, 1], light, move("twinkle", 3 + r() * 3, r() * 5));
+        if (r() < 0.2) blinking.push(rect([i, y, 1, 1], light));
         else lit.push([i, y, 1, 1]);
       }
     }
     x += w;
   }
-  return blocks(walls, wall) + blocks(lit, light) + blinking;
+  return blocks(walls, wall) + blocks(lit, light) + layers(blinking, 2, (i) => move("twinkle", 3.5 + i * 1.5, i * 2));
 };
 // A disc as one row of blocks per line
 const disc = (cx, cy, radius, skip = () => false) => times(radius * 2, (i) => i)
@@ -64,28 +68,29 @@ const disc = (cx, cy, radius, skip = () => false) => times(radius * 2, (i) => i)
     return [cx - w, cy - radius + i, w * 2, 1];
   });
 const loop = (W, seconds, tile) => group(move("slide", seconds, 0, `--w:-${W}px`), tile, group(`transform="translate(${W} 0)"`, tile));
-const firework = ([x, y, color, offset]) => [[0, -4], [3, -3], [4, 0], [3, 3], [0, 4], [-3, 3], [-4, 0], [-3, -3]].map(([dx, dy]) =>
-  rect([x + dx, y + dy, 1, 1], color, move("burst", 2.6, offset, `--x:${-dx}px;--y:${-dy}px`))
-  + rect([x + dx / 2, y + dy / 2, 1, 1], "#FFF3C4", move("burst", 2.6, offset, `--x:${-dx / 2}px;--y:${-dy / 2}px`))).join("");
-const floating = (W, n, seed, colors, size, name, slow) => across(W, n, seed, (x, r) => {
+const firework = ([x, y, color, offset]) => {
+  const ring = (size) => [[0, -4], [3, -3], [4, 0], [3, 3], [0, 4], [-3, 3], [-4, 0], [-3, -3]].map(([dx, dy]) => [x + dx * size, y + dy * size, 1, 1]);
+  return group(move("burst", 2.6, offset), blocks(ring(1), color), blocks(ring(0.5), "#FFF3C4"));
+};
+const floating = (W, n, seed, colors, size, name, slow) => layers(spread(W, n, seed, (x, r) => {
   const s = r() < 0.3 ? size : 1;
-  return rect([x, Math.floor(r() * 30), s, name === "petal" ? 1 : s], colors[Math.floor(r() * colors.length)], move(name, slow + r() * slow, r() * slow * 2));
-});
+  return rect([x, Math.floor(r() * 30), s, name === "petal" ? 1 : s], colors[Math.floor(r() * colors.length)]);
+}), 4, (i) => move(name, slow * (1.1 + i * 0.25), slow * i * 0.4));
 
 const SCENES = {
   monsoon: (W) => sky(W, ["#0C1826", "#1B3346", "#28485C"])
     + city(W, 77, "#0E1B28", "#F2C66D", 7, 15)
     + blocks([[0, 0, 9, 2], [2, 2, 5, 1], [W - 11, 0, 11, 2], [W - 8, 2, 6, 1], [W / 2 - 6, 0, 14, 1]], "#38546A")
     + rect([0, 0, W, 32], "#CFE6FF", `opacity="0" ${move("lightning", 7, 2)}`)
-    + across(W, W * 0.6, 5, (x, r) => rect([x, Math.floor(r() * 29), 1, 3], "#7DA6C4", move("rain", 1.2 + r() * 0.8, r() * 2)))
-    + across(W, W / 4, 9, (x, r) => rect([x, 31, 2, 1], "#BFE0F7", move("twinkle", 0.6 + r() * 0.5, r()))),
+    + layers(spread(W, W * 0.6, 5, (x, r) => rect([x, Math.floor(r() * 29), 1, 3], "#7DA6C4")), 4, (i) => move("rain", 1.3 + i * 0.2, i * 0.45))
+    + layers(spread(W, W / 4, 9, (x) => rect([x, 31, 2, 1], "#BFE0F7")), 2, (i) => move("twinkle", 0.7 + i * 0.3, i * 0.4)),
 
   diwali: (W) => sky(W, ["#150B2E", "#2C1446", "#4A1D4A"])
     + stars(W, W / 4, "#C9B8FF", 31, 18)
     + [[4, 5, "#FF5D8F", 0], [W - 5, 4, "#FFD23F", 0.9], ...(W > 40 ? [[15, 10, "#5BE7C4", 1.6], [W - 17, 11, "#6CB6FF", 2.2]] : [])].map(firework).join("")
     + rect([0, 30, W, 2], "#241033")
-    + across(W, W / 5.4, 3, (x, r) => blocks([[x, 28, 4, 1]], "#D9763A") + blocks([[x + 1, 29, 2, 1]], "#A84F22")
-      + rect([x + 1, 25, 2, 3], "#FFB02E", move("flick", 0.6, r())) + rect([x + 1, 26, 1, 1], "#FFF3C4")),
+    + across(W, W / 5.4, 3, (x) => rect([x, 28, 4, 1], "#D9763A") + rect([x + 1, 29, 2, 1], "#A84F22"))
+    + layers(spread(W, W / 5.4, 3, (x) => rect([x + 1, 25, 2, 3], "#FFB02E") + rect([x + 1, 26, 1, 1], "#FFF3C4")), 2, (i) => move("flick", 0.6, i * 0.2)),
 
   train: (W) => sky(W, ["#0F1330", "#2B2458", "#6B3A66", "#D9725B"])
     + rect([W - 6, 3, 3, 3], "#FFF1C9")
@@ -100,8 +105,8 @@ const SCENES = {
       move("swim", t, t / 2, `--from:${-x - 6}px;--to:${W - x + 2}px`),
       blocks([[x, y, 4, 2], [x - 1, y - 1, 1, 1], [x - 1, y + 2, 1, 1]], body), rect([x + 3, y, 1, 1], eye))).join("")
     + floating(W, W / 4, 12, ["#8DC4D6"], 2, "rise", 5)
-    + [1, 3, W - 5, W - 3, ...(W > 40 ? [12, 14, W - 15] : [])].map((x, i) => times(4 + (i % 3), (k) =>
-      rect([x + (k % 2), 29 - k * 2, 1, 2], i % 2 ? "#1E9E6A" : "#2FC987", move("sway", 2, k * 0.25 + i * 0.3))).join("")).join("")
+    + times(6, (k) => group(move("sway", 2, k * 0.25), ...[1, 3, W - 5, W - 3, ...(W > 40 ? [12, 14, W - 15] : [])].map((x, i) =>
+      (k < 4 + (i % 3) ? rect([x + (k % 2), 29 - k * 2, 1, 2], i % 2 ? "#1E9E6A" : "#2FC987") : "")))).join("")
     + rect([0, 31, W, 1], "#C9A66B"),
 
   aurora: (W) => {
@@ -111,11 +116,11 @@ const SCENES = {
     });
     return sky(W, ["#050B1C", "#0A1B33", "#12304A"])
       + stars(W, W / 2.5, "#FFFFFF", 17)
-      + times(W / 2, (i) => {
+      + times(W / 4, (pair) => group(move("aurora", 4, pair * 0.54), ...[pair * 2, pair * 2 + 1].map((i) => {
         const y = 3 + Math.round(3 * Math.sin(i * 0.55));
         const color = ["#3DFFB0", "#4DE8D0", "#8C7BFF"][Math.floor((Math.sin(i * 0.35) + 1) * 1.49)];
-        return group(move("aurora", 4, i * 0.27), [[0, 3, 0.75], [3, 4, 0.4], [7, 5, 0.16]].map(([dy, h, o]) => rect([i * 2, y + dy, 2, h], color, `opacity="${o}"`)).join(""));
-      }).join("")
+        return [[0, 3, 0.75], [3, 4, 0.4], [7, 5, 0.16]].map(([dy, h, o]) => rect([i * 2, y + dy, 2, h], color, `opacity="${o}"`)).join("");
+      }))).join("")
       + blocks(hills, "#0B1624") + blocks(hills.map(([x, y]) => [x, y, 1, 2]), "#DCEBFA");
   },
 
@@ -145,7 +150,7 @@ const SCENES = {
   lava: (W) => sky(W, ["#14070A", "#2B0C0C", "#5A160C"])
     + blocks([[0, 14, 3, 18], [3, 20, 3, 12], [W - 3, 12, 3, 20], [W - 7, 21, 4, 11]], "#1C0A0A")
     + rect([0, 29, W, 3], "#FF5A1A")
-    + across(W, W / 3, 21, (x, r) => rect([x, 28, 2, 1], r() < 0.5 ? "#FFB02E" : "#FF7A1A", move("flick", 0.9, r())))
+    + layers(spread(W, W / 3, 21, (x, r) => rect([x, 28, 2, 1], r() < 0.5 ? "#FFB02E" : "#FF7A1A")), 2, (i) => move("flick", 0.9, i * 0.3))
     + floating(W, W / 2.2, 14, ["#FFD23F", "#FF7A1A"], 1, "rise", 3),
   neonlane: (W) => sky(W, ["#0C0A1E", "#17123A"])
     + (W > 40 ? city(W, 19, "#0A0818", "#8C7BFF", 6, 12) : "")
@@ -167,10 +172,10 @@ const OUTFITS = {
     + rect([5, 8, 22, 3], "#D0342C") + rect([12, 8, 8, 3], "#C3CAD9") + blocks([[14, 9, 1, 1], [17, 9, 1, 1]], "#5A6274")
     + rect([27, 9, 3, 2], "#D0342C", move("flick", 0.9)) + rect([29, 11, 3, 2], "#B52B24", move("flick", 0.9, 0.3))
     + rect([3, 22, 2, 10], "#6B4A2B") + rect([2, 20, 4, 2], "#F4C542"),
-  magma: () => [[[9, 8, 1, 4], [10, 11, 2, 1]], [[22, 9, 1, 3], [20, 11, 2, 1]], [[8, 18, 3, 1], [10, 19, 1, 3]], [[21, 18, 3, 1], [21, 19, 1, 2]], [[15, 20, 2, 1], [14, 21, 1, 2]], [[12, 28, 1, 3], [13, 29, 3, 1], [19, 28, 1, 3]]]
-    .map((crack, i) => blocks(crack, "#FF7A1A", move("glow", 2, i * 0.4))).join("")
+  magma: () => layers([[[9, 8, 1, 4], [10, 11, 2, 1]], [[22, 9, 1, 3], [20, 11, 2, 1]], [[8, 18, 3, 1], [10, 19, 1, 3]], [[21, 18, 3, 1], [21, 19, 1, 2]], [[15, 20, 2, 1], [14, 21, 1, 2]], [[12, 28, 1, 3], [13, 29, 3, 1], [19, 28, 1, 3]]]
+    .map((crack) => blocks(crack, "#FF7A1A")), 2, (i) => move("glow", 2, i * 0.8))
     + blocks([[10, 13, 4, 2], [18, 13, 4, 2]], "#FFD23F") + blocks([[12, 13, 1, 2], [19, 13, 1, 2]], "#FFF8DC")
-    + [[7, 2, 6], [10, 0, 7], [14, 1, 6], [18, 0, 7], [22, 2, 6]].map(([x, y, h], i) => rect([x, y, 3, h], i % 2 ? "#FFB02E" : "#FF7A1A", move("flick", 0.5, i * 0.13))).join(""),
+    + blocks([[7, 2, 3, 6], [14, 1, 3, 6], [22, 2, 3, 6]], "#FF7A1A", move("flick", 0.5)) + blocks([[10, 0, 3, 7], [18, 0, 3, 7]], "#FFB02E", move("flick", 0.5, 0.25)),
   neoncat: () => [[blocks([[6, 2, 5, 4], [6, 0, 2, 2]], "#6C5CE7"), rect([7, 3, 2, 3], "#FF8FD0")], [blocks([[21, 2, 5, 4], [24, 0, 2, 2]], "#6C5CE7"), rect([23, 3, 2, 3], "#FF8FD0")]]
     .map((ear, i) => group(move("twitch", 3.4, i * 1.2), ...ear)).join("")
     + [9, 18].map((x) => group(move("blink", 4), rect([x, 13, 5, 3], "#22E1FF"), rect([x + 2, 13, 1, 3], "#0D0D0D"), rect([x + 1, 13, 1, 1], "#FFFFFF"))).join("")

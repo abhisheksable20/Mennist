@@ -23,15 +23,18 @@ test("Veils draw on browsers without Object.hasOwn", () => {
   }
 });
 
-test("moving scenes stand still on small Veils and use only defined animations", () => {
+test("moving scenes play on small Veils too, with few moving parts", () => {
   const css = fs.readFileSync(path.join(__dirname, "../styles/AvatarAnimations.css"), "utf8");
   const scenes = items.filter((i) => hasScene({ [i.slot]: i.value }));
   expect(scenes).toHaveLength(10);
   expect(hasScene({ background: "sea", frame: "gold" })).toBe(false);
   for (const i of scenes) {
-    const html = draw({ [i.slot]: i.value }, 112);
-    expect(html).not.toMatch(/NaN|undefined|is-still/);
-    for (const [, name] of html.matchAll(/class="(mav-[a-z0-9]+)"/g)) expect(css).toContain(`.${name} {`);
-    expect(draw({ [i.slot]: i.value }, 36)).toContain("is-still");
+    const html = draw({ [i.slot]: i.value }, 36);
+    expect(html).not.toMatch(/NaN|undefined/);
+    const moving = [...html.matchAll(/class="(mav-[a-z0-9]+)"/g)].map(([, name]) => name);
+    for (const name of moving) expect(css).toContain(`.${name} {`);
+    // Every moving part costs a phone work, and lists show many Veils at once
+    expect(moving.length).toBeGreaterThan(0);
+    expect(moving.length).toBeLessThanOrEqual(16);
   }
 });

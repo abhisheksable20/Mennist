@@ -1,4 +1,5 @@
 /* Premium avatar animations. Imported by Avatar.js so they work on every page that draws an avatar. */
+.mennist-avatar { content-visibility: auto; } /* Off-screen avatars don't use the processor */
 .mennist-avatar * { transform-box: fill-box; transform-origin: center; }
 @keyframes mav-flick { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-1px); } }
 @keyframes mav-flick2 { 0%,100% { transform: translateY(-1px); opacity: .9; } 50% { transform: translateY(0); opacity: 1; } }
@@ -41,7 +42,7 @@
 /* Scenes and outfits (Avatar/scenes.js) set their own duration and offset on each part */
 @keyframes mav-ray { 0%,100% { opacity: .05; } 50% { opacity: .18; } }
 @keyframes mav-lightning { 0%,90%,100% { opacity: 0; } 93% { opacity: .16; } 96% { opacity: .04; } }
-@keyframes mav-burst { 0% { transform: translate(var(--x), var(--y)); opacity: 0; } 8% { opacity: 1; } 55% { transform: none; opacity: 1; } 80%,100% { transform: translateY(1px); opacity: 0; } }
+@keyframes mav-burst { 0% { transform: scale(.1); opacity: 0; } 8% { opacity: 1; } 55% { transform: none; opacity: 1; } 80%,100% { transform: translateY(1px); opacity: 0; } }
 @keyframes mav-slide { to { transform: translateX(var(--w)); } }
 @keyframes mav-swim { from { transform: translateX(var(--from)); } to { transform: translateX(var(--to)); } }
 @keyframes mav-petal { from { transform: translate(2px, -34px); } 50% { transform: translate(-2px, 0); } to { transform: translate(2px, 34px); } }
@@ -67,7 +68,6 @@
 .mav-neon { animation: mav-neon 3s linear infinite; }
 .mav-twitch { animation: mav-twitch 3.4s steps(1) infinite; }
 .mav-shine { animation: mav-shine 4s steps(18) infinite; }
-.mennist-avatar.is-still * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
     .mennist-avatar * { animation: none !important; }
 }

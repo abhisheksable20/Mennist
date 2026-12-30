@@ -135,9 +135,6 @@ function computeLook(a) {
   return look;
 }
 
-// Moving scenes play only on big Veils; in feeds, replies and chats they stand still
-const MOVES_FROM = 96;
-
 // Can this Veil's scene fill a wide box? (A frame has to stay around the Veil itself.)
 export const hasScene = (avatar) => !avatar.frame && isScene(computeLook({ ...DEFAULT_AVATAR, ...avatar }).bg);
 
@@ -218,7 +215,6 @@ function Avatar({ avatar, size = 96, className = "", title = "Avatar", sceneWidt
   };
 
   const scene = isScene(look.bg);
-  const still = (scene || look.outfit) && size < MOVES_FROM ? "is-still" : "";
   const width = (scene && sceneWidth) || 32;
   const left = (32 - width) / 2;
 
@@ -244,7 +240,7 @@ function Avatar({ avatar, size = 96, className = "", title = "Avatar", sceneWidt
 
   return (
     <svg
-      className={`mennist-avatar ${still} ${className}`.trim()}
+      className={`mennist-avatar ${className}`.trim()}
       width={size}
       height={size}
       viewBox={`${left} 0 ${width} 32`}
