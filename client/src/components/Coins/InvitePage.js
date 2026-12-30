@@ -49,19 +49,32 @@ function FriendRow({ friend, need }) {
 // Wallet → Invite friends: your link, and how your invited friends are doing
 export default function InvitePage(props) {
   const [invite, setInvite] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [tries, setTries] = useState(0);
   const navigate = useNavigate();
 
   useEffect(() => {
     document.title = "Mennist | Invite friends";
     const ctrl = new AbortController();
+    setFailed(false);
     fetchInvites(ctrl.signal).then(setInvite).catch((err) => {
       if (ctrl.signal.aborted) return;
       if (err.response && err.response.status === 401) navigate("/setup-user");
-      else props.alert(coinError(err), "alert");
+      else setFailed(coinError(err));
     });
     return () => ctrl.abort();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [navigate]);
+  }, [navigate, tries]);
+
+  if (failed) {
+    return (
+      <div className="coin-page">
+        <section className="coin-card" role="alert">
+          <p className="coin-muted">{failed}</p>
+          <button type="button" className="coin-btn coin-btn-primary coin-btn-left" onClick={() => setTries(tries + 1)}>Try again</button>
+        </section>
+      </div>
+    );
+  }
 
   if (!invite) {
     return (

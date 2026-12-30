@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import { convertTimestampToReadable } from '../../dataProcessing/dataProcessing';
-import Spinner from '../Spinner';
+import { EchoSkeleton } from '../LoadingSkeleton/Skeletons'
 import ReloadSVG from "../../assets/reload_svg.svg";
 import MatchingEchoesItems from './MatchingEchoesItems';
 import SimilarEchoModal from './SimilarEchoModal';
@@ -32,7 +32,7 @@ function EchoContent(props) {
     const navigate = useNavigate();
     const [echoData, setEchoData] = useState({ id: id, echo: "", timestamp: 0, status: "Checking..." });
     const [matchingEchoes, setMatchingEchoes] = useState([]);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true); // the Echo and its matches
     const [selectedEcho, setSelectedEcho] = useState(null);
     const [rematching, setRematching] = useState(false);
     const [confirmOpen, setConfirmOpen] = useState(false);
@@ -47,7 +47,6 @@ function EchoContent(props) {
 
     const loadEcho = async () => {
         try {
-            setLoading(true);
             const data = (await axios.get(`${process.env.REACT_APP_API_URL}/echoes/echo/${id}`)).data;
             setEchoData(prev => ({
                 ...prev,
@@ -62,9 +61,6 @@ function EchoContent(props) {
             }
 
             props.alert("Something Went Wrong!", "alert");
-        }
-        finally {
-            setLoading(false);
         }
     }
 
@@ -185,13 +181,13 @@ function EchoContent(props) {
             : rematchInfo ? `Rematch (${rematchInfo.freeLeft} free left today)` : "Rematch Echo";
 
     useEffect(() => {
-        loadEcho();
-        loadMatchingEchoes();
+        Promise.allSettled([loadEcho(), loadMatchingEchoes()]).then(() => setLoading(false));
     }, [])
+
+    if (loading) return <EchoSkeleton />;
 
     return (
         <>
-            {loading && <Spinner isCenter={true} />}
             <div className='container mt-5'>
                 {/* Post header section */}
                 <div className="echo-header">

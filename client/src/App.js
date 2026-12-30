@@ -3,12 +3,13 @@ import './styles/Coins.css';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import PostState from './context/posts/PostState';
-import { Routes, Route, Outlet, useLocation } from "react-router-dom";
+import { Routes, Route, Outlet, matchPath, useLocation } from "react-router-dom";
 import ToastComponent from './components/ToastComponent';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, memo, Suspense, useCallback, useDeferredValue, useEffect, useRef, useState } from 'react';
 import ChatsState from './context/chats/ChatsState';
 import EchoState from './context/posts/EchoState';
-import LazyLoader from './components/utils/LazyLoader';
+import PathContext from './context/pathContext';
+import Splash from './components/utils/Splash';
 import ScrollToTop from './components/utils/ScrollToTop';
 import ErrorBoundary from './components/utils/ErrorBoundary';
 import CoinsState from './context/coins/CoinsState';
@@ -17,28 +18,44 @@ import IncomingCoinsAlert from './components/Coins/IncomingCoinsAlert';
 import InviteRewardModal from './components/Coins/InviteRewardModal';
 
 
-// Pages that lazy loaded
-const Home = lazy(() => import('./components/Home'));
-const SubmitSecret = lazy(() => import('./components/SubmitSecret'));
-const PostContent = lazy(() => import('./components/PostContent'));
-const LandingPage = lazy(() => import('./components/LandingPage'));
-const RecoverPage = lazy(() => import('./components/Recovery/RecoverPage'));
-const ChatsPage = lazy(() => import('./components/ChatsPage'));
-const ConversationPage = lazy(() => import('./components/ConversationPage'));
-const BlockedUsersPage = lazy(() => import('./components/BlockedUsersPage'));
-const TermsAndConditions = lazy(() => import('./components/TermsAndConditions'));
-const EchoesComponent = lazy(() => import('./components/Echoes/EchoesComponent'));
-const EchoContent = lazy(() => import('./components/Echoes/EchoContent'));
-const VeilProfile = lazy(() => import('./components/Avatar/VeilProfile'));
-const TalosPage = lazy(() => import('./components/Talos/TalosPage'));
-const TalosApproval = lazy(() => import('./components/Talos/TalosApproval'));
-const PageNotFound = lazy(() => import('./components/utils/PageNotFound'));
-const PrivacyPolicy = lazy(() => import('./components/PrivacyPolicy'))
-const WalletPage = lazy(() => import('./components/Coins/WalletPage'));
-const ShopPage = lazy(() => import('./components/Coins/ShopPage'));
-const ShareRitzzPage = lazy(() => import('./components/Coins/ShareRitzzPage'));
-const InvitePage = lazy(() => import('./components/Coins/InvitePage'));
-const InviteWelcomePage = lazy(() => import('./components/Coins/InviteWelcomePage'));
+// Each page's code is its own file, loaded the first time it's needed
+const page = (load) => Object.assign(lazy(load), { load });
+
+const PAGES = [
+  ['/', page(() => import('./components/Home'))],
+  ['/terms-and-conditions', page(() => import('./components/TermsAndConditions'))],
+  ['/privacy-policy', page(() => import('./components/PrivacyPolicy'))],
+  ['/submit-secret', page(() => import('./components/SubmitSecret'))],
+  ['/post/:id', page(() => import('./components/PostContent'))],
+  ['/my-chats', page(() => import('./components/ChatsPage'))],
+  ['/user-chat/:chatId', page(() => import('./components/ConversationPage'))],
+  ['/blocked-users', page(() => import('./components/BlockedUsersPage'))],
+  ['/echoes', page(() => import('./components/Echoes/EchoesComponent'))],
+  ['/echoes/:id', page(() => import('./components/Echoes/EchoContent'))],
+  ['/veil', page(() => import('./components/Avatar/VeilProfile'))],
+  ['/talos', page(() => import('./components/Talos/TalosApproval'))],
+  ['/talos/:who', page(() => import('./components/Talos/TalosPage'))],
+  ['/coins', page(() => import('./components/Coins/WalletPage'))],
+  ['/coins/shop', page(() => import('./components/Coins/ShopPage'))],
+  ['/coins/invite', page(() => import('./components/Coins/InvitePage'))],
+  ['/ritzz/share', page(() => import('./components/Coins/ShareRitzzPage'))],
+  ['/i/:code', page(() => import('./components/Coins/InviteWelcomePage'))],
+];
+// Without the navbar and footer
+const BARE_PAGES = [
+  ['/setup-user', page(() => import('./components/LandingPage'))],
+  ['/recover', page(() => import('./components/Recovery/RecoverPage'))],
+  ['*', page(() => import('./components/utils/PageNotFound'))],
+];
+
+// A finger or mouse on a link (or a post card) starts loading that page's code, so it's often there by the tap
+const loadEarly = ({ target }) => {
+  const hit = target.closest?.('a[href^="/"], .post-card');
+  const link = hit?.matches('a') ? hit : hit?.querySelector('a');
+  if (!link) return;
+  const [, Page] = PAGES.concat(BARE_PAGES).find(([path]) => matchPath(path, link.pathname));
+  Page.load().catch(() => {}); // the page itself reports it, if it's opened
+};
 
 function Layout() {
   const location = useLocation();
@@ -55,22 +72,49 @@ function Layout() {
   );
 }
 
-function App() {
+const routes = (pages, alert) => pages.map(([path, Page]) => <Route key={path} path={path} element={<Page alert={alert} />} />);
+
+const PageRoutes = memo(({ location, alert }) => (
+  <Routes location={location}>
+    {routes(BARE_PAGES, alert)}
+    <Route element={<Layout />}>{routes(PAGES, alert)}</Route>
+  </Routes>
+));
+
+// While the next page's code loads, the old page stays on screen with a loading bar above it
+function Pages({ alert }) {
   const location = useLocation();
+  const shown = useDeferredValue(location);
+
+  useEffect(() => {
+    document.addEventListener('pointerover', loadEarly);
+    return () => document.removeEventListener('pointerover', loadEarly);
+  }, []);
+
+  return (
+    <PathContext.Provider value={location.pathname}>
+      {location.pathname !== shown.pathname && <div className="page-bar" role="progressbar" aria-label="Loading page" />}
+      <ErrorBoundary resetKey={shown.pathname}>
+        <Suspense fallback={<Splash />}>
+          <ScrollToTop pathname={shown.pathname} />
+          <PageRoutes location={shown} alert={alert} />
+        </Suspense>
+      </ErrorBoundary>
+    </PathContext.Provider>
+  );
+}
+
+function App() {
   const [alerts, setAlerts] = useState([]);
   const toastRef = useRef(null);
 
-  const removeAlert = (id) => {
-    setAlerts((prev) => prev.filter((alert) => alert.id !== id));
-  };
-
-  const showAlert = (msg, type) => {
+  const showAlert = useCallback((msg, type) => {
     const id = Date.now();
     setAlerts((prev) => [...prev, { id, msg, type }]);
 
     // auto remove after 3 sec
-    setTimeout(() => removeAlert(id), 3000);
-  }
+    setTimeout(() => setAlerts((prev) => prev.filter((alert) => alert.id !== id)), 3000);
+  }, []);
 
   useEffect(() => {
     if (alerts && toastRef.current) {
@@ -93,38 +137,7 @@ function App() {
               })
             }
           </div>
-          <ErrorBoundary resetKey={location.pathname}>
-          <Suspense fallback={<LazyLoader />}>
-            <ScrollToTop />
-            <Routes>
-              {/* This is landing page */}
-              <Route path='/setup-user' element={<LandingPage alert={showAlert} />} />
-              <Route path='/recover' element={<RecoverPage alert={showAlert} />} />
-              <Route path="*" element={<PageNotFound />} />
-
-              <Route element={<Layout />}>
-                <Route path='/' element={<Home alert={showAlert} />} />
-                <Route path='/terms-and-conditions' element={<TermsAndConditions />} />
-                <Route path='/privacy-policy' element={<PrivacyPolicy />} />
-                <Route path='/submit-secret' element={<SubmitSecret alert={showAlert} />} />
-                <Route path='/post/:id' element={<PostContent alert={showAlert} />} />
-                <Route path='/my-chats' element={<ChatsPage alert={showAlert} />} />
-                <Route path='/user-chat/:chatId' element={<ConversationPage alert={showAlert} />} />
-                <Route path='/blocked-users' element={<BlockedUsersPage alert={showAlert} />} />
-                <Route path='/echoes' element={<EchoesComponent alert={showAlert} />} />
-                <Route path='/echoes/:id' element={<EchoContent alert={showAlert} />} />
-                <Route path='/veil' element={<VeilProfile alert={showAlert} />} />
-                <Route path='/talos' element={<TalosApproval alert={showAlert} />} />
-                <Route path='/talos/:who' element={<TalosPage />} />
-                <Route path='/coins' element={<WalletPage alert={showAlert} />} />
-                <Route path='/coins/shop' element={<ShopPage alert={showAlert} />} />
-                <Route path='/ritzz/share' element={<ShareRitzzPage alert={showAlert} />} />
-                <Route path='/coins/invite' element={<InvitePage alert={showAlert} />} />
-                <Route path='/i/:code' element={<InviteWelcomePage alert={showAlert} />} />
-              </Route>
-            </Routes>
-          </Suspense>
-          </ErrorBoundary>
+          <Pages alert={showAlert} />
           <StreakRewardModal />
           <InviteRewardModal />
           <IncomingCoinsAlert alert={showAlert} />

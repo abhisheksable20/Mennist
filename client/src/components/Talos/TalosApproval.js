@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
-import Spinner from "../Spinner";
+import { RowSkeletons } from "../LoadingSkeleton/Skeletons";
 import PageNotFound from "../utils/PageNotFound";
 import { db } from "../../internalDatabase/db";
 import { TALOS } from "../../config/talos";
@@ -68,7 +68,7 @@ export default function TalosApproval({ alert }) {
   const copy = () => navigator.clipboard.writeText(myId).then(() => alert("Copied.", "success"), () => alert("Couldn't copy.", "alert"));
 
   if (state === "hidden") return <PageNotFound />;
-  if (state === "loading") return <Spinner isCenter={true} />;
+  if (state === "loading") return <div className="container my-5"><RowSkeletons /></div>;
 
   const total = Object.keys(TALOS).length;
   const days = Object.entries(data?.days || {}).sort(([a], [b]) => b.localeCompare(a));

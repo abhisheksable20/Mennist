@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import CoinsContext from "./CoinsContext";
 import { fetchWallet } from "../../components/Coins/coinApi";
@@ -74,13 +74,14 @@ function CoinsState(props) {
     refreshWallet();
   }, [refreshWallet]);
 
-  const value = {
+  // Only a real change redraws what shows coins, not every page change
+  const value = useMemo(() => ({
     wallet,
     refreshWallet,
     reward,
     showStreakReward,
     closeReward: () => setReward(null),
-  };
+  }), [wallet, refreshWallet, reward, showStreakReward]);
 
   return <CoinsContext.Provider value={value}>{props.children}</CoinsContext.Provider>;
 }

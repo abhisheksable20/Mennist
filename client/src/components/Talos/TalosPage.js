@@ -5,6 +5,7 @@ import Avatar from "../Avatar/Avatar";
 import NoContent from "../NoContent";
 import PostItem from "../PostItem";
 import Spinner from "../Spinner";
+import { CardSkeletons } from "../LoadingSkeleton/Skeletons";
 import PageNotFound from "../utils/PageNotFound";
 import { TALOS } from "../../config/talos";
 import "../../styles/Talos.css";
@@ -46,7 +47,7 @@ function TalosPosts({ who }) {
       <div className="row g-3 g-sm-4">
         {posts.map((post) => <PostItem key={post.id} post={post} />)}
       </div>
-      {status === "loading" && <Spinner />}
+      {status === "loading" && (posts.length ? <Spinner /> : <CardSkeletons />)}
       {status === "end" && !posts.length && <NoContent svgType={1} title="NOTHING HERE YET" text={`${name} hasn't posted yet.`} />}
       {(status === "more" || status === "error") && (
         <button type="button" className="talos-btn talos-more" onClick={() => load()}>

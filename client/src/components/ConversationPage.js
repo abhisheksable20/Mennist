@@ -11,7 +11,7 @@ import { db } from '../internalDatabase/db';
 import { randomUsername } from "../utils/randomUsername";
 import { loadAvatar } from "./Avatar/avatarService";
 import axios from "axios";
-import ChatLoading from './ChatLoading';
+import { ChatSkeleton } from './LoadingSkeleton/Skeletons';
 import Avatar from "./Avatar/Avatar";
 import NoContent from './NoContent';
 import FilePreview from "./FilePreview";
@@ -82,7 +82,8 @@ function ConversationPage(props) {
     if (coinsCtx) coinsCtx.refreshWallet();
   };
   const { inputMessage, setInputMessage, chatIdRef,
-    userChatServer, sendChat, userMessages, loading, sendAttachment, chatFlag, downloadAttachment, deleteUserChats } = useContext(ChatsContext);
+    userChatServer, sendChat, userMessages, sendAttachment, chatFlag, downloadAttachment, deleteUserChats } = useContext(ChatsContext);
+  const [fetching, setFetching] = useState(true); // until the server has answered too
   const userData = useRef(null);
   const fileDownloadFlag = useRef(false);
   const previewBtnRef = useRef(null);
@@ -197,6 +198,7 @@ function ConversationPage(props) {
     const controller = new AbortController();
 
     const initializeChat = async () => {
+      setFetching(true);
       try {
         chatIdRef.current = chatId;
 
@@ -215,9 +217,10 @@ function ConversationPage(props) {
         document.title = user.username;
 
         setUsername(user.username);
-        userChatServer(controller.signal).then((r) => r && setReceipt(r)).catch(() => {});
+        const messages = userChatServer(controller.signal).then((r) => r && setReceipt(r)).catch(() => {});
         getUserAvatar();
         refreshReceiverKey(chatId, controller.signal);
+        await messages;
       }
       catch (error) {
         if (error.name !== "AbortError" && error.code !== "ERR_CANCELED") {
@@ -226,6 +229,9 @@ function ConversationPage(props) {
         if (error.response?.status === 401) {
           navigate("/setup-user");
         }
+      }
+      finally {
+        if (!controller.signal.aborted) setFetching(false);
       }
     }
 
@@ -529,7 +535,6 @@ function ConversationPage(props) {
 
   return (
     <>
-      {loading ? <ChatLoading /> : ""}
       {!chatFlag && (<ChatFeatureAlert />)}
       {!isReceiverAvail && (<RecieverChatFlagAlert />)}
       <DeleteChatComponent deleteBtnRef={deleteBtnRef} selectedChatId={chatId} setSelectedChatId={afterChatDeleted} />
@@ -575,7 +580,7 @@ function ConversationPage(props) {
             />
           )}
           <div>
-            {userMessages.length === 0 && coinEvents.length === 0 ? <NoContent svgType={3} title={"NO MESSAGES YET"} text={"Every great conversation starts with a single awkward message."} /> : ""}
+            {userMessages.length === 0 && fetching ? <ChatSkeleton /> : userMessages.length === 0 && coinEvents.length === 0 ? <NoContent svgType={3} title={"NO MESSAGES YET"} text={"Every great conversation starts with a single awkward message."} /> : ""}
           </div>
           {
             [

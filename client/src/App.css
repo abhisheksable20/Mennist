@@ -772,7 +772,59 @@ body:has(.post-actions) { --bottom-bar: 96px; }
 }
 
 
-.similar-post-skeleton {
+/* Top of the screen while the next page loads. Waits a moment, so quick pages don't flash it. */
+.page-bar {
+  position: fixed;
+  top: env(safe-area-inset-top);
+  left: 0;
+  z-index: 99999;
+  width: 100%;
+  height: 3px;
+  background: var(--green);
+  transform-origin: left;
+  animation: page-bar 10s cubic-bezier(.1, .7, .2, 1) .12s both;
+}
+
+@keyframes page-bar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(.95); }
+}
+
+.row-skeletons > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+}
+
+.row-skeletons > div > div {
+  flex: 1;
+}
+
+.row-skeletons span {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  border-radius: 12px;
+}
+
+.row-skeletons .skeleton-medium {
+  margin-bottom: 0;
+}
+
+.chat-skeleton .skeleton-line {
+  width: 55%;
+  height: 42px;
+  border-radius: 16px;
+}
+
+.chat-skeleton .skeleton-line:nth-child(even) {
+  width: 40%;
+  margin-left: auto;
+}
+
+.card-skeleton {
   padding: 20px;
   min-height: 220px;
   height: 100%;
@@ -847,6 +899,10 @@ body:has(.post-actions) { --bottom-bar: 96px; }
   .skeleton-line,
   .skeleton-circle {
     animation: none;
+  }
+
+  .page-bar {
+    animation-duration: 1ms;
   }
 }
 

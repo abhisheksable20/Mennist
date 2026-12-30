@@ -5,6 +5,7 @@ import useInfiniteScroll from "react-infinite-scroll-hook";
 import Spinner from './Spinner';
 import { useNavigate } from 'react-router-dom';
 import NoContent from './NoContent';
+import { CardSkeletons } from './LoadingSkeleton/Skeletons';
 import PostHeaders from './utils/PostHeaders';
 import PostingCard from './PostingCard';
 import { db } from '../internalDatabase/db';
@@ -147,7 +148,7 @@ function Posts(props) {
                 </ul>
             </div>
             {
-                loading && posts.length === 0 ? (<Spinner />) :
+                (loading || hasNext) && posts.length === 0 ? (<CardSkeletons />) :
                     (
                         <div className="row g-3 g-sm-4">
                             {!loading && posts.length === 0 ? (

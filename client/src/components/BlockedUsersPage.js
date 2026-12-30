@@ -6,7 +6,7 @@ import { loadAvatar } from "./Avatar/avatarService";
 import { convertTimestampToReadable } from "../dataProcessing/dataProcessing";
 import Avatar from "./Avatar/Avatar";
 import PostHeaders from "./utils/PostHeaders";
-import ChatLoading from "./ChatLoading";
+import { RowSkeletons } from "./LoadingSkeleton/Skeletons";
 
 function BlockedRow({ person, onUnblock }) {
   const [avatar, setAvatar] = useState(null);
@@ -86,10 +86,10 @@ function BlockedUsersPage(props) {
 
   return (
     <>
-      {people === null && <ChatLoading />}
       <div className="container my-5">
         <PostHeaders splText={"Private chats"} heading={"Blocked users"} subHeading={"People you block can't message you, send you coins or start a new chat. They aren't told."} />
 
+        {!people && <RowSkeletons count={3} />}
         {people && people.length === 0 && <p className="blocked-empty">You haven't blocked anyone.</p>}
         {people && people.length > 0 && (
           <div className="blocked-list">

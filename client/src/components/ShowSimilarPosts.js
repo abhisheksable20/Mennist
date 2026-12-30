@@ -1,4 +1,5 @@
 import PostItem from './PostItem'
+import { CardSkeletons } from './LoadingSkeleton/Skeletons'
 
 // This component will show the similar posts to the user
 function ShowSimilarPosts(props) {
@@ -9,23 +10,7 @@ function ShowSimilarPosts(props) {
                 <>
                     <h4 className="post-title mb-4">Similar Posts</h4>
 
-                    <div className="row g-3 g-sm-4">
-                        {[1, 2, 3].map((item) => (
-                            <div className="col-12 col-md-6 col-lg-4" key={item}>
-                                <div className="similar-post-skeleton">
-                                    <div className="skeleton-line skeleton-title" />
-                                    <div className="skeleton-line skeleton-short" />
-                                    <div className="skeleton-line" />
-                                    <div className="skeleton-line" />
-                                    <div className="skeleton-line skeleton-medium" />
-                                    <div className="skeleton-footer">
-                                        <div className="skeleton-circle" />
-                                        <div className="skeleton-line skeleton-footer-line" />
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
+                    <CardSkeletons count={3} />
                 </>
             ) : similarPosts.length > 0 ? (
                 <div>

@@ -19,7 +19,6 @@ const ChatsState = (props) => {
     const [inputMessage, setInputMessage] = useState("");
     const [userMessages, setUserMessages] = useState([]);
     const [allMessages, setAllMessages] = useState([]);
-    const [loading, setLoading] = useState(false);
 
     // Read receipts on unless turned off (also stored on the server)
     const [readReceipts, setReadReceipts] = useState(() => localStorage.getItem("readReceipts") !== "false");
@@ -51,7 +50,6 @@ const ChatsState = (props) => {
     // Fetch all the chats from the server
     const fetchAllChats = async () => {
         try {
-            setLoading(true);
             await allChatsFromLocalStorage();
 
             const rawData = (await axios.get(`${API}/chats/my-chats`, { withCredentials: true })).data;
@@ -88,9 +86,6 @@ const ChatsState = (props) => {
             console.log(error);
             throw error;
         }
-        finally {
-            setLoading(false);
-        }
 
     }
 
@@ -104,8 +99,6 @@ const ChatsState = (props) => {
 
             if (data)
                 setAllMessages(data);
-
-            setLoading(false);
         }
         catch (error) {
             throw error
@@ -153,14 +146,13 @@ const ChatsState = (props) => {
     }
 
     // Fetch Single user chats from the server database in firebase.
-    // quiet: the live check while the chat is open (no loader, local list reloaded only for new messages).
+    // quiet: the live check while the chat is open (local list reloaded only for new messages).
     // Returns the receipt { d, r }: up to when they got / read my messages.
     const userChatServer = useCallback(async (signal, quiet = false) => {
         if (!chatIdRef.current)
             return;
 
         const chatId = chatIdRef.current;
-        if (!quiet) setLoading(true);
 
         try {
             if (!quiet) await userChatIndexDB(chatId);
@@ -245,9 +237,6 @@ const ChatsState = (props) => {
             }
 
             throw fetchError;
-        }
-        finally {
-            if (!quiet) setLoading(false);
         }
 
     }, []);
@@ -638,7 +627,7 @@ const ChatsState = (props) => {
     return (
         <ChatsContext.Provider value={{
             createNewUser, sendChat, fetchAllChats, chatIdRef, allMessages, inputMessage,
-            setInputMessage, userChatServer, userMessages, loading, deleteUserChats, sendAttachment,
+            setInputMessage, userChatServer, userMessages, deleteUserChats, sendAttachment,
             chatFlag, changeChatFlag, loadPrivacy, downloadAttachment, readReceipts, changeReadReceipts,
             refreshLocalChats: allChatsFromLocalStorage
         }}>

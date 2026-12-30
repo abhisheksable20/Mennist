@@ -4,6 +4,7 @@ import EchoContext from "../../context/posts/echoContext";
 import useInfiniteScroll from "react-infinite-scroll-hook";
 import { useNavigate } from 'react-router-dom';
 import Spinner from '../Spinner';
+import { CardSkeletons } from '../LoadingSkeleton/Skeletons'
 import NoContent from '../NoContent';
 import PostHeaders from "../utils/PostHeaders";
 import TodaysEcho from "../Talos/TodaysEcho";
@@ -55,8 +56,8 @@ function EchoesComponent(props) {
             )}
 
             {/* Echo Items */}
-            {loading && echoes.length === 0 ? (
-                <Spinner />
+            {(loading || hasNext) && echoes.length === 0 ? (
+                <CardSkeletons />
             ) : echoes.length === 0 ? (
                 <NoContent
                     svgType={1}

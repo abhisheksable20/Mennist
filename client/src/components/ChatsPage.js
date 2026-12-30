@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import "../styles/ChatPage.css"
 import ChatItem from './ChatItem'
 import ChatsContext from '../context/chats/chatsContext'
-import ChatLoading from './ChatLoading'
+import { RowSkeletons } from './LoadingSkeleton/Skeletons'
 import NoContent from './NoContent'
 import DeleteChatComponent from './DeleteChatComponent'
 import ChatFeatureAlert from './ChatFeatureAlert'
@@ -12,12 +12,13 @@ import { blockUser, keepBlockedName, unblockUser } from '../utils/blockUser'
 import { BlockIcon, LockIcon, SearchIcon } from "./icons";
 
 function ChatsPage(props) {
-  const { fetchAllChats, refreshLocalChats, deleteUserChats, allMessages, loading, chatFlag } = useContext(ChatsContext);
+  const { fetchAllChats, refreshLocalChats, deleteUserChats, allMessages, chatFlag } = useContext(ChatsContext);
   const deleteBtnRef = useRef(null);
   const [selectedChatId, setSelectedChatId] = useState(null);
   const [menuFor, setMenuFor] = useState(null); // chatId whose ⋮ menu is open
   const [blockTarget, setBlockTarget] = useState(null);
   const [query, setQuery] = useState("");
+  const [fetching, setFetching] = useState(chatFlag); // until the server has answered too
   const navigate = useNavigate();
   const showAlert = props.alert || (() => {});
 
@@ -28,9 +29,10 @@ function ChatsPage(props) {
   // Fetch the chats once chat is turned on
   useEffect(() => {
     if (!chatFlag) return;
+    setFetching(true);
     fetchAllChats().catch((error) => {
       if (error.response?.status === 401) navigate("/setup-user");
-    });
+    }).finally(() => setFetching(false));
   }, [chatFlag]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Search is a filter over the chats already on this device: no server call
@@ -79,7 +81,6 @@ function ChatsPage(props) {
 
   return (
     <>
-      {loading && <ChatLoading />}
       {!chatFlag && <ChatFeatureAlert />}
 
       <DeleteChatComponent deleteBtnRef={deleteBtnRef} setSelectedChatId={setSelectedChatId} selectedChatId={selectedChatId} />
@@ -98,7 +99,7 @@ function ChatsPage(props) {
           </Link>
         </header>
 
-        {allMessages.length === 0 ? (
+        {allMessages.length === 0 && fetching ? <RowSkeletons /> : allMessages.length === 0 ? (
           <NoContent svgType={2} title={"NO CHATS"} text={"Your chat history is cleaner than my browser history."} />
         ) : (
           <>
