@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { RowSkeletons } from "../LoadingSkeleton/Skeletons";
 import PageNotFound from "../utils/PageNotFound";
@@ -11,12 +11,13 @@ import "../../styles/Talos.css";
 const API = `${process.env.REACT_APP_API_URL}/talos/drafts`;
 const clock = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
-// The owner reads each Talos post before it goes live. Everyone else gets "page not found".
+// The owner reads each Talos post before it goes live. Other accounts get "page not found".
 export default function TalosApproval({ alert }) {
   const [data, setData] = useState(null); // {today, days: {day: {who: draft}}}
   const [state, setState] = useState("loading"); // loading, ready, setup, hidden or error
   const [myId, setMyId] = useState("");
   const [busy, setBusy] = useState(null); // "day/who" being saved, or "write"
+  const navigate = useNavigate();
 
   const load = async () => {
     setState("loading");
@@ -25,11 +26,13 @@ export default function TalosApproval({ alert }) {
       setState("ready");
     } catch (loadErr) {
       const { status, data: answer } = loadErr.response || {};
-      if (answer?.code === "NO_OWNER") {
+      if (status === 401) {
+        navigate("/setup-user", { replace: true });
+      } else if (answer?.code === "NO_OWNER") {
         setMyId((await db.keys.get("user-keypair").catch(() => null))?.chatId || "");
         setState("setup");
       } else {
-        setState(status === 401 || status === 403 ? "hidden" : "error");
+        setState(status === 403 ? "hidden" : "error");
       }
     }
   };
@@ -37,7 +40,7 @@ export default function TalosApproval({ alert }) {
   useEffect(() => {
     document.title = "Talos posts | Mennist";
     load();
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const failed = (err) => alert(err.response?.data?.message || "Something went wrong!", "alert");
 
