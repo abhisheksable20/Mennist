@@ -461,8 +461,9 @@ body {
 }
 .similar-card:hover { border-color: var(--border-strong); }
 .similar-card .card-body { min-width: 0; padding: 16px; }
-.similar-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-.similar-side { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; white-space: nowrap; }
+/* No reaction yet: the time moves to the left. Same height either way, so titles in a row line up. */
+.similar-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 26px; margin-bottom: 10px; }
+.similar-side { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .similar-tag {
   padding: 2px 10px;
   border: 1px solid var(--border);
@@ -494,7 +495,7 @@ body {
 .similar-card .talos-by { z-index: 1; position: relative; }
 
 .similar-card.is-top .card-body { padding: 20px; }
-.is-top .similar-row { margin-bottom: 8px; }
+.is-top .similar-row { min-height: 0; margin-bottom: 8px; }
 .is-top .similar-text h4 { font-size: 20px; line-height: 1.35; }
 .is-top .similar-text p { margin-top: 6px; color: var(--text-soft); font-size: 16px; -webkit-line-clamp: 3; }
 .is-top .post-body-row { margin-bottom: 14px; }
