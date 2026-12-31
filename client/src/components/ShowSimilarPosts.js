@@ -6,6 +6,7 @@ import { TALOS } from '../config/talos'
 import { SimilarSkeletons } from './LoadingSkeleton/Skeletons'
 import { PostPrice, PostThumb, compact } from './PostItem'
 import TalosBy from './Talos/TalosBy'
+import { VeilIcon } from './icons'
 
 const SMALL_CARDS = 4;
 
@@ -82,7 +83,7 @@ function ShowSimilarPosts({ similarPosts, isLoading, category, vibeCheck }) {
                     )}
                     <div className="similar-share">
                         <div><b>Been there too?</b><span>Tell it without your name.</span></div>
-                        <Link to="/submit-secret">Share a Vibe</Link>
+                        <Link to="/submit-secret"><VeilIcon size={22} />Share a Vibe</Link>
                     </div>
                 </>
             )}

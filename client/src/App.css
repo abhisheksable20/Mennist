@@ -500,8 +500,10 @@ body {
 .is-top .post-body-row { margin-bottom: 14px; }
 .is-top .talos-by { display: flex; width: fit-content; margin-bottom: 10px; }
 
-.similar-more, .similar-share a {
+.similar-more {
+  width: 100%;
   min-height: 44px;
+  margin-top: 16px;
   padding: 10px 20px;
   border: 1px solid var(--border-strong);
   border-radius: 999px;
@@ -509,24 +511,39 @@ body {
   color: var(--text);
   font: 600 15px/1.4 var(--font-body);
 }
-.similar-more { width: 100%; margin-top: 16px; }
 .similar-more:hover { background: var(--raised); }
 .similar-share {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
   gap: 14px;
   margin-top: 32px;
   padding: 20px;
   border: 1px solid var(--green-border);
   border-radius: 16px;
   background: var(--green-bg);
+  text-align: center;
 }
 .similar-share b { display: block; font: 600 16px/1.4 var(--font-head); }
 .similar-share span { color: var(--text-soft); font-size: 14px; }
-.similar-share a { border-color: var(--green-button); background: var(--green-button); text-decoration: none; }
+/* Same as the footer's button */
+.similar-share a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 20px 0 16px;
+  border-radius: 10px;
+  background: var(--green-button);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 2px rgba(0, 0, 0, 0.4);
+  color: var(--text);
+  font: 600 14px/1 var(--font-head);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+}
 .similar-share a:hover { background: var(--green-button-hover); }
+@media (min-width: 576px) {
+  .similar-share { grid-template-columns: 1fr auto; align-items: center; text-align: left; }
+}
 
 @media (min-width: 768px) {
   .similar-posts-section { max-width: 680px; margin: 48px auto 0; }
