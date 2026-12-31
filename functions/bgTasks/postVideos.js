@@ -99,6 +99,7 @@ const accountExists = async (uid) => (await db.ref(`users/${uid}/userDetail/publ
 
 const notify = (uid, postId, type, title, message) => ({
   [`users/${uid}/notification/${type}_${postId}`]: {type, title, message, postId, timestamp: Date.now()},
+  [`users/${uid}/notificationIds/${type}_${postId}`]: true, // counted by the bell
 });
 
 // Held by the run processing a video, so a duplicate task never works on the same post at the same

@@ -22,6 +22,20 @@ export const CardSkeletons = ({ count = 6 }) => (
   </div>
 );
 
+// Similar Vibes: the closest one, then smaller cards
+export const SimilarSkeletons = () => (
+  <div className="similar-grid" role="status" aria-label="Loading">
+    {times(3, (i) => (
+      <div className="card-skeleton" key={i}>
+        <div className="skeleton-line skeleton-short" />
+        <div className="skeleton-line skeleton-title" />
+        <div className="skeleton-line" />
+        <div className="skeleton-line skeleton-medium" />
+      </div>
+    ))}
+  </div>
+);
+
 // Lists of people: a Veil, a name and a line under it
 export const RowSkeletons = ({ count = 5 }) => (
   <div className="row-skeletons" role="status" aria-label="Loading">

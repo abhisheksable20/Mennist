@@ -68,6 +68,7 @@ async (request) => {
       ...sessionPaths,
       [`users/${userId}`]: null,
       [`chats/${userId}`]: null,
+      [`chatList/${userId}`]: null,
       [`echoMatches/${userId}`]: null,
       [`echoes/${userId}`]: null,
       [`postActions/${userId}`]: null,
@@ -389,8 +390,13 @@ exports.processNotification = onTaskDispatched({
     ...(transferId && {transferId}),
   };
 
-  const ref = db.ref(`users/${userId}/notification/${eventId}`);
-
-  await ref.transaction((current) => current || notification);
+  // One already waiting stays as it is
+  const user = db.ref(`users/${userId}`);
+  if ((await user.child(`notification/${eventId}/timestamp`).get()).exists()) return;
+  // The id is kept apart too, so the bell can count without downloading the notifications
+  await user.update({
+    [`notification/${eventId}`]: notification,
+    [`notificationIds/${eventId}`]: true,
+  });
 });
 

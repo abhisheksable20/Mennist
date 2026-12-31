@@ -26,7 +26,7 @@ const PostState = (props) => {
     const PAGE_SIZE = 10;
 
     // Fetch all the post from the server for home page
-    const getAllPosts = async (url = fetchURLRef.current, timestamp = lastTimestampRef.current) => {
+    const getAllPosts = async (url = fetchURLRef.current, timestamp = lastTimestampRef.current, fresh = false) => {
         if (isFetchingRef.current) return;
         if (!url) return;
 
@@ -40,7 +40,7 @@ const PostState = (props) => {
         abortControllerRef.current = controller;
 
         try {
-            const data = (await axios.get(`${url}?endAt=${timestamp - 1}`, { signal: controller.signal })).data;
+            const data = (await axios.get(`${url}?endAt=${timestamp - 1}${fresh ? "&fresh=1" : ""}`, { signal: controller.signal })).data;
             // A bad or empty answer ends the list instead of crashing the page
             const items = Array.isArray(data?.postsData) ? data.postsData : [];
             setPosts((prev) => [...prev, ...items]);
@@ -109,7 +109,8 @@ const PostState = (props) => {
     }, []);
 
     // Reset the value for Re-Fetch the data
-    const resetPostFetching = async (activeState) => {
+    // fresh: skip the server's 20-second copy of the first page, to see a post made just now
+    const resetPostFetching = async (activeState, fresh) => {
         if (abortControllerRef.current) {
             abortControllerRef.current.abort();
         }
@@ -143,14 +144,14 @@ const PostState = (props) => {
             return;
         }
 
-        await getAllPosts(newUrl, timestamp);
+        await getAllPosts(newUrl, timestamp, fresh);
     }
 
     // Reload the feed tab the user last had open, so a new post shows at the top
     const refreshFeed = () => {
         let tab = 0;
         try { tab = Number(sessionStorage.getItem("postsActiveFilter")) || 0; } catch { /* default tab */ }
-        if (tab !== 2) resetPostFetching(tab).catch(() => {});
+        if (tab !== 2) resetPostFetching(tab, true).catch(() => {});
     }
 
     const showReward = (data) => {

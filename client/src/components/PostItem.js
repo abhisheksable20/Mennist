@@ -25,7 +25,25 @@ const CATEGORY_COLORS = {
   other: "#A1A1AA",
 };
 
-const compact = new Intl.NumberFormat("en", { notation: "compact" });
+export const compact = new Intl.NumberFormat("en", { notation: "compact" });
+
+// Paid: a tiny blurred preview. Free: the first photo or the video's poster, loaded when scrolled to.
+export const PostThumb = ({ post: { cover, price, photos, video } }) => cover && (
+  <div className={`post-thumb ${price ? "is-locked" : ""}`}>
+    <img src={cover} alt="" loading="lazy" decoding="async" />
+    {photos > 1 && <span className="post-thumb-count">{photos}</span>}
+    {video > 0 && (
+      <span className="post-thumb-count post-thumb-video" aria-label={`Video, ${video} seconds`}>
+        <svg width="8" height="8" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0l9 5-9 5z" fill="currentColor" /></svg>
+        {formatSeconds(video)}
+      </span>
+    )}
+  </div>
+);
+
+export const PostPrice = ({ price }) => price && (
+  <span className="post-price" aria-label={`Paid post, ${price} coins`}><CoinIcon size={12} />{price}</span>
+);
 
 const Stat = ({ label, value, icon }) => (
   <span className="post-stat" aria-label={`${value} ${label}`}>
@@ -36,7 +54,7 @@ const Stat = ({ label, value, icon }) => (
 
 function PostItem({ post }) {
   const navigate = useNavigate();
-  const { id, title, content, timestamp, isAdult = false, category, stats, price, photos, video, cover, unlocks, talos } = post || {};
+  const { id, title, content, timestamp, isAdult = false, category, stats, price, unlocks, talos } = post || {};
   const isTalos = !!TALOS[talos];
   const categoryName = category || "other";
   const color = CATEGORY_COLORS[categoryName.toLowerCase()] || CATEGORY_COLORS.other;
@@ -52,7 +70,7 @@ function PostItem({ post }) {
           <div className="d-flex justify-content-between align-items-center">
             <span className="post-category" style={{ color }}>{categoryName}</span>
             <span className="d-flex align-items-center gap-2">
-              {price && <span className="post-price" aria-label={`Paid post, ${price} coins`}><CoinIcon size={12} />{price}</span>}
+              <PostPrice price={price} />
               <small className="post-meta">{convertTimestampToReadable(timestamp)}</small>
             </span>
           </div>
@@ -61,21 +79,9 @@ function PostItem({ post }) {
             {/* The card opens the post too: without this, Back needs two taps */}
             <Link to={`/post/${id}`} onClick={(e) => e.stopPropagation()}>{title}</Link>
           </h5>
-          {/* Paid: a tiny blurred preview. Free: the first photo or the video's poster, loaded when scrolled to. */}
           <div className="post-body-row">
             <p className="card-text post-excerpt mb-0">{content}</p>
-            {cover && (
-              <div className={`post-thumb ${price ? "is-locked" : ""}`}>
-                <img src={cover} alt="" loading="lazy" decoding="async" />
-                {photos > 1 && <span className="post-thumb-count">{photos}</span>}
-                {video > 0 && (
-                  <span className="post-thumb-count post-thumb-video" aria-label={`Video, ${video} seconds`}>
-                    <svg width="8" height="8" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0l9 5-9 5z" fill="currentColor" /></svg>
-                    {formatSeconds(video)}
-                  </span>
-                )}
-              </div>
-            )}
+            <PostThumb post={post} />
           </div>
           {price && unlocks > 0 && <small className="post-meta">{unlocks} unlocked</small>}
 

@@ -245,7 +245,8 @@ function PrivacyPolicy() {
                 Mennist keeps some data only on your device, in IndexedDB and local storage:
                 your encryption keys, decrypted messages and downloaded files, chat partner
                 names, notifications you've opened, saved posts, paid posts you unlocked, Veils
-                whose replies you hid, your vibe choices, your Veil, and small settings.
+                whose replies you hid, your vibe choices, the last 200 Vibes you opened (to show
+                you new ones first), your Veil, and small settings.
                 Notifications are removed after 30 days. The rest stays until you delete your
                 profile or clear Mennist's site data in your browser.
             </p>

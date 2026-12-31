@@ -3,6 +3,7 @@ const ROOT = require("path").resolve(__dirname, "..");
 process.env.JWT_SECRET_KEY = "test-secret";
 process.env.FUNCTIONS_EMULATOR = "true";
 process.env.REDIS_URL = "";
+process.env.NOTIFICATION_SECRET = "test-secret";
 process.env.ALLOWED_ORIGINS = "https://mennist.com";
 const P = ROOT + "/node_modules/";
 const admin = require(P + "firebase-admin");
@@ -107,6 +108,47 @@ console.error = () => {};
   r = await call("GET", "/api/suggestPost/" + encodeURIComponent("../../users"), {uid: "A"}); assert.strictEqual(r.status, 400);
   r = await call("GET", "/api/suggestPost/Mental%20Health", {uid: "A"}); assert.strictEqual(r.status, 200);
   console.log("ok cursors and categories");
+
+  // Similar Vibes: the newest ten, newest first, with a longer excerpt than the feed's
+  const many = {};
+  for (let i = 10; i < 25; i++) many[`s${i}`] = {title: "t" + i, content: "x".repeat(300), timestamp: 2000 + i, category: "career"};
+  await db.ref("posts").update(many);
+  r = await call("GET", "/api/suggestPost/career", {uid: "A"});
+  assert.deepStrictEqual(r.body.map((p) => p.id), ["s24", "s23", "s22", "s21", "s20", "s19", "s18", "s17", "s16", "s15"]);
+  assert.strictEqual(r.body[0].content.length, 203);
+  console.log("ok similar vibes");
+
+  // The first page is one shared read for 20 s; older pages and "fresh" are always read
+  const feed = async (q) => (await call("GET", "/api/posts?endAt=" + q, {uid: "A"})).body.postsData.map((p) => p.id);
+  const now = Date.now();
+  let first = await feed(`${now}&fresh=1`); assert.strictEqual(first[0], "s24"); assert.strictEqual(first.length, 10);
+  for (let i = 0; i < 12; i++) await db.ref(`posts/n${i + 10}`).set({title: "n", content: "c", timestamp: now - 100 + i, category: "love"});
+  assert.deepStrictEqual(await feed(now), first, "shared copy");
+  first = await feed(`${now}&fresh=1`); assert.strictEqual(first[0], "n21", "a new post shows at once to its writer");
+  assert.deepStrictEqual((await feed(now - 99)).slice(0, 3), ["n11", "n10", "s24"], "page two within the same minute isn't page one");
+  await db.ref("users/A/posts/n21").set({timestamp: now});
+  r = await call("DELETE", "/api/user/posts/n21", {uid: "A"}); assert.strictEqual(r.status, 200);
+  assert.strictEqual((await feed(now))[0], "n20", "a deleted post is gone at once");
+  console.log("ok shared first page");
+
+  // Notifications: counted by id, once per event; removed together
+  const {processNotification} = require(ROOT + "/bgTasks/cloudTasks");
+  const note = (eventId) => processNotification.run({data: {eventId, userId: "A", actorId: "B", type: "message", chatId: "c"}});
+  const count = async () => (await call("GET", "/api/user/notification-count", {uid: "A"})).body.count;
+  assert.strictEqual(await count(), 0);
+  await db.ref("users/A/notification/old").set({type: "message", timestamp: 5});
+  assert.strictEqual(await count(), 1, "one saved before ids were kept");
+  await note("e1"); await note("e2");
+  const waiting = (await db.ref("users/A/notification/e1").get()).val();
+  await note("e1");
+  assert.deepStrictEqual((await db.ref("users/A/notification/e1").get()).val(), waiting, "a waiting one stays as it is");
+  assert.strictEqual(await count(), 2);
+  r = await call("GET", "/api/user/fetch-notifications", {uid: "A"}); assert.strictEqual(r.body.notifications.length, 3);
+  await db.ref("users/A/notification/e2/timestamp").set(waiting.timestamp + 1000);
+  r = await call("DELETE", `/api/user/delete-notifications?before=${waiting.timestamp + 500}`, {uid: "A"}); assert.strictEqual(r.status, 200);
+  assert.strictEqual(await count(), 1, "one that came later is kept");
+  r = await call("DELETE", "/api/user/delete-notifications", {uid: "A"}); assert.strictEqual(await count(), 0);
+  console.log("ok notification count");
 
   // Ids in paths
   for (const bad of ["a.b", "a$b", "x".repeat(65), "%2E%2E"]) {

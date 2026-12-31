@@ -23,6 +23,7 @@ export async function deleteUserInternalData(whole = false) {
         localStorage.removeItem("mennist-hidden-transfers");
         localStorage.removeItem("mennist-rematch-confirmed");
         localStorage.removeItem("mennist-hidden-veils");
+        localStorage.removeItem("mennist-seen-vibes");
     }
     catch (error) {
         console.log("Failed to delete the internal database: ", error)

@@ -6,6 +6,7 @@ const {postFetching: fetchPosts, parseEndAt, toCardPost} = require("../dataProce
 const {signupLimiter, loginLimiter, globalLimiter, sensitiveLimiter, publicReadLimiter} = require("../middleware/rateLimiter");
 const {validateAvatar} = require("../validators/avatarValidator");
 const postRemoval = require("../dataProcessing/postRemoval");
+const {forgetNewestPage} = require("../dataProcessing/feedPage");
 const {photoDir, videoDir} = require("../dataProcessing/postMedia");
 const {withPremiumInfo, avatarOf} = require("../dataProcessing/avatars");
 const jwt = require("jsonwebtoken");
@@ -231,6 +232,7 @@ router.delete("/posts/:postId", isLoggedIn, globalLimiter, async (req, res) => {
 
     // The post, its copy on the profile, paid content, unlocks and vibe data, in one write
     await db.ref().update({...postRemoval(postId), [`users/${userId}/posts/${postId}`]: null});
+    forgetNewestPage();
     const folder = owned.video ? videoDir : owned.photos ? photoDir : null;
     if (folder) {
       await admin.storage().bucket().deleteFiles({prefix: folder(userId, postId), force: true})
@@ -275,9 +277,11 @@ const createNotificationId = (eventId) => {
 // How many notifications are waiting on the server (for the bell badge, without opening it)
 router.get("/notification-count", isLoggedIn, globalLimiter, async (req, res) => {
   try {
-    const snapshot = await db.ref(`users/${req.user.uid}/notification`)
-        .orderByChild("timestamp").limitToLast(100).get();
-    return res.status(200).json({count: snapshot.numChildren()});
+    const user = db.ref(`users/${req.user.uid}`);
+    // Only the ids are downloaded. Notifications saved before ids were kept are counted the old way until opened.
+    const count = (await user.child("notificationIds").get()).numChildren() ||
+      (await user.child("notification").orderByChild("timestamp").limitToLast(100).get()).numChildren();
+    return res.status(200).json({count});
   } catch (countErr) {
     console.log("Failed to count notifications: ", countErr);
     return res.status(500).json({success: false, error: "Internal server error!"});
@@ -322,18 +326,19 @@ router.delete("/delete-notifications", isLoggedIn, globalLimiter, async (req, re
 
   // Only up to the newest one the client received, so one that arrived since isn't lost
   const before = Number(req.query.before);
-  const ref = db.ref(`users/${userId}/notification`);
+  const user = db.ref(`users/${userId}`);
 
   try {
     if (Number.isFinite(before)) {
-      const snapshot = await ref.orderByChild("timestamp").endAt(before).get();
+      const snapshot = await user.child("notification").orderByChild("timestamp").endAt(before).get();
       const updates = {};
       snapshot.forEach((child) => {
-        updates[child.key] = null;
+        updates[`notification/${child.key}`] = null;
+        updates[`notificationIds/${child.key}`] = null;
       });
-      if (snapshot.exists()) await ref.update(updates);
+      if (snapshot.exists()) await user.update(updates);
     } else {
-      await ref.remove();
+      await user.update({notification: null, notificationIds: null});
     }
     return res.status(200).json({
       success: true,

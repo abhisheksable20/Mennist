@@ -10,7 +10,7 @@ const parseEndAt = (value) => {
 // Shape a post for a feed card: only the fields a card shows, so private
 // fields (author ids, chat ids) never leave the server. Stats come from the
 // post node itself, so the client needs no extra request per card.
-const toCardPost = (id, post) => {
+const toCardPost = (id, post, chars = 100) => {
   const {title, content, timestamp, isAdult, category, vibeCheck, postActions, price, photos, blur, photoUrls, video, unlocks,
     talos, replyCount} = post;
 
@@ -26,7 +26,7 @@ const toCardPost = (id, post) => {
     timestamp,
     isAdult,
     category,
-    content: content && content.length > 100 ? content.substring(0, 100) + "..." : content,
+    content: content && content.length > chars ? content.substring(0, chars) + "..." : content,
     // Paid posts: price + blurred preview. Free posts: the first photo or the video's poster.
     price: price || null,
     photos: photos || 0,

@@ -52,6 +52,7 @@ const cfg = require(ROOT + "/config/attachments");
   assert.strictEqual(r.status, 200);
   assert.ok(!(await exists(`chat-attachments/B/A/${id1}`)), "file deleted after download");
   assert.ok(!(await db.ref(`attachmentIndex/${id1}`).get()).exists(), "index entry removed");
+  assert.strictEqual((await db.ref("chatList/B/A/type").get()).val(), "image/jpeg", "shown on the chats page");
   console.log("ok downloaded file removed");
 
   // Cleanup: backfill old files, expire abandoned upload and undelivered files
@@ -90,6 +91,7 @@ const cfg = require(ROOT + "/config/attachments");
   const tasks = require(ROOT + "/bgTasks/cloudTasks");
   await tasks.deleteUserData.run({data: {userId: "B", sessionId: "s_B"}});
   assert.ok(!(await exists(`chat-attachments/B/A/${id2}`)), "files removed with the account");
+  assert.ok(!(await db.ref("chatList/B").get()).exists(), "chat list removed too");
   console.log("ok account deletion");
   console.log("ALL PASSED"); server.close(); process.exit(0);
 })().catch((e) => { console.log("FAIL", e.stack); process.exit(1); });

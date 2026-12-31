@@ -108,6 +108,28 @@ const coins = require(ROOT + "/coins/coinService");
   assert.strictEqual((await db.ref("users/B/userDetail/readReceiptsOff").get()).val(), null);
   console.log("ok receipts");
 
+  // Chats page: reads only the list. Chats from before the list existed are copied once.
+  const list = async () => (await call("GET", "/chats/my-chats", null, "B")).body;
+  const [before] = await list();
+  await db.ref("chatList/B").remove();
+  await db.ref("receipts/A/B").remove(); await db.ref("chats/B/A/dAck").remove();
+  assert.deepStrictEqual(await list(), [before], "an old chat still shows, the same");
+  const kept = (await db.ref("chatList/B").get()).val();
+  assert.strictEqual(kept._ready, true); assert.strictEqual(kept.A.messages, undefined); assert.strictEqual(kept.A.dAck, before.timestamp);
+  assert.strictEqual((await db.ref("receipts/A/B/d").get()).val(), before.timestamp, "delivered");
+  const reads = []; const proto = Object.getPrototypeOf(db.ref()); const get = proto.get;
+  proto.get = function(...a) {
+    reads.push(this.toString()); return get.apply(this, a);
+  };
+  assert.deepStrictEqual(await list(), [before]); proto.get = get;
+  assert.ok(!reads.some((u) => /\/chats\//.test(u)), "messages aren't read: " + reads);
+  r = await call("POST", "/chats/send-chat", {chatId: chat("B"), ...msg, encryptedMsg: "bmV3"}, "A");
+  assert.strictEqual((await list())[0].encryptedMsg, "bmV3", "latest line");
+  assert.strictEqual((await db.ref("receipts/A/B/d").get()).val(), r.body.timestamp);
+  r = await call("DELETE", "/chats/my-chats", {chatId: chat("A")}, "B"); assert.strictEqual(r.status, 200);
+  assert.deepStrictEqual(await list(), []); assert.ok(!(await db.ref("chats/B/A").get()).exists());
+  console.log("ok chat list");
+
   // Vibes: counted with a server increment, once per user
   await db.ref("posts/p1").set({chatId: chat("A"), timestamp: 5, content: "hi"});
   r = await call("PUT", "/vibes/p1", {}, "B"); assert.strictEqual(r.status, 200);

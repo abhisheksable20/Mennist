@@ -5,6 +5,7 @@ import "../styles/Avatar.css"
 import { totalWords, convertTimestampToReadable } from '../dataProcessing/dataProcessing'
 import PostContentSkeleton from './LoadingSkeleton/PostContentSkeleton'
 import PostContext from '../context/posts/postContext'
+import { markVibeSeen } from '../utils/seenVibes'
 import ShowSimilarPosts from './ShowSimilarPosts'
 import Avatar from './Avatar/Avatar'
 import CoinsContext from '../context/coins/CoinsContext'
@@ -87,6 +88,7 @@ function PostContent(props) {
                 ...prev,
                 ...res
             }));
+            markVibeSeen(id);
         }
         catch (fetchError) {
             props.alert("Something went wrong!", "alert");
@@ -628,7 +630,7 @@ Share your own vibe on Mennist.`;
                     <ReportPostComponent reportBtnRef={reportBtnRef} postId={id} chatId={postData.chatId} reply={reportedReply} alert={props.alert} />
                 </div>
                 {/* Show more posts section */}
-                <ShowSimilarPosts similarPosts={similarPosts} isLoading={isSimilarPostsLoading} />
+                {postData.category && <ShowSimilarPosts key={id} similarPosts={similarPosts} isLoading={isSimilarPostsLoading} category={postData.category} vibeCheck={postData.vibeCheck} />}
                 {/* Bar at the bottom: actions for members, Join for visitors */}
                 {me && (
                     <div className="post-actions">

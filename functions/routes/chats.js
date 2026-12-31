@@ -112,6 +112,13 @@ const canMessage = async (senderUserId, receiverUserId) => {
   }
 };
 
+// A chat's latest line, saved with the conversation and in chatList/{receiver}/{sender}:
+// the chats page reads only the list, never the waiting messages
+const previewWrites = (receiverId, senderId, preview) => ({
+  ...Object.fromEntries(Object.entries(preview).map(([k, v]) => [`chats/${receiverId}/${senderId}/${k}`, v])),
+  [`chatList/${receiverId}/${senderId}`]: preview,
+});
+
 // save encrypted chat to the server
 router.post("/send-chat", isLoggedIn, chatSendLimiter, validate(chatBlobValidation), async (req, res) => {
   const {chatId, encryptedMsg, senderPublicKey, nounce} = req.body;
@@ -143,12 +150,9 @@ router.post("/send-chat", isLoggedIn, chatSendLimiter, validate(chatBlobValidati
     // The message and the chat-list preview, in one write
     await db.ref().update({
       [`${base}/messages/${messageId}`]: {encryptedMsg, timestamp, nounce, type: "plain/text"},
-      [`${base}/senderChatId`]: senderChatId,
-      [`${base}/senderPublicKey`]: senderPublicKey,
-      [`${base}/encryptedMsg`]: encryptedMsg,
-      [`${base}/timestamp`]: timestamp,
-      [`${base}/nounce`]: nounce,
-      [`${base}/type`]: "plain/text",
+      ...previewWrites(recieverUserId, senderUserId, {
+        senderChatId, senderPublicKey, encryptedMsg, timestamp, nounce, type: "plain/text",
+      }),
     });
 
     await notificationQueue.enqueue({
@@ -248,13 +252,10 @@ router.post("/attachment/complete", isLoggedIn, attachmentLimiter, validate(atta
       encryptedFileKey: pending.encryptedFileKey, nounce: pending.nounce,
       name: pending.name, type: pending.type, size: pending.size, timestamp, storage: true,
     };
-    // last-message metadata for the chat list
-    updates[`${base}/senderChatId`] = senderChatId;
-    updates[`${base}/senderPublicKey`] = pending.senderPublicKey;
-    updates[`${base}/type`] = pending.type;
-    updates[`${base}/timestamp`] = timestamp;
-    updates[`${base}/nounce`] = pending.nounce;
-    updates[`${base}/encryptedMsg`] = pending.name;
+    Object.assign(updates, previewWrites(pending.receiverId, senderId, {
+      senderChatId, senderPublicKey: pending.senderPublicKey, encryptedMsg: pending.name,
+      timestamp, nounce: pending.nounce, type: pending.type,
+    }));
     updates[`pendingUploads/${messageId}`] = null;
     // So the hourly cleanup can remove it if it's never downloaded
     updates[`attachmentIndex/${messageId}`] = {r: pending.receiverId, s: senderId, at: timestamp};
@@ -290,7 +291,10 @@ router.delete("/my-chats", isLoggedIn, chatReadLimiter, async (req, res) => {
   }
 
   try {
-    await db.ref(`chats/${userId}/${recieverUserId}`).remove();
+    await db.ref().update({
+      [`chats/${userId}/${recieverUserId}`]: null,
+      [`chatList/${userId}/${recieverUserId}`]: null,
+    });
     await getBucket().deleteFiles({prefix: `chat-attachments/${userId}/${recieverUserId}/`, force: true});
     return res.status(200).send({message: "Messages deleted successfully!"});
   } catch (error) {
@@ -519,17 +523,30 @@ router.get("/my-chats", isLoggedIn, chatReadLimiter, async (req, res) => {
   const userId = req.user.uid;
 
   try {
-    const chatSnapshot = await db.ref(`chats/${userId}`).once("value");
-    if (!chatSnapshot.exists()) return res.status(200).send([]);
+    const {_ready: ready, ...list} = (await db.ref(`chatList/${userId}`).get()).val() || {};
+    const updates = {};
+    // Chats from before chatList existed are copied into it once
+    if (!ready) {
+      const old = (await db.ref(`chats/${userId}`).get()).val() || {};
+      for (const [otherId, chat] of Object.entries(old)) {
+        if (!chat.senderChatId || list[otherId]) continue;
+        const preview = {...chat, messages: null, attachments: null, rAck: null};
+        list[otherId] = updates[`chatList/${userId}/${otherId}`] = preview;
+      }
+      updates[`chatList/${userId}/_ready`] = true;
+    }
 
     const chatsData = [];
-    const delivered = {};
-    for (const [otherId, chat] of Object.entries(chatSnapshot.val())) {
+    for (const [otherId, chat] of Object.entries(list)) {
       if (!chat.senderChatId) continue;
       // New messages reached this device: mark them delivered, once
       if (chat.timestamp > (chat.dAck || 0)) {
-        delivered[`receipts/${otherId}/${userId}/d`] = chat.timestamp;
-        delivered[`chats/${userId}/${otherId}/dAck`] = chat.timestamp;
+        const path = `chatList/${userId}/${otherId}`;
+        updates[`receipts/${otherId}/${userId}/d`] = chat.timestamp;
+        updates[`chats/${userId}/${otherId}/dAck`] = chat.timestamp;
+        // A copied chat is being written whole
+        if (updates[path]) chat.dAck = chat.timestamp;
+        else updates[`${path}/dAck`] = chat.timestamp;
       }
       chatsData.push({
         chatId: chat.senderChatId,
@@ -540,7 +557,7 @@ router.get("/my-chats", isLoggedIn, chatReadLimiter, async (req, res) => {
         type: chat.type,
       });
     }
-    if (Object.keys(delivered).length > 0) await db.ref().update(delivered);
+    if (Object.keys(updates).length > 0) await db.ref().update(updates);
 
     return res.status(200).send(chatsData);
   } catch (error) {

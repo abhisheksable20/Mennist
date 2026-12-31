@@ -11,13 +11,14 @@ const {
 const {validate} = require("express-validation");
 const {postValidation, photoDraftValidation, videoDraftValidation, reportValidation, vibeCheckValidation} =
   require("../validators/postValidator");
-const {postFetching, parseEndAt, toCardPost} = require("../dataProcessing/postsProcessing");
+const {parseEndAt, toCardPost} = require("../dataProcessing/postsProcessing");
 const {recordDailyPost, ownsUnlock, unlockPost, paidView} = require("../coins/coinService");
 const {ApiError, sendApiError} = require("../errors");
 const coinCfg = require("../config/coins");
 const photoCfg = require("../config/posts");
 const {isTalosUid} = require("../config/talos");
 const videoCfg = photoCfg.video;
+const {feedPage} = require("../dataProcessing/feedPage");
 const storageUrl = require("../dataProcessing/storageUrl");
 const {photoDir, videoDir} = require("../dataProcessing/postMedia");
 const {GoogleGenAI} = require("@google/genai");
@@ -198,10 +199,7 @@ router.post("/posts/:postId/unlock", isLoggedIn, coinLimiter, async (req, res) =
 router.get("/posts", isLoggedIn, globalLimiter, async (req, res) => {
   const endAt = parseEndAt(req.query.endAt);
   try {
-    const ref = db.ref("posts");
-    const data = await postFetching(ref, endAt, retrieveLimit);
-
-    return res.status(200).send(data);
+    return res.status(200).send(await feedPage(endAt, req.query.fresh === "1"));
   } catch (getError) {
     console.log(getError);
     return res.status(500).send("Something went wrong!");
@@ -256,7 +254,7 @@ router.get("/suggestPost/:category", isLoggedIn, globalLimiter, async (req, res)
         .ref("posts")
         .orderByChild("category")
         .equalTo(postCategory)
-        .limitToFirst(retrieveLimit)
+        .limitToLast(retrieveLimit)
         .once("value");
 
     if (!snapshot.exists()) {
@@ -266,10 +264,11 @@ router.get("/suggestPost/:category", isLoggedIn, globalLimiter, async (req, res)
     const data = [];
 
     snapshot.forEach((child) => {
-      data.push(toCardPost(child.key, child.val()));
+      data.push(toCardPost(child.key, child.val(), 200));
     });
 
-    return res.status(200).send(data);
+    // Newest first
+    return res.status(200).send(data.reverse());
   } catch (postFetchError) {
     console.log("Suggestion fetching error:", postFetchError);
     return res.status(500).send("Internal server error!");
