@@ -17,7 +17,7 @@ const env = {
 let failed = 0;
 for (const file of files) {
   const started = Date.now();
-  const run = spawnSync(process.execPath, [path.join(__dirname, file)], {env, encoding: "utf8", timeout: 180000});
+  const run = spawnSync(process.execPath, ["-r", path.join(__dirname, "fakeGemini.js"), path.join(__dirname, file)], {env, encoding: "utf8", timeout: 180000});
   const out = `${run.stdout || ""}${run.stderr || ""}`;
   const ok = run.status === 0 && /ALL PASSED/.test(out);
   const secs = ((Date.now() - started) / 1000).toFixed(1);

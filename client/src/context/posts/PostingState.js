@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import axios from "axios";
 import { uploadPhotos } from "../../utils/postPhotos";
 import { uploadVideo } from "../../utils/postVideo";
+import { refusalOf } from "../../components/RefusedNote";
 
 // Share of the single progress bar each step gets: getting photos ready, uploading, finishing on the server
 const PREP = 0.1;
@@ -11,7 +12,7 @@ const UPLOAD = 0.8;
 // Posts vibes with photos or a video in the background. Apart from PostState, because its progress
 // changes with every percent and would redraw the whole feed.
 const PostingState = ({ showReward, refreshFeed, children }) => {
-    // { status: "preparing" | "uploading" | "finishing" | "processing" | "failed", percent, secondsLeft, count, video, thumb, error }
+    // { status: "preparing" | "uploading" | "finishing" | "processing" | "failed", percent, secondsLeft, count, video, thumb, error, refused, text }
     // "processing": the video is up and the server is making it; the post appears when it's ready.
     const [posting, setPosting] = useState(null);
     const postingJobRef = useRef(null); // {title, content, price, files | video, thumb}, kept for "Try again"; draft once uploaded
@@ -85,9 +86,12 @@ const PostingState = ({ showReward, refreshFeed, children }) => {
         catch (err) {
             if (controller.signal.aborted) return; // cancelled: cancelPosting already cleared it
             // The server can't use these files: the next try uploads them again
+            const refused = refusalOf(err);
             if (["BAD_DRAFT", "BAD_PHOTO", "UPLOAD_INCOMPLETE"].includes(err.response?.data?.code)) job.draft = null;
             setPosting({
                 ...base, status: "failed",
+                // Not shared as it is: the card offers to change the text instead of trying again
+                ...(refused && { refused, text: { title: job.title, content: job.content } }),
                 error: err.response?.status === 401
                     ? "Your session expired. Start a new session, then try again."
                     : err.response?.data?.message || (err.response ? "Something went wrong. Please try again." : "Your connection dropped. Try again to finish posting."),

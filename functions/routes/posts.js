@@ -14,6 +14,7 @@ const {postValidation, photoDraftValidation, videoDraftValidation, reportValidat
 const {parseEndAt, toCardPost} = require("../dataProcessing/postsProcessing");
 const {recordDailyPost, ownsUnlock, unlockPost, paidView} = require("../coins/coinService");
 const {ApiError, sendApiError} = require("../errors");
+const {requireSafe} = require("../moderation/checkContent");
 const coinCfg = require("../config/coins");
 const photoCfg = require("../config/posts");
 const {isTalosUid} = require("../config/talos");
@@ -21,16 +22,12 @@ const videoCfg = photoCfg.video;
 const {feedPage} = require("../dataProcessing/feedPage");
 const storageUrl = require("../dataProcessing/storageUrl");
 const {photoDir, videoDir} = require("../dataProcessing/postMedia");
-const {GoogleGenAI} = require("@google/genai");
 const {getFunctions} = require("firebase-admin/functions");
 
 const taskQueue = getFunctions().taskQueue("postVibeCheck");
 const notificationQueue = getFunctions().taskQueue("processNotification");
 const videoQueue = getFunctions().taskQueue("processPostVideo");
 
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-});
 const db = admin.database();
 const getBucket = () => admin.storage().bucket();
 
@@ -98,6 +95,8 @@ const publishPhotos = async (uid, d) => {
   return {
     blur: metas[0].metadata.blur,
     urls: metas.map((m) => storageUrl(m.name, m.metadata.firebaseStorageDownloadTokens)),
+    // The photos themselves, for the safety check
+    load: () => Promise.all(files.map(async (file) => ({data: (await file.download())[0], mimeType: "image/webp"}))),
   };
 };
 
@@ -295,28 +294,20 @@ router.post("/posts", isLoggedIn, postLimiter, dailyAiLimiter, validate(postVali
     if (isVideo) await checkVideoUploaded(userUniqueId, d);
     const photos = d && !isVideo ? await publishPhotos(userUniqueId, d) : null;
 
-    let aiData = {
-      category: "Other",
-      nsfw: false,
-    };
-
-    try {
-      aiData = await postClassification(title, content);
-    } catch (geminiError) {
-      console.error("Gemini classification failed:", geminiError);
-    }
+    // Safety, 18+ and category in one Gemini request. A video's frames are checked by processPostVideo.
+    const {adult, category} = await requireSafe({title, content}, {images: photos ? await photos.load() : [], category: true});
 
     const timestamp = Date.now();
     const postData = {
       title,
       content,
       timestamp,
-      isAdult: aiData.nsfw,
-      category: aiData.category.toLowerCase(),
+      isAdult: adult,
+      category: category.toLowerCase(),
       chatId: req.user.chatId,
     };
     if (repliesOff) postData.repliesOff = true;
-    const profileCopy = {title, content, timestamp, isAdult: aiData.nsfw};
+    const profileCopy = {title, content, timestamp, isAdult: adult};
 
     const postId = d ? d.p : db.ref("posts").push().key;
     let paid = null;
@@ -373,60 +364,6 @@ router.post("/posts", isLoggedIn, postLimiter, dailyAiLimiter, validate(postVali
     return res.status(500).send("Internal Server Error.");
   }
 });
-
-// Classifying the post according to their title and content also checking nsfw
-const postClassification = async (title, content) => {
-  const prompt = `
-You are an AI content classifier.
-
-Return ONLY valid JSON.
-
-Categories:
-${photoCfg.CATEGORIES.join("\n")}
-
-Return JSON:
-
-{
-  "category":""
-  "nsfw":false
-}
-
-Title:
-${title}
-
-Content:
-${content}
-`;
-
-  const response = await ai.models.generateContent({
-    model: "gemini-3.5-flash-lite",
-    contents: prompt,
-    config: {
-      responseMimeType: "application/json",
-      responseSchema: {
-        type: "OBJECT",
-        properties: {
-          category: {
-            type: "STRING",
-            enum: photoCfg.CATEGORIES,
-          },
-          nsfw: {type: "BOOLEAN"},
-        },
-        required: ["category", "nsfw"],
-      },
-    },
-  });
-
-  const text = response.text;
-  const cleanedText = text
-      .replace(/^```json\s*/i, "")
-      .replace(/^```\s*/i, "")
-      .replace(/\s*```$/i, "")
-      .trim();
-
-  return JSON.parse(cleanedText);
-};
-
 
 // Post like counter functions
 router.put("/vibes/:postId", isLoggedIn, vibeLimiter, async (req, res) => {

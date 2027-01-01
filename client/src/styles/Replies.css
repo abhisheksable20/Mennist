@@ -38,6 +38,7 @@
     background: none; color: var(--text); font: 16px/1.5 var(--font-body);
 }
 .reply-form textarea::placeholder { color: var(--text-dim); }
+.reply-refused { padding-bottom: 12px; }
 .reply-form-foot { display: flex; align-items: center; gap: 8px; padding-top: 12px; border-top: 1px solid var(--raised); font-size: 12px; line-height: 1.4; color: var(--text-muted); }
 .reply-form-foot > span:not(.reply-count) { flex: 1; }
 .reply-count { width: 62px; text-align: right; font-variant-numeric: tabular-nums; }

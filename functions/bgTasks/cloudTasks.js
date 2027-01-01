@@ -1,7 +1,7 @@
 const admin = require("firebase-admin");
 const {ServerValue} = require("firebase-admin/database");
 const {onTaskDispatched} = require("firebase-functions/tasks");
-const {findEchoMatches} = require("../dataProcessing/geminiProcessing");
+const {checkAndMatchEcho} = require("../dataProcessing/geminiProcessing");
 const jwt = require("jsonwebtoken");
 const {isTalosUid} = require("../config/talos");
 const {getFunctions} = require("firebase-admin/functions");
@@ -18,17 +18,6 @@ const {accountRepliesRemoval, clearDeletedPost} = require("../replies/removeRepl
 
 const db = admin.database();
 const processNotification = getFunctions().taskQueue("processNotification");
-
-// Save the matches and mark the echo done, in one write
-const markEchoCompleted = async (userId, echoId, matches) => {
-  await db.ref().update({
-    [`echoMatches/${userId}/${echoId}`]: {status: "completed", completedAt: Date.now(), matches},
-    [`echoes/${userId}/${echoId}/status`]: "completed",
-    // Shown on the echo's card, so the list needs no extra reads
-    [`echoes/${userId}/${echoId}/matchCount`]: matches.length,
-  });
-};
-
 
 /*
   Delete the user data when the users session expires
@@ -205,7 +194,8 @@ const ensureEchoFeed = async () => {
   all.forEach((userSnap) => {
     userSnap.forEach((echoSnap) => {
       const e = echoSnap.val();
-      if (e && e.echo) {
+      // Waiting for its check, or not shared after it
+      if (e && e.echo && (e.status || "completed") === "completed") {
         updates[`echoFeed/${echoSnap.key}`] = {
           uid: userSnap.key, echo: e.echo, timestamp: e.timestamp || 0, chatId: e.chatId || null,
         };
@@ -225,73 +215,81 @@ const loadEchoCandidates = async (userId) => {
   snap.forEach((child) => {
     const e = child.val();
     if (!e || !e.echo || e.uid === userId) return;
-    candidates.push({echoId: child.key, echo: e.echo, timestamp: e.timestamp, chatId: e.chatId});
+    candidates.push({echoId: child.key, echo: e.echo, timestamp: e.timestamp, chatId: e.chatId || null, ...(e.isAdult && {isAdult: true})});
   });
   return candidates.slice(-ECHO_CANDIDATES);
 };
 
-// background work for checking echo similarities
+// A new echo waits this many tries (about 15 minutes) for its safety check
+const MATCH_ATTEMPTS = 5;
+
+/*
+  Check an echo and find similar ones. Only an echo that passes joins echoFeed, where others can match it;
+  one that doesn't is kept for its writer alone, who is told why.
+*/
 exports.matchEchoes = onTaskDispatched({
   retryConfig: {
-    maxAttempts: 1,
+    maxAttempts: MATCH_ATTEMPTS,
+    minBackoffSeconds: 60,
+    maxBackoffSeconds: 600,
   },
+  timeoutSeconds: 120,
   rateLimits: {
     maxConcurrentDispatches: 5,
   },
 }, async (req) => {
   const {userId, echoId, echo, rematchId} = req.data;
+  const mine = `echoes/${userId}/${echoId}`;
+  const result = `echoMatches/${userId}/${echoId}`;
 
   try {
-    const candidates = await loadEchoCandidates(userId);
+    const {reason, adult, matches} = await checkAndMatchEcho(echo, await loadEchoCandidates(userId));
 
-    if (candidates.length === 0) {
-      await markEchoCompleted(userId, echoId, []);
-      await settleRematchSafely(userId, rematchId, true);
+    const saved = (await db.ref(mine).get()).val();
+    if (!saved) { // the account was deleted meanwhile
+      await settleRematchSafely(userId, rematchId, false);
       return;
     }
 
-    const matches = await findEchoMatches(
-        echo,
-        candidates,
-    );
-
-    const filteredMatches = matches
-        .filter((match) => match.similarityScore > 49)
-        .sort((a, b) => b.similarityScore - a.similarityScore);
-
-
-    const top10 = filteredMatches.slice(0, 10);
-
-    await markEchoCompleted(userId, echoId, top10);
+    if (reason) {
+      await db.ref().update({
+        [`echoFeed/${echoId}`]: null,
+        [result]: {status: "blocked", reason, completedAt: Date.now()},
+        [`${mine}/status`]: "blocked",
+        [`${mine}/matchCount`]: null,
+      });
+    } else {
+      await db.ref().update({
+        [`echoFeed/${echoId}`]: {
+          uid: userId, echo, timestamp: saved.timestamp || 0, chatId: saved.chatId || null, ...(adult && {isAdult: true}),
+        },
+        [result]: {status: "completed", completedAt: Date.now(), matches},
+        [`${mine}/status`]: "completed",
+        // Shown on the echo's card, so the list needs no extra reads
+        [`${mine}/matchCount`]: matches.length,
+      });
+    }
 
     // Paid/free rematch went through: the charge stays
-    await settleRematchSafely(userId, rematchId, true);
+    await settleRematchSafely(userId, rematchId, !reason);
 
-
-    if (top10.length > 0) {
-      // eventId, userId, actorId, type, postId, echoId, chatId, vibe
-      const notificationData = {
-        eventId: `echoMatch_${echoId}`,
-        userId,
-        type: "echoMatch",
-        echoId,
-      };
-
-      await processNotification.enqueue(notificationData);
+    if (reason || matches.length > 0) {
+      const type = reason ? "echoBlocked" : "echoMatch";
+      await processNotification.enqueue({eventId: `${type}_${echoId}`, userId, type, echoId});
     }
   } catch (error) {
     console.error(`Echo matching failed: ${echoId}`, error);
+    // A new echo stays waiting, unshared, until Cloud Tasks tries again.
+    // A rematch fails at once instead, so its coins (or free rematch) go back.
+    if (!rematchId && (req.retryCount || 0) < MATCH_ATTEMPTS - 1) throw error;
+
     await db.ref().update({
-      [`echoMatches/${userId}/${echoId}/status`]: "failed",
-      [`echoMatches/${userId}/${echoId}/error`]: "Echo matching failed",
-      [`echoMatches/${userId}/${echoId}/updatedAt`]: Date.now(),
-      [`echoes/${userId}/${echoId}/status`]: "failed",
+      [`${result}/status`]: "failed",
+      [`${result}/error`]: "Echo matching failed",
+      [`${result}/updatedAt`]: Date.now(),
+      [`${mine}/status`]: "failed",
     });
-
-    // Matching failed: give the coins (or the free rematch) back
     await settleRematchSafely(userId, rematchId, false);
-
-    throw error;
   }
 });
 
@@ -317,7 +315,7 @@ exports.processNotification = onTaskDispatched({
   }
 
   // System notifications have no actor
-  const systemTypes = ["echoMatch", "streakReminder", "inviteReward"];
+  const systemTypes = ["echoMatch", "echoBlocked", "streakReminder", "inviteReward"];
   if (!systemTypes.includes(type) && (!actorId || userId === actorId)) {
     return;
   }
@@ -340,6 +338,10 @@ exports.processNotification = onTaskDispatched({
     answer: {
       title: "New reply",
       message: "Someone answered your reply.",
+    },
+    echoBlocked: {
+      title: "About your Echo",
+      message: "Your Echo wasn't shared. Open it to see why.",
     },
     echoMatch: {
       title: "New Echo match",

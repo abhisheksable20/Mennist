@@ -9,6 +9,7 @@ const {getFunctions} = require("firebase-admin/functions");
 const {userEchoesFetching, parseEndAt} = require("../dataProcessing/postsProcessing");
 const {todaysEcho} = require("../talos/talosService");
 const {startEchoRematch, CoinError} = require("../coins/coinService");
+const {REASONS} = require("../config/moderation");
 
 const echoMatchingQueue = getFunctions().taskQueue("matchEchoes");
 
@@ -101,6 +102,8 @@ router.get("/:echoId", isLoggedIn, globalLimiter, async (req, res) => {
     return res.status(200).send({
       status: data.status || "completed",
       matches,
+      // Not shared: why, for the writer
+      ...(data.reason && {code: data.reason === "care" ? "CARE" : "REFUSED", message: REASONS[data.reason]}),
     });
   } catch (echoFetchError) {
     console.log("Error while fetching the echo matches: ", echoFetchError);
@@ -117,12 +120,9 @@ router.post("/submitEcho", isLoggedIn, postLimiter, dailyAiLimiter, validate(ech
 
     const timestamp = Date.now();
 
-    // The echo, plus its entry in the shared list that matching reads
+    // Only the writer can see it: matchEchoes checks it, then adds it to the shared list (echoFeed)
     const echoId = db.ref(`echoes/${userId}`).push().key;
-    await db.ref().update({
-      [`echoes/${userId}/${echoId}`]: {echo, timestamp, status: "processing", chatId},
-      [`echoFeed/${echoId}`]: {uid: userId, echo, timestamp, chatId},
-    });
+    await db.ref(`echoes/${userId}/${echoId}`).set({echo, timestamp, status: "processing", chatId});
 
     // Queue Gemini matching
     await echoMatchingQueue.enqueue({

@@ -6,9 +6,10 @@ const jwt = require("jsonwebtoken");
 const {validate} = require("express-validation");
 const {getFunctions} = require("firebase-admin/functions");
 const {isLoggedIn, chatIdFor} = require("../middleware/authenticUser");
-const {globalLimiter, replyLimiter, vibeLimiter, reportLimiter} = require("../middleware/rateLimiter");
+const {globalLimiter, replyLimiter, dailyReplyLimiter, vibeLimiter, reportLimiter} = require("../middleware/rateLimiter");
 const {replyValidation, replyLikeValidation, replyReportValidation, repliesOffValidation} = require("../validators/postValidator");
 const {ApiError, sendApiError} = require("../errors");
+const {requireSafe} = require("../moderation/checkContent");
 const {avatarOf} = require("../dataProcessing/avatars");
 const {replyPath, clearDeletedPost} = require("../replies/removeReply");
 const cfg = require("../config/replies");
@@ -74,6 +75,7 @@ router.get("/posts/:postId/replies", isLoggedIn, globalLimiter, handle(async (re
       id, chatId, text: r.text, at: r.at, likes: r.likes || 0,
       liked: liked[id] === true,
       mine: r.uid === uid,
+      adult: r.adult === true,
       poster: chatId === post.chatId,
       hidden: r.reports >= cfg.HIDE_AFTER_REPORTS && r.uid !== uid,
     };
@@ -96,7 +98,7 @@ router.get("/posts/:postId/replies", isLoggedIn, globalLimiter, handle(async (re
 }));
 
 // Reply to a Vibe, or answer a reply (parent). Answers stay one level deep: `to` is the answer being answered.
-router.post("/posts/:postId/replies", isLoggedIn, replyLimiter, validate(replyValidation), handle(async (req, postId) => {
+router.post("/posts/:postId/replies", isLoggedIn, replyLimiter, dailyReplyLimiter, validate(replyValidation), handle(async (req, postId) => {
   const {uid, chatId} = req.user;
   const {parent, to} = req.body;
   const text = req.body.text.trim();
@@ -119,10 +121,12 @@ router.post("/posts/:postId/replies", isLoggedIn, replyLimiter, validate(replyVa
   const blocks = await Promise.all(others.map((id) => db.ref(`blocks/${id}/${uid}`).get()));
   if (blocks.some((b) => b.exists())) throw new ApiError(403, "CANT_REPLY", "You can't reply here.");
 
+  const {adult} = await requireSafe({reply: text});
+
   const at = Date.now();
   const id = db.ref(`replies/${postId}`).push().key;
   await db.ref().update({
-    [replyPath(postId, id, parent)]: {uid, text, at, likes: 0},
+    [replyPath(postId, id, parent)]: {uid, text, at, likes: 0, ...(adult && {adult})},
     [`users/${uid}/replies/${id}`]: parent ? `${postId}/${parent}` : postId,
     [`posts/${postId}/replyCount`]: increment(1),
   });

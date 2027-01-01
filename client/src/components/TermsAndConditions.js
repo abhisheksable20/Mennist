@@ -59,8 +59,8 @@ function TermsAndConditions() {
                 You keep ownership of your content. You give Mennist a non-exclusive,
                 worldwide, royalty-free licence to store, process, and display it only as
                 needed to run Mennist. That includes showing posts in the feed and replies under
-                them, sending post
-                and Echo text to our AI provider for categories and matching, and showing
+                them, sending posts,
+                Echoes and replies to our AI provider for safety checks, categories and matching, and showing
                 your Echo text to other people as a match. The licence ends when the content
                 is deleted, except for copies kept for a limited time in backups or logs.
             </p>
@@ -149,8 +149,11 @@ function TermsAndConditions() {
             <p className="terms-para">
                 You can report posts, replies, and Echo matches. We may review, hide, or remove
                 content, reset coins, or restrict or end accounts that break these Terms or
-                put others at risk. We may use automated tools to help. We can't catch
-                everything, and because chats are encrypted we can't see their contents
+                put others at risk. Posts, photos, videos, Echoes and replies are also
+                checked by AI before they are shared. Something that looks like a threat, hate,
+                sexual content about minors, private details or serious self-harm isn't shared,
+                and you're told why. Adult content gets an 18+ label. These checks can be wrong
+                and can't catch everything, and because chats are encrypted we can't see their contents
                 unless a participant reports them to us.
             </p>
 

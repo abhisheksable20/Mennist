@@ -145,16 +145,19 @@ const coins = require(ROOT + "/coins/coinService");
   r = await call("POST", "/echoes/submitEcho", {echo: "being chased by a dog"}, "C");
   assert.strictEqual(r.status, 200);
   const job = queued.find((q) => q.name === "matchEchoes"); assert.ok(job);
-  const feedEntry = (await db.ref(`echoFeed/${job.d.echoId}`).get()).val();
-  assert.strictEqual(feedEntry.uid, "C"); assert.strictEqual((await db.ref(`echoes/C/${job.d.echoId}/status`).get()).val(), "processing");
+  assert.ok(!(await db.ref(`echoFeed/${job.d.echoId}`).get()).exists(), "not shared before it's checked");
+  assert.strictEqual((await db.ref(`echoes/C/${job.d.echoId}/status`).get()).val(), "processing");
 
   // Run the matching task with Gemini stubbed
-  const gp = require(ROOT + "/dataProcessing/geminiProcessing");
-  let seen = null;
-  gp.findEchoMatches = async (echo, cands) => { seen = cands; return cands.map((c) => ({...c, similarityScore: 80})); };
-  delete require.cache[require.resolve(ROOT + "/bgTasks/cloudTasks")];
   const tasks = require(ROOT + "/bgTasks/cloudTasks");
+  let seen = null;
+  global.gemini.answer = (text) => {
+    seen = text.split("OTHER ECHOES:\n")[1].split("\n").map((l) => JSON.parse(l));
+    return {matches: seen.map((c) => ({echoId: c.echoId, similarityScore: 80}))};
+  };
   await tasks.matchEchoes.run({data: job.d});
+  global.gemini.answer = null;
+  assert.strictEqual((await db.ref(`echoFeed/${job.d.echoId}/uid`).get()).val(), "C", "shared once it passed");
   assert.deepStrictEqual(seen.map((c) => c.echoId).sort(), ["old1", "old2"], "others' echoes only, backfilled");
   assert.strictEqual((await db.ref("echoFeedMeta/ready").get()).val(), true);
   assert.strictEqual((await db.ref(`echoes/C/${job.d.echoId}/status`).get()).val(), "completed");

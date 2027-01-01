@@ -27,7 +27,7 @@ function PrivacyPolicy() {
                 <li>Chat messages and files are end-to-end encrypted in your browser. We cannot read them. File names are not encrypted.</li>
                 <li>Text messages leave our servers once the other person's browser receives them. Files are deleted once downloaded, or after 30 days.</li>
                 <li>Replies on posts show your Veil, never a name. They are not end-to-end encrypted.</li>
-                <li>Post text and Echo text are sent to Google's Gemini AI to sort posts into categories and to find similar Echoes.</li>
+                <li>Posts (with their photos and a few frames of their video), Echoes and replies are sent to Google's Gemini AI, which checks that they're safe to share, sorts posts into categories and finds similar Echoes. Chats never are.</li>
                 <li>Posts marked TALOS are written with Gemini for made-up characters. Your posts, Echoes and replies are not used to write them.</li>
                 <li>Sakesnake Coins are a points system with no money value. We don't take payments.</li>
                 <li>No ads, no third-party analytics, and we don't sell your data.</li>
@@ -68,7 +68,8 @@ function PrivacyPolicy() {
             <p className="terms-para">
                 We store each post's title, text, time, and your account ID, plus a copy
                 under your profile so you can see and delete your posts. Your title and text
-                are sent to Google Gemini, which assigns a category and an 18+ label. Posts
+                are sent to Google Gemini, which checks that the post is safe to share and assigns
+                a category and an 18+ label. A post that doesn't pass isn't saved. Posts
                 are shown to signed-in users in the feed and to anyone who opens a post's
                 link. Posts don't show your name, but they carry an anonymous chat ID, so
                 people can start a chat with the author.
@@ -79,7 +80,8 @@ function PrivacyPolicy() {
                 You can add up to 4 photos to a post, up to 20 MB each. Right after upload, our
                 server shrinks each photo and saves it again, which removes hidden details such as
                 GPS location and camera model, then deletes the original you uploaded. Photos are stored in Google Cloud Storage and can be opened
-                by anyone who has their link. Photos are not sent to Gemini.
+                by anyone who has their link. The saved copies are
+                sent to Google Gemini for the safety check.
             </p>
             <p className="terms-para">
                 Instead of photos, you can add one video of up to 60 seconds and 200 MB. Our
@@ -88,7 +90,8 @@ function PrivacyPolicy() {
                 image, and then deletes the original you uploaded. Your post appears once this
                 is done, usually within a minute, and we send you a notification saying whether
                 it worked. Videos and their preview images are stored in Google Cloud Storage
-                and can be opened by anyone who has their link. Videos are not sent to Gemini.
+                and can be opened by anyone who has their link. Up to 10 small still
+                images from the video are sent to Google Gemini for the safety check; its sound isn't.
                 A video that can't be used is deleted right away. Photos and videos you upload
                 but never post are deleted after about 2 hours, or after about a week if the
                 upload arrived late.
@@ -116,8 +119,8 @@ function PrivacyPolicy() {
                 Replies you write are shown with your Veil to everyone signed in who can read
                 the post. They don't show a name, but they carry your anonymous chat ID, so
                 people can start a chat with you, and replies you write on your own post are
-                marked "Vibester". Replies are not end-to-end encrypted and are not sent to
-                Gemini. We store each reply's text and time, and which account wrote it or
+                marked "Vibester". Replies are not end-to-end encrypted. Each reply is
+                sent to Google Gemini for a safety check first, and one that doesn't pass isn't saved. We store each reply's text and time, and which account wrote it or
                 liked it. Like totals are public; who liked a reply is not shown.
             </p>
             <p className="terms-para">
@@ -134,7 +137,9 @@ function PrivacyPolicy() {
                 your Echo is compared with the newest Echoes from other people (about 150 at
                 a time) using Google Gemini. <strong>Your Echo text can be shown to other
                 people as a match for theirs</strong>, together with an anonymous chat ID so
-                they can message you. Your name or account is never shown. Similarity scores
+                they can message you. Gemini also checks that your Echo is safe to share. Until it
+                passes, and if it doesn't, only you can see it, and we store the reason so we can
+                show it to you. That reason can be that you may need support. Your name or account is never shown. Similarity scores
                 are automated estimates.
             </p>
 
@@ -266,7 +271,7 @@ function PrivacyPolicy() {
             <h3 className="post-title pt-3">10. Who Helps Us Run Mennist</h3>
             <ul className="terms-para">
                 <li><strong>Google Firebase and Google Cloud</strong> (United States): website hosting, database, file storage, and server code.</li>
-                <li><strong>Google Gemini API</strong>: sorting posts into categories and finding similar Echoes. It receives post titles and text, and Echo text.</li>
+                <li><strong>Google Gemini API</strong>: the safety check, sorting posts into categories and finding similar Echoes. It receives post titles, text, photos and still images from videos, Echo text, and reply text. We don't send your name, account ID or Veil with them.</li>
                 <li><strong>Upstash</strong>: stores the short-lived rate-limit counters keyed by IP address or account ID.</li>
                 <li><strong>Google Fonts and jsDelivr</strong>: your browser loads fonts and the Bootstrap style library from them, so they receive your IP address and browser details.</li>
             </ul>

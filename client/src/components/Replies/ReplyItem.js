@@ -38,11 +38,12 @@ export default function ReplyItem({ reply, avatar, isAnswer, veilHidden, canRemo
 
   if (reply.removed) return <p className="reply-note">This reply was removed.</p>;
 
-  if (veilHidden || (reply.hidden && !shown)) {
+  const adult = reply.adult && !reply.mine;
+  if (veilHidden || ((reply.hidden || adult) && !shown)) {
     return (
       <div className="reply-note">
         <ShieldCheckIcon />
-        <span>{veilHidden ? "You hid this Veil's replies" : "Hidden after reports from the community"}</span>
+        <span>{veilHidden ? "You hid this Veil's replies" : reply.hidden ? "Hidden after reports from the community" : "This reply is marked 18+"}</span>
         <button type="button" onClick={() => veilHidden ? on.veil(reply) : setShown(true)}>Show</button>
       </div>
     );

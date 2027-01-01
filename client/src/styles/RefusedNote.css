@@ -1,0 +1,9 @@
+.refused-note { display: flex; gap: 12px; padding: 14px 16px; border: 1px solid var(--red-border); border-radius: 12px; background: var(--red-bg); color: var(--red-soft); font-family: var(--font-body); text-align: left; }
+.refused-note svg { flex: none; margin-top: 1px; }
+.refused-note strong { font-size: 15px; color: var(--text); }
+.refused-note p { margin: 4px 0 0; font-size: 14px; line-height: 1.5; }
+.refused-note.is-care { border-color: var(--green-border); background: var(--green-bg); color: var(--text-soft); }
+.refused-note.is-care svg { color: var(--green-light); }
+.refused-note ul { margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.refused-note li { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; font-size: 13px; }
+.refused-note a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--green-light); text-decoration: underline; text-underline-offset: 3px; }

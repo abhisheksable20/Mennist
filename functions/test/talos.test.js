@@ -22,6 +22,7 @@ let answer = () => [];
 const fakeGenai = {...genai, GoogleGenAI: class {
   constructor() {
     this.models = {generateContent: async (q) => {
+      if (q.model !== "gemini-3.8-flash") return {text: "{\"verdict\":\"OK\"}"}; // the safety check of a reply
       asked.push(q); return {text: JSON.stringify(answer(q))};
     }};
   }

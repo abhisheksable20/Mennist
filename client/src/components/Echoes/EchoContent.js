@@ -10,6 +10,7 @@ import { db } from '../../internalDatabase/db'
 import "../../styles/Echo.css"
 import CoinsContext from '../../context/coins/CoinsContext';
 import CoinIcon from '../Coins/CoinIcon';
+import RefusedNote from '../RefusedNote';
 import { echoStatus } from '../../utils/echoStatus';
 import RematchConfirmModal from '../Coins/RematchConfirmModal';
 import { coinError, rematchEcho } from '../Coins/coinApi';
@@ -69,7 +70,8 @@ function EchoContent(props) {
             const data = (await axios.get(`${process.env.REACT_APP_API_URL}/echoes/${id}`)).data;
             setEchoData(prev => ({
                 ...prev,
-                status: data.status
+                status: data.status,
+                refused: data.code ? { code: data.code, message: data.message } : null // not shared
             }));
 
             setMatchingEchoes(Array.isArray(data.matches) ? data.matches : []);
@@ -197,7 +199,7 @@ function EchoContent(props) {
                         <span className={`echo-status ${status.tone}`}>{status.label}</span>
                     </p>
 
-                    <div className="echo-rematch">
+                    {!echoData.refused && <div className="echo-rematch">
                         {rematchLabel && (
                             <span className={`echo-rematch-cost ${rematchInfo && rematchInfo.freeLeft === 0 && !isMatching ? "is-paid" : ""}`}>
                                 {rematchLabel}
@@ -212,7 +214,7 @@ function EchoContent(props) {
                             disabled={rematching || isMatching}>
                             <img src={ReloadSVG} alt="" />
                         </button>
-                    </div>
+                    </div>}
                 </div>
 
                 {/* Divider */}
@@ -226,8 +228,8 @@ function EchoContent(props) {
                 {/* Divider */}
                 <div className="post-divider"></div>
 
-                {/* Matching Echoes */}
-                <div className="matching-echoes-section" >
+                {/* Matching Echoes, or why it isn't shared */}
+                {echoData.refused ? <div className="mt-4"><RefusedNote refused={echoData.refused} what="echo" /></div> : <div className="matching-echoes-section" >
                     <h3 className="matching-echoes-title">
                         {matchingEchoes.length === 0 ? "No Echoes In Sync Yet" : "Matching Echoes"}
 
@@ -245,7 +247,7 @@ function EchoContent(props) {
                             onClick={() => setSelectedEcho(echo)} />
                     })}
 
-                </div>
+                </div>}
 
                 <SimilarEchoModal echo={selectedEcho} startConversation={startConversation} alert={props.alert} />
 

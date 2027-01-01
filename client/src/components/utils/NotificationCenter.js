@@ -25,6 +25,7 @@ const TYPES = {
     streakReminder: { title: "Keep your Ritzz alive", tone: "orange", icon: FlameIcon, text: "Post today to keep your Ritzz!" },
     videoReady: { title: "Your video is live", tone: "green", icon: VideoIcon, text: "Your vibe with a video is posted." },
     videoFailed: { title: "Your video wasn't posted", tone: "orange", icon: VideoOffIcon, text: "Something went wrong with your video. Try posting it again." },
+    echoBlocked: { title: "About your Echo", tone: "purple", icon: EchoIcon, text: "Your Echo wasn't shared. Open it to see why." },
     echoMatch: { title: "Echo match", tone: "purple", icon: EchoIcon, text: "Someone has an Echo similar to yours." },
 };
 const OTHER = { title: "Notification", tone: "green", icon: BellIcon, text: "You have a new notification." };
@@ -50,6 +51,7 @@ const routeFor = (n) => {
         case "attachment":
             return `/user-chat/${n.chatId}`;
         case "echoMatch":
+        case "echoBlocked":
             return `/echoes/${n.echoId}`;
         case "coinTransfer":
         case "streakReminder":

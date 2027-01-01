@@ -1249,6 +1249,10 @@ const startEchoRematch = async (uid, echoId, enqueue) => {
       lockError = rematchError(400, "ECHO_EMPTY", "Echo content is missing!");
       return current;
     }
+    if (current.status === "blocked") {
+      lockError = rematchError(403, "ECHO_NOT_SHARED", "This echo isn't shared, so it can't be matched.");
+      return current;
+    }
     const since = current.processingSince || current.timestamp || 0;
     if (current.status === "processing" && now - since < cfg.ECHO_REMATCH_STALE_MS) {
       lockError = rematchError(409, "ALREADY_MATCHING", "This echo is still matching. Check back in a moment.");

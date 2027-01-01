@@ -193,6 +193,7 @@
 .composer-post:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .composer-post:disabled { background: var(--raised); border-color: var(--border); color: var(--text-dim); box-shadow: none; cursor: not-allowed; }
 
+.composer-refused { padding: 6px 18px 18px; }
 .composer-rules { margin: 0; display: flex; gap: 8px; font-size: 13px; line-height: 1.5; color: var(--text-muted); }
 .composer-rules svg { flex: none; margin-top: 2px; }
 

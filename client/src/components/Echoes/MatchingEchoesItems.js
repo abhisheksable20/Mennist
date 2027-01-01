@@ -2,7 +2,7 @@ import "../../styles/Echo.css"
 import { convertTimestampToReadable } from "../../dataProcessing/dataProcessing"
 
 function MatchingEchoesItems(props) {
-    const { echo, similarityScore, timestamp } = props.echo;
+    const { echo, similarityScore, timestamp, isAdult } = props.echo;
     const truncatedEcho = echo.length > 150 ? echo.slice(0, 150) + "..." : echo;
 
     return (
@@ -27,11 +27,12 @@ function MatchingEchoesItems(props) {
             {/* Echo content */}
             <div className="matching-echo-content">
 
-                <p className="matching-echo-text mt-1">
+                <p className={`matching-echo-text mt-1 ${isAdult ? "is-adult" : ""}`}>
                     {truncatedEcho}
                 </p>
 
                 <div className="matching-echo-meta">
+                    {isAdult && <span className="badge text-bg-danger me-2">18+</span>}
                     <span className="text-body-secondary mt-1">
                         {convertTimestampToReadable(timestamp)}
                     </span>

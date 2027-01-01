@@ -11,6 +11,8 @@ const storageUrl = require("../dataProcessing/storageUrl");
 const postRemoval = require("../dataProcessing/postRemoval");
 const {photoDir, videoDir, CACHE_CONTROL, blurPreview} = require("../dataProcessing/postMedia");
 const {recordDailyPost} = require("../coins/coinService");
+const {checkContent} = require("../moderation/checkContent");
+const safety = require("../config/moderation");
 
 if (!admin.apps.length) {
   admin.initializeApp();
@@ -82,6 +84,18 @@ const outputArgs = (v) => {
     "-c:v", "libx264", "-preset", "veryfast", "-crf", String(cfg.CRF),
     "-maxrate", `${cfg.MAX_KBPS}k`, "-bufsize", `${cfg.MAX_KBPS * 2}k`,
     "-c:a", "aac", "-b:a", `${cfg.AUDIO_KBPS}k`, "-ac", "2"];
+};
+
+// A few small frames, spread over the whole video, for the safety check
+const checkFrames = async (video, seconds, dir) => {
+  const count = Math.min(safety.MAX_FRAMES, Math.max(safety.MIN_FRAMES, Math.ceil(seconds / safety.FRAME_EVERY_SECONDS)));
+  const edge = safety.FRAME_EDGE;
+  const {code} = await ffmpeg([...SAFE_INPUT, "-i", video, "-vf",
+    `fps=${(count / seconds).toFixed(4)},scale=${edge}:${edge}:force_original_aspect_ratio=decrease`,
+    "-frames:v", String(count), "-q:v", "4", path.join(dir, "check-%d.jpg")]);
+  const names = (await fs.readdir(dir)).filter((name) => name.startsWith("check-"));
+  if (code !== 0 || !names.length) throw refuse("This video couldn't be read. Try another one.");
+  return Promise.all(names.map(async (name) => ({data: await fs.readFile(path.join(dir, name)), mimeType: "image/jpeg"})));
 };
 
 // Upload a finished file with a download token, so it has a permanent CDN link
@@ -166,6 +180,10 @@ const processVideoPost = async (postId) => {
       "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "pipe:1"], true);
     if (frame.code !== 0 || !frame.stdout.length) throw refuse("This video couldn't be read. Try another one.");
 
+    // The text was checked when it was sent. If Gemini doesn't answer, this throws and the task is tried again.
+    const check = await checkContent({title: pending.post.title}, {images: await checkFrames(output, seconds, tmp)});
+    if (check.reason) throw refuse(safety.REASONS[check.reason]);
+
     const sharp = require("sharp");
     sharp.cache(false);
     const still = sharp(frame.stdout);
@@ -196,6 +214,7 @@ const processVideoPost = async (postId) => {
       post.video = video;
     }
     profile.video = true;
+    if (check.adult) post.isAdult = profile.isAdult = true;
     updates[`posts/${postId}`] = post;
     updates[`users/${pending.uid}/posts/${postId}`] = profile;
     // The writer may have deleted their profile while the video was being made

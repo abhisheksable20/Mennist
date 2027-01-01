@@ -122,6 +122,9 @@ const dailyAiLimiter = createLimiter({name: "dailyai", max: 30, perUser: true, w
 // Replies on Vibes
 const replyLimiter = createLimiter({name: "reply", max: 6, perUser: true});
 
+// Every reply is checked by Gemini too, so they have a daily cap of their own
+const dailyReplyLimiter = createLimiter({name: "dailyreply", max: 100, perUser: true, windowMs: 24 * 60 * 60 * 1000});
+
 // Cheap actions: vibe match, vibe check, liking a reply
 const vibeLimiter = createLimiter({name: "vibe", max: 30, perUser: true});
 
@@ -157,6 +160,7 @@ module.exports = {
   postLimiter,
   dailyAiLimiter,
   replyLimiter,
+  dailyReplyLimiter,
   vibeLimiter,
   chatSendLimiter,
   attachmentLimiter,

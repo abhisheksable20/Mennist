@@ -64,6 +64,7 @@ function SimilarEchoModal(props) {
                                 <span className="echo-modal-match-dot"></span>
 
                                 {echo.similarityScore}% Match
+                                {echo.isAdult && <span className="badge text-bg-danger">18+</span>}
                             </div>
 
                             {/* Echo content */}

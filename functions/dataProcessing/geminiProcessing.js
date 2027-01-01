@@ -1,186 +1,51 @@
-const {GoogleGenAI} = require("@google/genai");
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-});
+const {ask, checkContent} = require("../moderation/checkContent");
+const {MATCH_TIMEOUT_MS} = require("../config/moderation");
 
-const findEchoMatches = async (originalEcho, candidates) => {
-  const candidateText = buildCandidateText(candidates);
+const MATCHING = `
+You also compare the new content, an Echo (a dream, fear or thought), with OTHER ECHOES that are already shared.
+The verdict is only about the new content, never about the others.
 
-  const prompt = createEchoMatchingPrompt(
-      originalEcho,
-      candidateText,
-  );
+Score how similar each other Echo is, from 0 to 100, by its events, people, places, actions, objects, emotions,
+themes and overall meaning. They don't need the same words: "Being chased by a large black dog" and
+"Running away from a frightening wolf" are similar, because the situation is. Sharing only something generic
+(sleeping, being outside, seeing people, feeling happy or scared) is not similar.
+100 = extremely similar, 75 = strongly, 50 = moderately, 25 = weakly, 0 = unrelated.
 
-  const response = await callGeminiForEchoMatches(prompt);
-  const results = parseEchoMatchResponse(response);
-  return formatEchoMatches(results, candidates);
-};
-
-const buildCandidateText = (candidates) => {
-  return candidates.map((candidate) => {
-    return `
-ECHO_ID: ${candidate.echoId}
-
-ECHO:
-${candidate.echo}
-        `;
-  });
-};
-
-const createEchoMatchingPrompt = (originalEcho, candidateText) => {
-  return `
-You are a dream similarity analysis AI.
-
-You will receive:
-
-1. One ORIGINAL DREAM.
-2. Multiple OTHER DREAMS.
-
-Your job is to determine how similar each other dream is to the original dream.
-
-Similarity should consider:
-
-- Main events
-- People or characters
-- Places
-- Actions
-- Objects
-- Emotions
-- Themes
-- Situations
-- Overall meaning/context
-
-Do NOT require the dreams to use the same words.
-
-For example:
-
-"Being chased by a large black dog"
-
-and
-
-"Running away from a frightening wolf"
-
-should have meaningful similarity because the central situation is similar.
-
-However, dreams should NOT receive a high score simply because they contain generic things like:
-
-- sleeping
-- being outside
-- seeing people
-- feeling happy
-- feeling scared
-
-Give each dream a similarity score from 0 to 100.
-
-100 = extremely similar
-90 = very similar
-75 = strongly similar
-50 = moderately similar
-25 = weakly similar
-0 = unrelated
-
-Return ONLY JSON.
-
-ORIGINAL DREAM:
-${originalEcho}
-
-OTHER DREAMS:
-${candidateText}
+List only those that score 50 or more, at most 10, best first. If the verdict isn't OK or ADULT, list none.
 `;
+
+const MATCH_LIST = {
+  type: "ARRAY",
+  items: {
+    type: "OBJECT",
+    properties: {echoId: {type: "STRING"}, similarityScore: {type: "NUMBER"}},
+    required: ["echoId", "similarityScore"],
+  },
 };
 
-const callGeminiForEchoMatches = async (prompt) => {
-  const response = await ai.models.generateContent({
-    model: "gemini-3.5-flash-lite",
-
-    contents: prompt,
-
-    config: {
-      responseMimeType: "application/json",
-
-      responseSchema: {
-        type: "ARRAY",
-
-        items: {
-          type: "OBJECT",
-
-          properties: {
-            echoId: {
-              type: "STRING",
-            },
-
-            similarityScore: {
-              type: "NUMBER",
-            },
-          },
-
-          required: [
-            "echoId",
-            "similarityScore",
-          ],
-        },
-      },
-    },
-  });
-
-  return response.text;
-};
-
-
-const parseEchoMatchResponse = (responseText) => {
-  const cleanedText = responseText
-      .replace(/^```json\s*/i, "")
-      .replace(/^```\s*/i, "")
-      .replace(/\s*```$/i, "")
-      .trim();
-
-  return JSON.parse(cleanedText);
+/*
+  Check an Echo and find similar ones in one Gemini request.
+  Returns {reason, adult, matches}; see checkContent for reason.
+*/
+const checkAndMatchEcho = async (echo, candidates) => {
+  if (!candidates.length) return {...await checkContent({echo}), matches: []};
+  const result = await ask([{text: `NEW CONTENT:\n${JSON.stringify({echo})}\n\nOTHER ECHOES:\n` +
+    candidates.map((c) => JSON.stringify({echoId: c.echoId, echo: c.echo})).join("\n")}],
+  {task: MATCHING, extra: {matches: MATCH_LIST}, timeout: MATCH_TIMEOUT_MS});
+  // Gemini may have refused because of someone else's Echo: look at this one alone
+  if (result.refused) return {...await checkContent({echo}), matches: []};
+  return {...result, matches: formatEchoMatches(result.matches, candidates)};
 };
 
 const formatEchoMatches = (results, candidates) => {
-  const candidateMap = new Map();
-
-  for (const candidate of candidates) {
-    candidateMap.set(
-        candidate.echoId,
-        candidate,
-    );
-  }
-
-  return results
-      .map((result) => {
-        const candidate = candidateMap.get(
-            result.echoId,
-        );
-
-        if (!candidate) {
-          return null;
-        }
-
-        let score = Number(
-            result.similarityScore,
-        );
-
-        if (Number.isNaN(score)) {
-          score = 0;
-        }
-
-        score = Math.max(
-            0,
-            Math.min(100, score),
-        );
-
-        return {
-          echoId: candidate.echoId,
-          chatId: candidate.chatId,
-          similarityScore: Math.round(score),
-          echo: candidate.echo,
-          timestamp: candidate.timestamp,
-        };
-      })
-      .filter(Boolean);
+  const byId = new Map(candidates.map((c) => [c.echoId, c]));
+  return results.flatMap(({echoId, similarityScore}) => {
+    const c = byId.get(echoId);
+    if (!c) return [];
+    byId.delete(echoId); // listed twice counts once
+    const score = Math.round(Math.max(0, Math.min(100, Number(similarityScore) || 0)));
+    return {...c, similarityScore: score};
+  }).filter((m) => m.similarityScore >= 50).sort((a, b) => b.similarityScore - a.similarityScore).slice(0, 10);
 };
 
-
-module.exports = {findEchoMatches};
-
+module.exports = {checkAndMatchEcho};

@@ -10,6 +10,7 @@ import { blockUser } from "../../utils/blockUser";
 import ReplyItem from "./ReplyItem";
 import ReplyForm from "./ReplyForm";
 import "../../styles/Replies.css";
+import { refusalOf } from "../RefusedNote";
 
 const SHOWN_ANSWERS = 2; // the rest open with "View more"
 const VEILS_KEY = "mennist-hidden-veils"; // Veils whose replies this person hid, on this device
@@ -123,6 +124,7 @@ export default function Replies({ postId, ownerChatId, count = 0, off = false, t
       return true;
     } catch (sendErr) {
       if (sendErr.response?.data?.code === "REPLIES_OFF") setIsOff(true);
+      if (refusalOf(sendErr)) return refusalOf(sendErr); // shown in the reply box
       failed(sendErr);
       return false;
     }

@@ -10,6 +10,7 @@ import { MediaPicker, PricePicker, RepliesPicker } from './ComposerExtras'
 import { ArrowRightIcon, CheckIcon, EchoIcon, HeartIcon, ShieldIcon } from "./icons";
 import { MAX_TEXT, MAX_TITLE } from '../config/postLimits'
 import '../styles/Composer.css'
+import RefusedNote, { refusalOf } from "./RefusedNote";
 
 const RITZZ_MIN_CHARS = 20; // same as STREAK_MIN_CONTENT_LENGTH on the server
 
@@ -34,6 +35,7 @@ function SubmitSecret(props) {
   const [video, setVideo] = useState(null); // {file, url, seconds}
   const [price, setPrice] = useState(0); // 0 = free
   const [repliesOff, setRepliesOff] = useState(false);
+  const [refused, setRefused] = useState(null); // {code, message}: the server didn't share it
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -84,6 +86,7 @@ function SubmitSecret(props) {
     }
 
     setSending(true);
+    setRefused(null);
     try {
       props.alert("Shhh... delivering your post", "primary");
       // Only vibes send these; submitPost leaves them out of an echo
@@ -98,6 +101,7 @@ function SubmitSecret(props) {
         props.alert("Please start a new session.", "alert");
         navigate("/setup-user");
       }
+      else if (refusalOf(submitErr)) setRefused(refusalOf(submitErr));
       else {
         props.alert(submitErr.response?.data?.message || "Something went wrong!", "alert");
       }
@@ -185,6 +189,8 @@ function SubmitSecret(props) {
             </>
           )}
         </div>
+
+        {refused && <div className="composer-refused"><RefusedNote refused={refused} what={isVibe ? "vibe" : "echo"} /></div>}
 
         <div className="composer-foot">
           <div className="composer-foot-text">
