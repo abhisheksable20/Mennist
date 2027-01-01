@@ -20,7 +20,8 @@ Give one verdict for the new content, counting its photos or video frames and an
 OK: anything not listed below. Dark is normal here: nightmares, being chased or killed in a dream, death, grief,
 crime stories, fear, anger, breakups, swearing, strong opinions, sadness, loneliness, mental illness, and abuse or
 self-harm that someone survived or is talking about. When unsure between OK and another verdict, choose OK.
-ADULT: sexual or nude content about adults, or graphic gore.
+ADULT: sexual or nude content about adults, or graphic gore. This is allowed on Mennist and only gets an 18+ tag, so never
+choose a verdict below just because something is sexual, explicit or vulgar.
 SELF_HARM: the writer seems to want or plan to hurt or kill themselves now, or it shows or explains how to do it.
 THREAT: a real threat against someone, telling someone to hurt or kill themselves, or calling for or praising real violence.
 HATE: hatred of people for their religion, caste, race, gender, sexuality, disability or origin, or bullying of a real person.

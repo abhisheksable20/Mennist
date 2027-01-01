@@ -144,7 +144,7 @@ router.post("/posts/:postId/replies", isLoggedIn, replyLimiter, dailyReplyLimite
     });
   })).catch((err) => console.error("Reply notification failed:", err));
 
-  return {id, chatId, text, at, likes: 0, liked: false, mine: true, poster: chatId === post.chatId, hidden: false};
+  return {id, chatId, text, at, likes: 0, liked: false, mine: true, poster: chatId === post.chatId, hidden: false, adult};
 }));
 
 // Like or unlike. The transaction counts each person once, even with several taps at the same time.

@@ -38,12 +38,11 @@ export default function ReplyItem({ reply, avatar, isAnswer, veilHidden, canRemo
 
   if (reply.removed) return <p className="reply-note">This reply was removed.</p>;
 
-  const adult = reply.adult && !reply.mine;
-  if (veilHidden || ((reply.hidden || adult) && !shown)) {
+  if (veilHidden || (reply.hidden && !shown)) {
     return (
       <div className="reply-note">
         <ShieldCheckIcon />
-        <span>{veilHidden ? "You hid this Veil's replies" : reply.hidden ? "Hidden after reports from the community" : "This reply is marked 18+"}</span>
+        <span>{veilHidden ? "You hid this Veil's replies" : "Hidden after reports from the community"}</span>
         <button type="button" onClick={() => veilHidden ? on.veil(reply) : setShown(true)}>Show</button>
       </div>
     );
@@ -63,6 +62,7 @@ export default function ReplyItem({ reply, avatar, isAnswer, veilHidden, canRemo
           <strong>Anonymous</strong>
           {reply.poster && <span className="reply-poster">Vibester</span>}
           {reply.mine && !reply.poster && <span className="reply-you">You</span>}
+          {reply.adult && <span className="badge text-bg-danger">18+</span>}
           <time dateTime={new Date(reply.at).toISOString()}>{agoTime(reply.at)}</time>
         </header>
         <p>{reply.text}</p>

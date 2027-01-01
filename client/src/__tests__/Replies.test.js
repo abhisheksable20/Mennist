@@ -141,3 +141,10 @@ test("blocking someone from their reply also marks your chat with them as blocke
   await waitFor(() => expect(mockUpdate).toHaveBeenCalledWith("c-a", { blocked: true }));
   await waitFor(() => expect(screen.queryByText("text a")).toBeNull());
 });
+
+test("an 18+ reply is shown with its tag", async () => {
+  axios.get.mockImplementation(async (url) => url.includes("/avatar/") ? { data: { avatar: {} } } : page(reply("a", { adult: true, answers: [] })));
+  show();
+  await screen.findByText("text a");
+  expect(screen.getByText("18+")).toBeTruthy();
+});
